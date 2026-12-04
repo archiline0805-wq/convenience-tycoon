@@ -19,6 +19,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="편의점 키우기">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -442,6 +445,10 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
 #xmD .panel{max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;text-align:start}
 #xmD h2,#xmP{text-align:center}
 .foot{opacity:.9}
+.a2h{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 6px 10px 14px;border-radius:18px;background:var(--panel);box-shadow:0 5px 0 var(--line)}
+.a2h[hidden]{display:none}
+.a2h div{flex:1;min-width:0}.a2h b{display:block;font:17px/1.25 Jua,sans-serif}.a2h small{display:block;margin-top:2px;font-size:13px;line-height:1.35;opacity:.75}
+.a2h .x{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;opacity:.7;cursor:pointer}
 </style>
 </head>
 <body>
@@ -456,6 +463,7 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
     <div class="order" id="order" role="group" aria-label="손님 주문" hidden><b>손님이 찾는 물건을 골라 주세요!</b><div class="opts" id="opts"></div><div class="bar"><i id="ordBar"></i></div></div>
   </section>
   <div>
+    <section class="a2h" id="a2h" aria-label="기록 지키기" hidden><div><b>홈 화면에 추가하면 기록이 안전해요</b><small>오래 안 열면 사파리가 지울 수 있어요</small></div><button class="buy sm" type="button" id="a2hGo">방법 보기</button><button class="x" type="button" id="a2hX" aria-label="안내 닫기">×</button></section>
     <section class="exp" id="exp"></section>
     <div class="evrow"><section class="evc" id="evc" aria-label="주말 이벤트"></section>
     <section class="evc" id="xmc" aria-label="크리스마스 이벤트" hidden></section></div>
@@ -1418,6 +1426,7 @@ function drawPlv(){
 }
 
 /* ---------- 저장·순위 ---------- */
+let a2hOn=false;function a2hUrl(){try{history.replaceState(null,'','?s='+encodeURIComponent(toCode()))}catch(e){}}
 let scoreRef=null,myId='',canRank=false,lastScore='',lastScoreT=0,scoreGap=15000,scoreW=Promise.resolve();
 // syncW: 이 화면이 마지막으로 읽거나 쓴 계정 기록의 표시. 계정 기록의 표시가 다르면 다른 기기가 더 나중에 저장한 것
 let syncW='';const ACC_OK='계정에 저장돼요 · 폰·PC에서 이어하기',VIEW_ONLY='보기 전용 링크라 이 브라우저에만 저장돼요 · 저장 코드로 다른 기기에 옮길 수 있어요';
@@ -1437,7 +1446,7 @@ function save(now){
       if(await pull())return;
       const w=Math.random().toString(36).slice(2,10);await ref.set(Object.assign(JSON.parse(JSON.stringify(S)),{w}));syncW=w;$('saveSt').textContent=ACC_OK;
     }).catch(e=>{if(e&&e.code==='invalid_argument'){ref=null;$('saveSt').textContent=VIEW_ONLY}else $('saveSt').textContent='계정 저장이 잠시 안 돼요 · 이 기기에는 저장돼요'})}
-    pushScore(false)};
+    pushScore(false);if(a2hOn)a2hUrl()};
   now?go():saveTimer=setTimeout(go,2000);
 }
 // 순위 기록은 15초(깃허브 링크는 60초)에 한 번까지만(이름을 바꿨을 때는 바로)
@@ -1644,6 +1653,15 @@ function frame(now){
 let local=null,localV=0;try{const j=JSON.parse(localStorage.getItem(KEY));localV=j&&j.v||0;local=clean(j)}catch(e){}
 const localT=local?local.t:0;
 adopt(local||fresh());requestAnimationFrame(frame);
+// 아이폰 홈 화면 앱은 사파리와 저장 칸이 따로다 → '방법 보기'를 누른 뒤엔 주소(?s=)에 지금 기록을 실어 두고, 그 주소로 추가된 앱이 처음 열릴 때 한 번만 가져온다
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+try{const u=new URL(location.href),c=u.searchParams.get('s');if(c){u.searchParams.delete('s');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  const d=STANDALONE&&!local?fromCode(c):null;if(d){adopt(d);save(true);toast('사파리에서 하던 기록을 옮겨 왔어요')}}}catch(e){}
+{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let off=false;try{off=localStorage.getItem(KEY+'-a2h')==='off'}catch(e){}
+  // 깃허브 링크 + 아이폰·아이패드 + 아직 홈 화면 앱이 아닐 때, 2단계에 오른 뒤(잃을 기록이 생긴 뒤)에만 보인다
+  if(ios&&!STANDALONE&&!off&&/github\.io$/.test(location.hostname)){const t=setInterval(()=>{if(S.stage>=1||S.stars>0){$('a2h').hidden=false;clearInterval(t)}},3000)}}
+$('a2hGo').onclick=()=>{a2hOn=true;a2hUrl();showInfo('홈 화면에 추가하기','<li>사파리 아래쪽 <b>⋯</b> 버튼이나 <b>공유</b> 버튼을 눌러요</li><li>목록을 내려 <b>홈 화면에 추가</b> → <b>추가</b>를 눌러요</li><li>홈 화면의 <b>편의점 키우기</b> 아이콘으로 열면 지금 기록이 그대로 옮겨져요</li><li>옮긴 뒤에는 아이콘으로만 해 주세요. 사파리에서 하던 기록과는 따로 저장돼요</li>',$('a2hGo'))};
+$('a2hX').onclick=()=>{$('a2h').hidden=true;try{localStorage.setItem(KEY+'-a2h','off')}catch(e){}};
 // claude.ai 링크로 열었을 때만: 계정에 저장(폰·PC 이어하기)하고 순위를 보여 준다
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
