@@ -473,7 +473,7 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
     <section class="panel" id="p-goal" role="tabpanel" aria-label="목표" hidden><h3>오늘의 미션</h3><div id="dm" style="margin:8px 0 14px"></div><h3>도전 목표</h3><div id="goals" style="margin-top:8px"></div><details class="gdone" id="gDoneW" hidden><summary id="gDoneS"></summary><div id="goalsDone"></div></details><h3 style="margin-top:18px">손님 도감 <button class="info" type="button" data-info="vip" aria-label="손님 도감 설명">i</button></h3><p class="ds" id="vipSum" style="margin:2px 4px 0"></p><div class="vgrid" id="vip"></div></section>
     <section class="panel" id="p-rank" role="tabpanel" aria-label="순위" hidden>
       <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
-      <p class="ds"><span id="rankSt">순위는 <a href="https://claude.ai/artifact/BPgARBg98zsMQ864jeR8j9" target="_blank" rel="noopener">claude.ai 링크</a>에서 볼 수 있어요.</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
+      <p class="ds"><span id="rankSt">순위를 불러오는 중이에요…</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
       <p class="ds rprev" id="rankPrev" hidden></p><ol class="rank" id="rankL"></ol>
       <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div>
     </section>
@@ -1036,7 +1036,7 @@ let gSt='';
 function placeGoals(st){gSt=st.join();const a=$('goals'),dn=$('goalsDone'),f=document.activeElement;
   for(const v of[0,1])st.forEach((x,k)=>{if(x===v)a.appendChild($('g'+k))});st.forEach((x,k)=>{if(x===2)dn.appendChild($('g'+k))});
   const n=st.filter(x=>x===2).length;$('gDoneW').hidden=!n;$('gDoneS').textContent=`받은 목표 ${n}개 보기`;
-  if(f&&dn.contains(f)&&!$('gDoneW').open)(a.querySelector('button:not(:disabled)')||$('gDoneS')).focus()}
+  if(f&&dn.contains(f)&&!$('gDoneW').open)(a.querySelector('button:not(:disabled)')||$('gDoneS')).focus({preventScroll:true})}
 function buildGoals(){
   gSt='';$('goalsDone').innerHTML='';$('goals').innerHTML=ACH.map((a,k)=>`<div class="goal" id="g${k}"><div class="nm">${a.name}</div><button class="buy sm" type="button" data-a="${k}" id="gb${k}"></button><div class="ds">${a.ds} · <span id="gt${k}"></span></div><div class="bar"><i id="gp${k}"></i></div></div>`).join('');
 }
@@ -1345,7 +1345,7 @@ const INFO={
   gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 2 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
   vip:['손님 도감',()=>`<li>머리 위 ! 표시 손님을 눌러 모아요</li><li>1명마다 모든 수입 +5% (영원히)</li>`],
   deco:['꾸미기',()=>`<li>한 번 사면 새 출발해도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
-  rank:['순위',()=>`<li>링크를 연 사람(claude.ai 로그인)은 모두 볼 수 있어요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
+  rank:['순위',()=>`<li>같은 링크로 연 사람끼리 겨뤄요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
 let infoFrom=null;
 function showInfo(t,h,from){$('infoT').textContent=t;$('infoB').innerHTML=`<ul>${h}</ul>`;infoFrom=from||null;$('infoD').hidden=false;$('infoOk').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('.info[data-info]');if(!b)return;const o=INFO[b.dataset.info];if(o)showInfo(o[0],o[1](),b)});
@@ -1404,6 +1404,8 @@ $('kdNo').onclick=()=>{$('kdD').hidden=true;$('plv').focus()};
 $('kdD').addEventListener('click',e=>{if(e.target===$('kdD'))$('kdNo').click()});
 $('plv').onclick=openCards;
 // 카드 창은 어디든 마지막으로 누르고 1.5초 뒤에야 저절로 열린다(업그레이드 누르다 카드가 눌리지 않게)
+// 목표 탭에서 받을 보상이 남아 있으면 다 받을 때까지 기다린다(받기를 연달아 누르다 창에 가로막히지 않게)
+function goalBusy(){return!$('p-goal').hidden&&!$('goalDot').hidden}
 for(const ev of['pointerdown','keydown','wheel'])addEventListener(ev,()=>{lastTap=performance.now()},{capture:true,passive:true});
 // 가게 왼쪽 위 레벨 표시. 레벨이 오르면 알리고, 손을 1.5초 떼고 다른 창이 없을 때 카드 창을 연다
 function drawPlv(){
@@ -1412,11 +1414,11 @@ function drawPlv(){
   const t=String(L);if($('plvN').textContent!==t)$('plvN').textContent=t;$('pxBar').style.width=(Math.min(1,pxp())*100).toFixed(1)+'%';
   const c=$('plvC'),ct=p?`카드 ${p}`:'';c.hidden=!p;if(c.textContent!==ct)c.textContent=ct;b.classList.toggle('ready',p>0);
   const al=`사장님 Lv.${L}${p?` · 고를 카드 ${p}장`:' · 이번 판 카드 보기'}`;if(b.getAttribute('aria-label')!==al)b.setAttribute('aria-label',al);
-  if(cardAuto&&p&&performance.now()-lastTap>1500&&$('order').hidden&&[...document.querySelectorAll('.dlg')].every(d=>d.hidden)){cardAuto=false;openCards()}
+  if(cardAuto&&p&&performance.now()-lastTap>1500&&!goalBusy()&&$('order').hidden&&[...document.querySelectorAll('.dlg')].every(d=>d.hidden)){cardAuto=false;openCards()}
 }
 
 /* ---------- 저장·순위 ---------- */
-let scoreRef=null,myId='',canRank=false,lastScore='',lastScoreT=0,scoreW=Promise.resolve();
+let scoreRef=null,myId='',canRank=false,lastScore='',lastScoreT=0,scoreGap=15000,scoreW=Promise.resolve();
 // syncW: 이 화면이 마지막으로 읽거나 쓴 계정 기록의 표시. 계정 기록의 표시가 다르면 다른 기기가 더 나중에 저장한 것
 let syncW='';const ACC_OK='계정에 저장돼요 · 폰·PC에서 이어하기',VIEW_ONLY='보기 전용 링크라 이 브라우저에만 저장돼요 · 저장 코드로 다른 기기에 옮길 수 있어요';
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1438,15 +1440,15 @@ function save(now){
     pushScore(false)};
   now?go():saveTimer=setTimeout(go,2000);
 }
-// 순위 기록은 15초에 한 번까지만(이름을 바꿨을 때는 바로)
+// 순위 기록은 15초(깃허브 링크는 60초)에 한 번까지만(이름을 바꿨을 때는 바로)
 function pushScore(force){
-  if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<15000))return;
+  if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<scoreGap))return;
   const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0},k=JSON.stringify(sc);if(k===lastScore)return;
   lastScore=k;lastScoreT=Date.now();
   scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}});
 }
 // 지난주 순위 보상 창: 다른 창이 없고 손을 뗀 지 1.5초 지났을 때 띄운다(받기 전엔 다시 뜸)
-function wrCheck(){if(!wrPend||!$('order').hidden||performance.now()-lastTap<1500||![...document.querySelectorAll('.dlg')].every(d=>d.hidden))return;
+function wrCheck(){if(!wrPend||!$('order').hidden||performance.now()-lastTap<1500||goalBusy()||![...document.querySelectorAll('.dlg')].every(d=>d.hidden))return;
   const w=wrPend;if(S.wr===w.k){wrPend=null;return}
   $('wrN').textContent=`${w.r}등`;$('wrP').textContent=(w.n<2?'지난주엔 순위에 나 혼자였어요 · 참가 보상':`지난주 ${w.n}명 중 ${w.r}등`)+` · 보석 ${w.gem}개${w.r===1&&w.n>1?' · 이번 주 내내 이름 옆에 👑':''}`;
   $('wrOk').textContent=`보석 ${w.gem}개 받기`;$('wrD').hidden=false;$('wrOk').focus()}
@@ -1647,7 +1649,7 @@ adopt(local||fresh());requestAnimationFrame(frame);
   const c=window.claude;if(!c||!c.use)return;
   // 계정을 못 쓰는 화면(로그인 안 된 브라우저·카톡 안 브라우저 등): 이 브라우저에만 남으니 저장 코드를 안내
   let canLocal=true;try{localStorage.setItem(KEY+'-chk','1')}catch(e){canLocal=false}
-  const noAcc=()=>{$('saveSt').textContent=canLocal?'로그인 안 된 화면이라 이 브라우저에만 저장돼요 · 저장 코드로 옮길 수 있어요':'이 화면은 기록이 저장되지 않아요 · claude.ai에 로그인한 브라우저로 열어 주세요'};
+  const noAcc=()=>{$('rankSt').textContent='claude.ai에 로그인하면 순위가 보여요';$('saveSt').textContent=canLocal?'로그인 안 된 화면이라 이 브라우저에만 저장돼요 · 저장 코드로 옮길 수 있어요':'이 화면은 기록이 저장되지 않아요 · claude.ai에 로그인한 브라우저로 열어 주세요'};
   try{
     const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return noAcc();
     const id=await user.id();if(!id)return noAcc();
@@ -1663,6 +1665,23 @@ adopt(local||fresh());requestAnimationFrame(frame);
     const tm=setTimeout(()=>{$('rankSt').textContent='순위를 아직 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'},10000);
     db.collection('scores').orderBy('we','desc').limit(50).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);renderRank(s.docs)},()=>{clearTimeout(tm);$('rankSt').textContent='순위를 불러올 수 없어요.'});
   }catch(e){if(!ref)$('saveSt').textContent='계정에 연결하지 못했어요 · 이 기기에만 저장돼요 · 다시 열면 연결돼요'}
+})();
+// 깃허브 링크(claude.ai 밖)에선 구글 Firebase로 순위: 익명 로그인 → scores/{내 id}에 내 기록. 무료 한도를 아끼려고 실시간 구독 대신 순위 탭을 볼 때만 1분마다 다시 읽는다
+// apiKey는 비밀번호가 아니라 이 프로젝트 이름표(누구나 볼 수 있음). 쓰기 권한은 Firebase 보안 규칙이 막는다
+const FB={apiKey:'AIzaSyDh4xXNN0-eFwFd2ckhWkA-yA1SVi2NVPQ',authDomain:'convenience-tycoon.firebaseapp.com',projectId:'convenience-tycoon',appId:'1:827082007418:web:5215b575fda69ae376ecc3'};
+(async()=>{
+  if(window.claude||!/github\.io$/.test(location.hostname)&&!/[?&]fb\b/.test(location.search))return;
+  const V='https://www.gstatic.com/firebasejs/12.6.0/',ld=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=V+u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  try{
+    await ld('firebase-app-compat.js');await Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')]);
+    const app=firebase.initializeApp(FB),id=(await app.auth().signInAnonymously()).user.uid,db=app.firestore();
+    canRank=true;scoreGap=60000;scoreRef=db.doc('scores/'+id);myId=id;pushScore(true);
+    const q=db.collection('scores').orderBy('we','desc').limit(50);let lastQ=0;
+    const load=()=>{lastQ=Date.now();return q.get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
+    await load();
+    setInterval(()=>{if(!document.hidden&&!$('p-rank').hidden&&Date.now()-lastQ>55000)load()},5000);
+    TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=rank]')&&Date.now()-lastQ>20000)load()});
+  }catch(e){$('rankSt').textContent='순위에 연결하지 못했어요 · 다시 열면 연결돼요'}
 })();
 }
 </script>
