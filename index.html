@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편의점 키우기</title>
+<meta name="description" content="누르고, 고용하고, 키우는 나만의 24시 편의점. 폰·PC에서 설치 없이 바로 하는 무료 타이쿤 게임">
+<meta name="theme-color" content="#090d24">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="편의점 키우기">
+<meta property="og:title" content="편의점 키우기">
+<meta property="og:description" content="누르고, 고용하고, 키우는 나만의 24시 편의점 · 폰·PC 무료">
+<meta property="og:url" content="https://archiline0805-wq.github.io/convenience-tycoon/">
+<meta property="og:image" content="https://archiline0805-wq.github.io/convenience-tycoon/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="편의점 키우기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 신나는 모바일 타이쿤 — 누를 때마다 보상이 눈에 보이게
+   IDEA: 위에서 비스듬히 내려다본 미니어처 편의점 디오라마, 살수록 매장이 채워지고 손님이 늘어난다
+   PICTURE: SVG 아이소메트릭 매장(타일 바닥·벽·간판·냉장고·진열대·계산대)과 걸어다니는 손님·알바생·황금 손님
+   COLOUR and TYPE: 하늘 그라데이션, 간판 토마토 #ff5a3c, 파랑 #2f5bff, 동전 금색 #ffc83d / Jua + 시스템 고딕
+   LAYOUT: 위 고정 HUD(단계·돈), 디오라마, 확장 카드, 탭(업그레이드·목표·순위) — 900px 이상은 디오라마가 왼쪽에 고정 */
+:root{color-scheme:light dark;
+--sky1:light-dark(#9ed7ff,#0b1336);--sky2:light-dark(#e9f7ff,#26327a);
+--bg:light-dark(#eaf6ff,#0e1638);--ink:light-dark(#1d2440,#f1f3ff);--soft:light-dark(#5d6887,#aab3d9);
+--panel:light-dark(#fff,#19224d);--line:light-dark(#d9e3f3,#2c3771);--sunk:light-dark(#f1f5fb,#222c5c);
+--red:#ff5a3c;--redD:#cf3a1f;--blue:#2f5bff;--blueD:#1d3bc0;--gold:#ffc83d;--goldD:#d99400;
+--win:light-dark(#aee2ff,#1a2463);--city:light-dark(#86bde3,#0c1238);--lit:light-dark(#0000,#ffe28a);--sun:light-dark(#ffd23f,#fff1c2);--star:light-dark(#0000,#fff6c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--hudH,80px) + 72px)}
+/* 한국어는 낱말 중간에서 줄을 바꾸지 않게 */
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.hud{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(3vw,12px);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lvl{display:flex;align-items:center;gap:10px}
+.badge{width:46px;height:46px;flex:none;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font:15px/1.05 Jua,sans-serif;text-align:center;box-shadow:0 4px 0 var(--redD)}
+.badge b{display:block;font-size:22px;font-weight:400}
+.sn{font:19px/1.1 Jua,sans-serif;white-space:nowrap}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px;width:clamp(84px,24vw,190px)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9f1c);border-radius:inherit;transition:width .25s}
+.cash{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:6px 16px 6px 7px;box-shadow:0 4px 0 var(--line)}
+.cash b{font:clamp(24px,6.4vw,32px)/1 Jua,sans-serif;font-weight:400;white-space:nowrap}
+.cash small{display:block;color:var(--soft);font-size:13px;white-space:nowrap;margin-top:2px}
+.coin{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4 0 16%,var(--gold) 46%,#f0a400);box-shadow:inset 0 0 0 2px var(--goldD)}
+.cash>.coin{width:34px;height:34px;box-shadow:inset 0 0 0 3px var(--goldD)}
+.main{max-width:1180px;margin:0 auto;padding:6px max(3vw,12px) 32px;display:grid;gap:16px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.stagebox{position:sticky;top:80px}}
+#tap{display:block;width:100%;border:0;padding:0;cursor:pointer;border-radius:28px;background:linear-gradient(var(--sky1),var(--sky2));box-shadow:0 6px 0 light-dark(#a6d2f2,#060b22);touch-action:manipulation;position:relative;overflow:hidden}
+#tap svg{display:block;width:100%;height:auto}
+#tap:active{transform:translateY(2px);box-shadow:0 4px 0 light-dark(#a6d2f2,#060b22)}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--red);color:#fff;font:17px/1.2 Jua,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 4px 0 var(--redD);width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;animation:nod 1.4s ease-in-out infinite}
+@keyframes nod{50%{transform:translate(-50%,4px)}}
+.tip{display:grid;justify-items:center;gap:2px;margin-top:10px;color:var(--soft);font-size:15px;text-align:center}
+.tip b{color:var(--ink);font:18px Jua,sans-serif;font-weight:400}
+.panel{background:var(--panel);border-radius:24px;padding:14px;box-shadow:0 5px 0 var(--line);margin-top:12px}
+.panel[hidden]{display:none}
+h2{font:22px/1.2 Jua,sans-serif;font-weight:400;margin:2px 4px 4px}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:6px;border-radius:18px;box-shadow:0 5px 0 var(--line);margin-top:16px}
+.tabs button{flex:1 1 auto;min-height:46px;padding:0 8px;border:0;border-radius:13px;background:none;font:18px/1 Jua,sans-serif;color:var(--soft);cursor:pointer;position:relative;white-space:nowrap}
+/* 폰: 메뉴 탭이 화면 위(돈 표시 아래)에 붙어 따라와서, 길게 내려도 바로 탭을 바꿀 수 있다 */
+@media(max-width:899px){.tabs{position:sticky;top:var(--hudH,80px);z-index:4}}
+.tabs [aria-selected=true]{background:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blueD)}
+.dot{position:absolute;top:7px;right:10px;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--panel)}
+/* 업그레이드 카드: 그림·설명·사기 버튼. 좁아서 설명이 120px보다 작아지면 버튼이 다음 줄 오른쪽으로 내려간다 */
+/* v14: 업그레이드 카드는 그림 | 글(3줄 고정) | 값 단추(폭 고정). 숫자 길이가 바뀌어도 칸 크기가 그대로 */
+.card{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) 118px;gap:10px 12px;align-items:center;padding:10px;border-radius:18px;background:var(--sunk)}
+.card.locked{grid-template-columns:auto minmax(0,1fr)}
+.card>.buy{width:100%;min-width:0;margin:0;padding-inline:8px;white-space:nowrap;overflow:hidden}
+.icw{position:relative}.icw .lv{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--sunk)}
+.cmid{min-width:0;display:grid;gap:3px}.cmid .gain,.crow{min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow{display:flex;align-items:center;gap:5px}.x2::before{content:'수입 '}
+.card>.tag{position:absolute;top:-9px;inset-inline-start:14px;z-index:1;box-shadow:0 2px 6px -2px #0006}
+.prw{display:grid;justify-items:start;gap:2px;line-height:1}.prw small{font-size:12px;opacity:.85}.prw small:empty{display:none}
+.card+.card{margin-top:10px}
+.ico{width:68px;height:68px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.ico svg{width:66px;height:66px}
+.locked{opacity:.85}.locked .ico{background:var(--line)}.locked .ico svg{filter:brightness(0);opacity:.2}
+.nm{font:19px/1.15 Jua,sans-serif;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.lv,.tag,.x2{font:12.5px/1 Jua,sans-serif;border-radius:999px;padding:4px 7px;white-space:nowrap}
+.lv{background:var(--blue);color:#fff}.tag{background:var(--gold);color:#5a3a00}.x2{background:#2fd4a3;color:#063d2b}
+.lv:empty,.x2:empty{display:none}
+.ico[data-t="1"]{outline:3px solid #e0915a;outline-offset:-3px}.ico[data-t="2"]{outline:3px solid #b8c4da;outline-offset:-3px}.ico[data-t="3"]{outline:3px solid #ffc83d;outline-offset:-3px}.tag[hidden]{display:none}
+.ds{color:var(--soft);font-size:14px;line-height:1.35}
+.gain{font:15px Jua,sans-serif;color:light-dark(#0b875a,#5be3a6);white-space:nowrap}
+.ms{font-size:12.5px;color:var(--soft);white-space:nowrap}
+.buy{--p:0%;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:108px;min-height:50px;padding:6px 12px;border:0;border-radius:15px;font:18px/1 Jua,sans-serif;color:#fff;background:var(--blue);box-shadow:0 4px 0 var(--blueD);cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.buy:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--blueD)}
+.buy:disabled{color:var(--soft);cursor:not-allowed;background:linear-gradient(90deg,light-dark(#cfdbff,#3a4996) var(--p),light-dark(#e1e7f1,#2a3468) var(--p));box-shadow:0 4px 0 light-dark(#c5cede,#1a2150)}
+.buy:disabled .coin{filter:grayscale(1);opacity:.55}
+.sm{min-width:76px;min-height:46px}
+@media(max-width:480px){.card{gap:8px 10px;padding:9px}.ico{width:54px;height:54px;border-radius:14px}.ico svg{width:54px;height:54px}.buy{min-width:86px;padding:6px 9px;font-size:17px}.nm{font-size:18px}.card{grid-template-columns:auto minmax(0,1fr) 100px}.card>.buy .coin{width:15px;height:15px}}
+@media(max-width:380px){.x2::before{content:none}}
+@media(max-width:360px){.card{grid-template-columns:auto minmax(0,1fr) 86px;gap:8px;padding:8px}.card .ico{width:46px;height:46px}.card .ico svg{width:46px;height:46px}.card>.buy{font-size:15px;padding-inline:5px;gap:4px}.cmid .gain{font-size:13px}.card .nm{font-size:16px}}
+/* 다음 단계 카드: 제목과 버튼을 한 줄에 두어 폰에서 높이를 줄인다 */
+.exTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.exp>.ds{margin-top:6px}
+.exTop>.buy{margin-inline-start:auto}
+.exS{display:block;font:14px/1.2 Jua,sans-serif;opacity:.75}
+.exp{display:block;border-radius:24px;padding:14px 16px;background:linear-gradient(135deg,light-dark(#fff6d6,#3f3210),light-dark(#ffe08f,#6a4b0c));color:light-dark(#4a3300,#fff1c9);box-shadow:0 5px 0 light-dark(#efc85b,#2a1f06)}
+.exp .ds{color:inherit;opacity:.8}
+.exT{font:21px/1.2 Jua,sans-serif}
+.exp .bar{width:100%;margin-top:10px;background:light-dark(#fff8,#0004)}
+.exp .buy:not(:disabled){background:var(--red);box-shadow:0 4px 0 var(--redD)}
+.exp.ready{animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 5px 0 light-dark(#efc85b,#2a1f06),0 0 0 7px #ffc83d88}}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;border-radius:18px;background:var(--sunk)}
+.goal+.goal{margin-top:10px}
+.goal .bar{width:100%}
+.goal.done{opacity:.5}
+.gdone{margin-top:12px}.gdone summary{cursor:pointer;padding:12px;border-radius:14px;background:var(--sunk);font:15px Jua,sans-serif;color:var(--soft)}
+.goal .buy{grid-row:span 3}
+.rank{list-style:none;margin:6px 0 0;padding:0}
+.rank li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--sunk);margin-top:8px}
+.rank li>b{font:20px/1 Jua,sans-serif;font-weight:400;text-align:center}
+.rank li:nth-child(1)>b{color:#e0a400}.rank li:nth-child(2)>b{color:#8b9ab8}.rank li:nth-child(3)>b{color:#c47a3a}
+.rank li.me{box-shadow:inset 0 0 0 2px var(--blue)}
+.rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank small{display:block;color:var(--soft);font-size:12.5px}
+.rank em{font:17px Jua,sans-serif;font-style:normal;white-space:nowrap}
+.nickrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.nickrow label{font:17px Jua,sans-serif}
+.nickrow input{flex:1;min-width:150px;min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--sunk)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--soft);font-size:14px;padding:0 4px}
+.foot>span{display:flex;flex-wrap:wrap;gap:0 14px}
+.link{background:none;border:0;padding:0 4px;color:var(--soft);text-decoration:underline;min-height:44px;cursor:pointer}
+.pop{position:fixed;z-index:21;font:24px/1 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 var(--blueD),0 0 8px var(--blueD);pointer-events:none;transform:translate(-50%,-50%);animation:up .8s ease-out forwards;white-space:nowrap}
+.pop.big{font-size:34px;color:#fff3b0;text-shadow:0 3px 0 #b36b00,0 0 12px #ff9f1c;animation-duration:1.3s}
+@keyframes up{to{transform:translate(-50%,-150%);opacity:0}}
+.fly{position:fixed;z-index:20;pointer-events:none;width:22px;height:22px}
+.toast{position:fixed;left:50%;top:76px;z-index:45;transform:translate(-50%,-16px);opacity:0;transition:.25s;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font:16px/1.3 Jua,sans-serif;pointer-events:none;width:max-content;max-width:min(92vw,440px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:40;background:#0b1030a8;display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg .panel{max-width:360px;width:100%;text-align:center;padding:22px;margin:0}
+.dlg p{margin:8px 0 18px;color:var(--soft)}
+.big{display:block;font:34px/1.1 Jua,sans-serif;color:var(--ink);margin-top:6px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.star{fill:var(--star)}.sun{fill:var(--sun)}.win{fill:var(--win)}.city{fill:var(--city)}.lit{fill:var(--lit)}
+.new{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#tap[data-sky=day]{--sky1:#9ed7ff;--sky2:#e9f7ff;--win:#aee2ff;--city:#86bde3;--lit:#0000;--sun:#ffd23f;--star:#0000}
+#tap[data-sky=eve]{--sky1:#ff8f6b;--sky2:#ffd59e;--win:#ffc39a;--city:#b9716a;--lit:#ffe28a;--sun:#ff6a3c;--star:#0000}
+#tap[data-sky=night]{--sky1:#0b1336;--sky2:#26327a;--win:#1a2463;--city:#0c1238;--lit:#ffe28a;--sun:#fff1c2;--star:#fff6c8}
+.evb{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#4a3300;font:16px/1.2 Jua,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 4px 0 var(--goldD);width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;animation:nod 1.4s ease-in-out infinite}
+/* 피버 게이지: 가게를 빠르게 누르면 찬다 */
+.fever{position:absolute;left:18px;right:18px;bottom:10px;height:9px;border-radius:9px;background:#1d244033;overflow:hidden;pointer-events:none;transition:opacity .3s}
+.fever i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffc83d,#ff5a3c)}
+.fever.on i{background:linear-gradient(90deg,#ffc83d,#ff5a3c,#ff8fb1,#8a5cff)}
+.fever.idle{opacity:0}
+/* 가게가 화면 밖에 있을 때 황금·특별 손님이 오면 뜨는 '가게로' 버튼 */
+.tostore{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:14;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--red);color:#fff;font:17px/1 Jua,sans-serif;box-shadow:0 4px 0 var(--redD),0 8px 24px #0b103055;cursor:pointer}
+.tostore[hidden]{display:none}
+.hover{animation:hov 2.6s ease-in-out infinite}
+#wxL line{animation:rain .8s linear infinite}#wxL circle{animation:snow 4s linear infinite}
+.bulb{animation:bulb 1.5s ease-in-out infinite}@keyframes bulb{50%{opacity:.3}}
+.rprev{margin:6px 4px 0;color:#ffc83d}.dlg .wrN{margin:8px 0 4px;font:48px/1 Jua,sans-serif;color:#ffc83d;text-align:center}
+@keyframes rain{to{transform:translate(-40px,380px)}}@keyframes snow{50%{transform:translate(8px,190px)}to{transform:translate(-14px,380px)}}
+#tap[data-wx][data-sky=day]{--sky1:#8ea2ba;--sky2:#d9e1ea;--sun:#0000;--win:#c3d2e2;--city:#8796ab}
+#tap[data-wx][data-sky=eve]{--sky1:#857a92;--sky2:#c8b7b6;--sun:#0000;--win:#c9b7c0;--city:#7d6a76}
+#tap[data-wx][data-sky=night]{--star:#0000;--sun:#0000}
+.steam path{opacity:0;animation:steam 2.4s ease-out infinite}.steam path+path{animation-delay:1.2s}
+@keyframes steam{0%{opacity:0;transform:translateY(2px)}35%{opacity:.85}100%{opacity:0;transform:translateY(-7px)}}
+@keyframes hov{50%{transform:translate(14px,-7px)}}
+h3{font:18px/1.2 Jua,sans-serif;font-weight:400;margin:6px 4px 0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0 12px}
+.deco{display:grid;gap:6px;justify-items:center;text-align:center;padding:10px;border-radius:16px;background:var(--sunk)}
+.deco.on{box-shadow:inset 0 0 0 3px var(--blue)}
+.sw{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:22px Jua,sans-serif;box-shadow:inset 0 0 0 1px #0002}
+@media(max-width:480px){.tabs button{font-size:16px}}
+@media(max-width:400px){.tabs{gap:3px;padding:5px}.tabs button{font-size:15px;padding:0 3px}}
+.order{margin-top:12px;padding:12px;border-radius:20px;background:var(--panel);box-shadow:0 5px 0 var(--line);text-align:center}
+.order>b{font:18px/1.2 Jua,sans-serif;font-weight:400;display:block;margin-bottom:8px}
+.opts{display:flex;gap:8px;justify-content:center}
+.opt{display:grid;justify-items:center;gap:2px;width:84px;padding:6px 4px 8px;border:0;border-radius:16px;background:var(--sunk);box-shadow:0 4px 0 var(--line);cursor:pointer;font:15px/1.1 Jua,sans-serif;color:var(--ink)}
+.opt svg{width:54px;height:54px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.order .bar{width:100%;margin-top:10px}
+@media(max-width:899px){.order{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;box-shadow:0 5px 0 var(--line),0 10px 30px #0b103055}}
+.buy.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 var(--blueD),0 0 0 7px #2f5bff55}}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.vcard{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 4px;border-radius:14px;background:var(--sunk);text-align:center;font:14px/1.15 Jua,sans-serif}
+.vcard svg{width:40px;height:78px}
+.vcard.no svg{filter:brightness(0);opacity:.22}
+.vcard small{font-size:11.5px;line-height:1.25;color:var(--soft);word-break:keep-all}
+.shophead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 4px 10px}
+.qty{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:12px}
+.qty button{border:0;background:none;border-radius:9px;min-width:52px;min-height:40px;font:15px/1 Jua,sans-serif;color:var(--soft);cursor:pointer}
+.qty [aria-pressed=true]{background:var(--blue);color:#fff}
+.dlg textarea{width:100%;min-height:104px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--sunk);color:var(--ink);font-family:inherit;font-size:15px;line-height:1.4;resize:none;margin:0 0 14px}
+/* v11: 새 출발 줄·보석·2배 부스트·연구실·주말 이벤트·우주 하늘 */
+/* v12: 새 출발 도전 */
+#rbD .panel{max-width:420px;max-height:calc(100dvh - 32px);overflow:auto}
+#rbD .row{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px 16px;background:var(--panel);box-shadow:0 -6px 12px -8px #0006}
+.rbl{display:grid;gap:8px;margin:0 0 14px;text-align:start}
+.rbo{display:block;width:100%;text-align:start;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--sunk);cursor:pointer}
+.rbo:hover{border-color:var(--blue)}
+.rbo b{display:block;font:18px/1.25 Jua,sans-serif;font-weight:400}
+.rbo span{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.rbo .ok{font-style:normal;color:#139b78}
+.chNow{margin-top:10px;padding:8px 10px;border-radius:12px;background:light-dark(#efe9ff,#2c2560);color:var(--ink)}
+.exReb{margin-top:12px;padding-top:12px;border-top:2px dashed light-dark(#e6c35a,#6a5418)}
+.gemrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.gemrow .buy{min-width:0;font-size:16px;gap:5px}
+.gemN{display:inline-flex;align-items:center;gap:7px;font:18px/1 Jua,sans-serif;padding:0 4px}
+.gem{display:inline-block;width:14px;height:14px;flex:none;margin:2px 3px;border-radius:3px;transform:rotate(45deg);background:linear-gradient(135deg,#d6f7ff,#4bb3ff 55%,#2f5bff);box-shadow:inset 0 0 0 1.5px #1d3bc0}
+.buy:disabled .gem{filter:grayscale(1);opacity:.55}
+.bst{position:absolute;right:12px;top:12px;background:#2fd4a3;color:#063d2b;font:15px/1.2 Jua,sans-serif;padding:7px 12px;border-radius:999px;box-shadow:0 3px 0 #139b78;pointer-events:none}
+.bst[hidden]{display:none}
+.evc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:10px 12px;border-radius:22px;background:var(--panel);box-shadow:0 5px 0 var(--line)}
+.evc>div:nth-child(2){flex:1 1 120px}.evc>.buy{margin-inline-start:auto;position:relative}
+.evc.off{opacity:.75}.evc.off .ico svg{filter:grayscale(1);opacity:.5}
+.labsum{margin:4px 4px 10px}
+#evD .panel{max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;text-align:start}
+#evD h2{text-align:center}
+#evD .row{position:sticky;bottom:-22px;margin:14px -22px -22px!important;padding:12px 22px 16px;background:var(--panel);box-shadow:0 -6px 12px -8px #0006}
+.evtap{display:grid;justify-items:center;gap:2px;width:100%;margin:4px 0 14px;padding:10px;border:0;border-radius:20px;background:light-dark(#fff3dc,#3f3210);box-shadow:0 5px 0 light-dark(#efc85b,#2a1f06);cursor:pointer;font:18px/1.2 Jua,sans-serif;color:var(--ink);touch-action:manipulation}
+.evtap:active{transform:translateY(3px);box-shadow:0 2px 0 light-dark(#efc85b,#2a1f06)}
+.evtap svg{width:96px;height:68px}.evtap b{font-size:28px;font-weight:400}.evtap small{color:var(--soft);font-size:14px}
+#tap[data-space][data-sky]{--sky1:#140b3a;--sky2:#3c2378;--win:#1d1450;--city:#0000;--lit:#0000;--sun:#d9c4ff;--star:#fff6c8}
+/* v13: 고급스럽게 — 딱딱한 아래 그림자 대신 얇은 테두리+부드러운 겹 그림자, 버튼은 위쪽 빛만. 편의점 간판 3색 줄(토마토·노랑·파랑)을 이 게임의 표시로 */
+:root{--hair:light-dark(#1d24401f,#ffffff1f);--lift:0 1px 2px light-dark(#1d244014,#0006),0 12px 28px -18px light-dark(#1d244055,#000);
+--canopy:linear-gradient(90deg,var(--red) 0 33.4%,var(--gold) 0 66.7%,var(--blue) 0)}
+.hud::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--canopy)}
+.panel,.tabs,.evc,.order,.cash{border:1px solid var(--hair);box-shadow:var(--lift)}
+.cash b,.buy,.gain,.rank em,.big,.kv{font-variant-numeric:tabular-nums}
+.badge{background:linear-gradient(160deg,#ff8a63,var(--red) 55%,var(--redD));box-shadow:inset 0 1px 0 #ffffff66,0 6px 14px -6px #cf3a1fb3}
+.buy{background:linear-gradient(180deg,#5b7fff,var(--blue) 55%,#2849e0);box-shadow:inset 0 1px 0 #ffffff4d,0 2px 0 var(--blueD),0 8px 16px -10px #1d3bc0}
+.buy:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 0 #ffffff4d,0 1px 0 var(--blueD)}
+.buy:disabled{box-shadow:inset 0 0 0 1px var(--hair)}
+.exp .buy:not(:disabled),#askYes{background:linear-gradient(180deg,#ff8a63,var(--red) 55%,#ec4426)!important;box-shadow:inset 0 1px 0 #ffffff59,0 2px 0 var(--redD),0 8px 16px -10px var(--redD)!important}
+.tabs [aria-selected=true],.qty [aria-pressed=true]{background:linear-gradient(180deg,#5b7fff,var(--blue));box-shadow:inset 0 1px 0 #ffffff4d,0 4px 10px -6px #1d3bc0}
+.card,.goal,.deco,.vcard,.rank li,.opt{border:1px solid var(--hair)}
+.opt{box-shadow:0 1px 2px light-dark(#1d244014,#0006)}.opt:active{transform:translateY(1px);box-shadow:none}
+.ico{box-shadow:inset 0 0 0 1px #1d244014,inset 0 1px 0 #ffffff99}
+.exp{border:1px solid light-dark(#efcd6e,#5a4510);box-shadow:inset 0 1px 0 light-dark(#ffffffd9,#ffffff1a),0 14px 30px -20px light-dark(#b37a00,#000)}
+@keyframes glow{50%{box-shadow:inset 0 1px 0 light-dark(#ffffffd9,#ffffff1a),0 0 0 6px #ffc83d66}}
+.exReb{border-top:1px solid light-dark(#e6c35a,#6a5418)}
+#tap{box-shadow:0 1px 2px #1d244026,0 18px 36px -22px light-dark(#2f5bff99,#000)}
+#tap:active{transform:translateY(1px);box-shadow:0 1px 2px #1d244026,0 10px 24px -18px light-dark(#2f5bff99,#000)}
+.hint,.evb,.bst,.tostore{box-shadow:0 8px 18px -8px #0b1030b3}
+.toast{box-shadow:0 12px 28px -12px #0b1030b3}
+.dlg{background:#0b1030b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg .panel{position:relative;overflow:hidden;box-shadow:0 30px 60px -24px #000c}
+.dlg .panel::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--canopy)}
+/* ⓘ 설명 단추: 보이는 건 작게, 누르는 자리는 44px */
+.info{position:relative;display:inline-grid;place-items:center;flex:none;width:22px;height:22px;margin:0 4px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--soft) 20%,transparent);color:var(--soft);font:italic 700 13px/1 Georgia,"Times New Roman",serif;cursor:pointer;vertical-align:middle}
+.info::before{content:'';position:absolute;inset:-11px}
+.info:hover{background:var(--blue);color:#fff}
+.tip{display:flex;justify-content:center;align-items:center;gap:2px}
+.hd{display:inline-flex;align-items:center;font:17px/1 Jua,sans-serif}
+.labsum{display:flex;align-items:center;gap:2px}
+#infoD .panel{max-width:400px;text-align:start}#infoD h2{text-align:center}
+.itx ul{margin:12px 0 18px;padding-inline-start:20px;display:grid;gap:8px;color:var(--soft);font-size:15px;line-height:1.45}
+.itx b{color:var(--ink);font-weight:600}
+/* 사장님 레벨(가게 왼쪽 위) */
+@media(max-width:899px){.stagebox{position:relative}}
+.hint{top:62px}
+.plv{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 10px;border:1px solid #ffffff33;border-radius:14px;background:#141a3ad1;color:#fff;font:15px/1 Jua,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 18px -10px #0b1030}
+.plv>b{font-weight:400;font-size:17px}
+.pxb{display:block;width:44px;height:6px;border-radius:6px;background:#ffffff2e;overflow:hidden}
+.pxb i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffe08a,#ff9f1c)}
+.plvC{padding:4px 8px;border-radius:999px;background:var(--gold);color:#4a3300;font-size:14px}
+.plvC[hidden]{display:none}
+.plv.ready{border-color:#ffd76a;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #ffc83d99}80%,100%{box-shadow:0 0 0 10px #ffc83d00}}
+/* 카드 창: 어두운 카드 면 + 등급 색 테두리(일반 회청·희귀 파랑·영웅 보라·전설 금), 열릴 때 한 장씩 뒤집혀 나옴 */
+#kdD .panel{max-width:540px;max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#1c2357,#0f1538);color:#f1f3ff;border-color:#ffffff24}
+#kdD h2,#kdD h3{color:#fff}#kdD p,#kdD .ds{color:#aab3d9;margin:6px 0 0}
+#kdD .info{background:#ffffff1f;color:#cfd6f5}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.kgrid[hidden]{display:none}
+.kc{--rc:#8f9bb8;position:relative;overflow:hidden;display:grid;justify-items:center;align-content:start;gap:4px;padding:14px 10px 12px;border:1.5px solid var(--rc);border-radius:16px;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 65%),#121839;color:#fff;text-align:center;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff22,0 12px 24px -16px var(--rc);transition:transform .15s}
+.kc:hover,.kc:focus-visible{transform:translateY(-3px)}
+.kc.r1,.kchip.r1{--rc:#4b8bff}.kc.r2,.kchip.r2{--rc:#a56bff}.kc.r3,.kchip.r3{--rc:#ffc83d}
+.kr{font:13px/1 Jua,sans-serif;color:var(--rc)}
+.kn{font:20px/1.15 Jua,sans-serif;font-weight:400}
+.kl{font-size:12.5px;color:#aab3d9}
+.kv{margin-top:4px;font-size:12.5px;line-height:1.3;color:#aab3d9}
+.kp{font:24px/1 Jua,sans-serif;color:#5be3a6}
+.kc small{margin-top:4px;font:16px/1.3 Jua,sans-serif;color:#fff}
+.kc.in{animation:kin .45s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes kin{from{opacity:0;transform:perspective(700px) rotateY(75deg) translateY(10px)}}
+.kc.r3::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-130%)}
+.kc.r3.in::after{animation:foil 1.1s .5s ease-out both}
+@keyframes foil{to{transform:translateX(130%)}}
+#kdD .buy.ghost{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff33;color:#fff}
+#kdD .buy.ghost:disabled{color:#ffffff66}
+.buy[hidden]{display:none}
+.kchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.kchip{--rc:#8f9bb8;display:inline-grid;gap:2px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--rc) 65%,transparent);border-radius:12px;background:#ffffff0d;font:14px/1.2 Jua,sans-serif;text-align:start}
+.kchip b{font-weight:400;color:var(--rc)}.kchip small{font:12px/1.25 -apple-system,system-ui,sans-serif;color:#aab3d9}
+@media(max-width:479px){.kgrid{grid-template-columns:1fr;gap:8px;margin:12px 0}
+  .kc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"r p" "n p" "l p" "s s" "v v" "h h";justify-items:start;text-align:start;gap:2px 10px;padding:10px 12px}
+  .kr{grid-area:r}.kn{grid-area:n}.kl{grid-area:l}.kp{grid-area:p;justify-self:end;align-self:center}.kv{grid-area:v;margin:3px 0 0}.kc small{margin-top:3px}.kc small{grid-area:s}.kh{grid-area:h}}
+/* v14 스킬 트리: 밤하늘 판 위 다섯 갈래. 찍은 칸은 갈래 색으로 차고, 지금 찍을 수 있는 칸은 바깥이 은은하게 빛남 */
+.labsum{flex-wrap:wrap}
+.labst{font:15px/1.2 Jua,sans-serif;color:var(--soft)}.labst b{display:inline-block;margin-inline-start:6px;padding:5px 14px;border-radius:999px;background:#ffc83d1f;box-shadow:inset 0 0 0 1.5px #ffc83d80;font:26px/1 Jua,sans-serif;font-weight:400;color:#ffc83d;vertical-align:middle;font-variant-numeric:tabular-nums}.labsum .link{margin-inline-start:auto;min-height:40px}
+.tboard{padding:8px 4px 4px;border-radius:18px;background:radial-gradient(120% 50% at 50% 0%,#2b3474,#10163a 72%);box-shadow:inset 0 0 0 1px #ffffff17}
+#tree{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.tbr{font:14px Jua,sans-serif;text-anchor:middle}
+.te{fill:none;stroke:#ffffff26;stroke-width:2.5;stroke-linecap:round}
+.te.on{stroke:var(--c);stroke-opacity:.75}
+.tn{cursor:pointer;outline:none}
+.th{fill:transparent;transition:fill .2s}
+.tb{fill:#1a2152;stroke:#ffffff38;stroke-width:1.5}
+.ta{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round}
+.tt{font:10px Jua,sans-serif;fill:#aab3dd;text-anchor:middle;pointer-events:none}.ti{font-size:17px;text-anchor:middle;pointer-events:none}
+.tn.lk{opacity:.4}.tn.lk .ta{display:none}
+.tn.op .tb{stroke:var(--c);stroke-dasharray:4 3}
+.tn.on .tb{fill:color-mix(in srgb,var(--c) 34%,#1a2152);stroke:var(--c)}
+.tn.mx .tb{fill:var(--c);stroke:#fff}.tn.on .tt,.tn.mx .tt{fill:var(--c)}
+.tn.can .th{fill:color-mix(in srgb,var(--c) 26%,transparent)}
+.tn.sel .tb,.tn:focus-visible .tb{stroke:#fff;stroke-width:3;stroke-dasharray:none}
+.tn.cap .ti{font-size:21px}
+.troot circle{fill:#ffc83d;stroke:#fff6;stroke-width:2}.troot text{font:12px Jua,sans-serif;fill:#4a3300;text-anchor:middle}
+.tdet{position:sticky;bottom:10px;z-index:3;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--hair);border-radius:16px;background:var(--panel);box-shadow:0 12px 28px -14px #0b1030b3}
+.tdet>div{flex:1 1 auto}.tdet .nm{font-size:17px}
+@media(prefers-reduced-motion:reduce){.th{transition:none}}
+/* v14 세트 줄: 계열 색 점 + 모은 수 + 단계 점 3개 */
+.ksets{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:2px 0 10px}
+.kset{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);font:14px/1 Jua,sans-serif;font-variant-numeric:tabular-nums}
+.kset b{font-weight:400;color:var(--c)}.pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:50%;background:#ffffff2e}.pips i.on{background:var(--c)}
+.kcombo{flex-basis:100%;text-align:center;font:14px Jua,sans-serif;color:#ffe08a}
+.kf{margin-inline-start:6px;padding:2px 6px;border-radius:999px;font-style:normal;font-size:11px;color:#fff;background:color-mix(in srgb,var(--c) 45%,#1a2152)}
+.kh{margin-top:4px;font:13px/1.35 Jua,sans-serif;color:#ffe08a}
+.fd{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:50%;background:var(--c)}
+@media(prefers-reduced-motion:reduce){.kc.in,.kc.r3.in::after,.plv.ready{animation:none}.kc:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.bulb{animation:none}}
+@media(prefers-reduced-motion:reduce){.hint,.exp.ready,.new,.pop,.evb,.buy.pulse,.hover,.steam path{animation:none}.steam path{opacity:.6}.pop{display:none}#tap:active{transform:none}}
+
+/* v19 디자인 '한밤의 24시 편의점': 가게는 밤거리에서 불 켜진 진열창처럼 빛나고, 화면은 그 둘레의 밤.
+   겹겹의 남색 유리면 · 가게 뒤 따뜻한 빛 · 간판 3색 줄 · 돈은 금빛. 폰은 엄지가 닿는 아래 고정 메뉴 */
+:root{--bg:light-dark(#edf1fa,#090d24);--panel:light-dark(#ffffff,#141a3e);--sunk:light-dark(#f2f5fc,#1a2150);--line:light-dark(#dce3f1,#262f62);
+  --ink:light-dark(#161d3b,#f3f5ff);--soft:light-dark(#596386,#a5aed6);--hair:light-dark(#161d3b17,#ffffff17);--hi:light-dark(#ffffffe6,#ffffff14);
+  --surf:linear-gradient(180deg,light-dark(#ffffff,#171e48),light-dark(#fbfcff,#11173a));
+  --lift:inset 0 1px 0 var(--hi),0 1px 2px light-dark(#161d3b12,#0009),0 18px 36px -24px light-dark(#25368a66,#000);
+  --mint:light-dark(#0b875a,#4fe0a6)}
+body{background:radial-gradient(120% 560px at 50% -140px,light-dark(#d9e5ff,#1b2766) 0%,light-dark(#edf1fa00,#090d2400) 72%) no-repeat,var(--bg)}
+html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
+.hud{background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+.sn{font-size:20px;letter-spacing:-.2px}
+.bar{background:light-dark(#dfe6f4,#ffffff14)}
+.cash{background:var(--surf);border:1px solid light-dark(#e9cf86,#ffc83d4d);box-shadow:var(--lift),0 0 24px -10px light-dark(#ffc83d00,#ffc83d66)}
+.cash b{background:linear-gradient(180deg,light-dark(#1b2346,#ffffff) 30%,light-dark(#6b4a00,#ffd978));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 가게: 밤에 불 켜진 진열창처럼 둘레가 은은하게 빛남 */
+#tap{border-radius:26px;box-shadow:0 0 0 1px light-dark(#ffffffb3,#ffffff1f),0 2px 4px light-dark(#161d3b14,#0008),0 30px 60px -34px light-dark(#2f5bffa6,#ffb547b3)}
+#tap:active{transform:scale(.992)}
+.plv{background:#0d1230cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tip{margin-top:12px;font-size:14px}
+.tip b{font-size:19px;color:var(--mint)}
+.gemrow{flex-wrap:nowrap;gap:8px;margin-top:6px}
+.gemrow .buy{min-height:44px;padding:6px 12px;font-size:15px;border-radius:13px}
+.gemN{font-size:17px;margin-inline-end:2px}
+@media(max-width:420px){.gl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* 겉면: 유리처럼 위쪽만 살짝 빛나는 남색 판, 안쪽 칸은 한 단 낮은 면 */
+.panel,.evc,.order{background:var(--surf);border:1px solid var(--hair);box-shadow:var(--lift)}
+.panel{border-radius:24px;padding:16px}
+.card,.goal,.deco,.vcard,.rank li,.gdone summary{background:var(--sunk);border:1px solid var(--hair);box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff08)}
+.card{border-radius:18px;padding:11px}
+.card+.card{margin-top:8px}
+.nm{letter-spacing:-.2px}
+.gain{color:var(--mint)}
+.ico{border-radius:15px}
+.more{margin:12px 4px 2px;text-align:center}
+/* 단추: 위쪽 빛 + 짧은 바닥 + 퍼지는 그림자. 못 사는 단추는 모인 만큼만 차오름 */
+.buy{border-radius:14px;background:linear-gradient(180deg,#6687ff,#3d66ff 48%,#2b50e4);box-shadow:inset 0 1px 0 #ffffff59,inset 0 -1px 0 #0003,0 1px 0 #1d3bc0,0 12px 22px -14px #2f5bffe6}
+.buy:hover:not(:disabled){filter:brightness(1.06)}
+.buy:disabled{background:linear-gradient(90deg,light-dark(#cdd9ff,#334190) var(--p),light-dark(#e4e9f3,#222a58) var(--p));box-shadow:inset 0 0 0 1px var(--hair)}
+/* 다음 단계: 금박 카드 */
+.exp{border-radius:24px;padding:15px 16px;background:radial-gradient(120% 140% at 0% 0%,light-dark(#fff8e0,#4a3a12),transparent 60%),linear-gradient(135deg,light-dark(#fff1c4,#2d2410),light-dark(#ffd877,#4d3709))}
+.exT{font-size:22px;letter-spacing:-.3px}
+/* 이벤트 카드: 한 줄로 낮게(첫 화면에 업그레이드가 보이게) */
+.evc{flex-wrap:nowrap;gap:10px;margin-top:10px;padding:8px 10px 8px 8px;border-radius:18px}
+.evc .ico{width:46px;height:46px;border-radius:12px;flex:none}
+.evc .ico svg{width:46px;height:46px}
+.evc>div:nth-child(2){flex:1 1 0;min-width:0}
+.evc .nm{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evc .ds{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evc>.buy{flex:none;min-width:66px;min-height:42px;padding:6px 12px;font-size:15px}
+.evc+.tabs,.evc+.evc{margin-top:10px}
+/* 보석 줄: 왼쪽에 '누를 때'·보석 수를 쌓고 오른쪽에 두 줄 단추 */
+.gemrow{justify-content:flex-start;margin-top:12px;padding:0 2px}
+.stk{display:grid;gap:5px;justify-items:start;margin-inline-end:auto}
+.stk .tip span{white-space:nowrap}
+.stk .tip{margin:0;justify-content:start}
+.gemrow .buy{display:inline-grid;justify-items:center;align-content:center;gap:4px;min-width:92px;min-height:50px;padding:6px 10px;line-height:1}
+.gemrow .buy+.buy{margin-inline-start:-2px}
+.bl{font-size:15px;white-space:nowrap}
+.bc{display:inline-flex;align-items:center;font-size:13px;opacity:.92;white-space:nowrap}
+.bc .gem{width:10px;height:10px;margin:0 4px 0 2px}
+/* 이벤트 카드 둘을 나란히(카드 전체가 단추) */
+.evc[hidden]{display:none}
+.evrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.evrow .evc{position:relative;margin:0;padding:8px 10px 8px 8px;gap:9px;align-items:center}
+.evrow .evc .ico{width:40px;height:40px;border-radius:11px}
+.evrow .evc .ico svg{width:40px;height:40px}
+.evrow .evc .nm{font-size:15px}
+.evrow .evc .ds{font-size:12px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.evrow .evc>.buy{position:absolute;inset:0;margin:0;min-width:0;min-height:0;padding:0;border-radius:inherit;background:transparent;box-shadow:none;color:transparent;font-size:0;filter:none}
+.evrow .evc>.buy:hover{background:light-dark(#2f5bff0d,#ffffff0a)}
+.evrow .evc>.buy .dot{top:7px;right:8px}
+.exp{padding:13px 15px}
+.exT{font-size:20px}
+/* 메뉴 */
+.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tabs svg{width:20px;height:20px;flex:none}
+.tabs [aria-selected=true]{background:linear-gradient(180deg,#6687ff,#3d66ff);box-shadow:inset 0 1px 0 #ffffff59,0 8px 16px -10px #2f5bffe6}
+@media(max-width:899px){
+  .tabs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:6px;gap:2px;border-radius:22px;border:1px solid var(--hair);
+    background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 var(--hi),0 18px 40px -14px #000b}
+  .tabs button{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;padding:6px 0 5px;border-radius:16px;font-size:13px;letter-spacing:-.3px}
+  .tabs svg{width:23px;height:23px}
+  .tabs .dot{top:5px;right:calc(50% - 21px)}
+  .main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .tostore,.order{bottom:calc(86px + env(safe-area-inset-bottom))}
+  .tdet{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){.tabs button{font-size:11.5px;letter-spacing:-.5px}.tabs svg{width:21px;height:21px}}
+/* 순위·목표·꾸미기 */
+.rank li{border-radius:16px}
+.rank li:nth-child(1)>b{color:#ffc83d;text-shadow:0 0 12px #ffc83d80}
+.rank li.me{box-shadow:inset 0 0 0 2px #3d66ff,0 8px 20px -14px #2f5bff}
+.nickrow input{border:1px solid var(--line);background:var(--sunk)}
+.nickrow input:focus{border-color:#3d66ff}
+.deco.on{box-shadow:inset 0 0 0 2px #3d66ff}
+/* 창 */
+.dlg{background:light-dark(#0b10307a,#04061499)}
+.dlg .panel{background:var(--surf);border:1px solid var(--hair);border-radius:26px}
+.awayD{display:block;margin-top:10px;padding:9px 12px;border-radius:14px;background:light-dark(#fff4d1,#ffc83d1a);color:light-dark(#6b4a00,#ffd978);font:16px/1.3 Jua,sans-serif}
+.awayD[hidden]{display:none}
+#xmD .panel{max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;text-align:start}
+#xmD h2,#xmP{text-align:center}
+.foot{opacity:.9}
+</style>
+</head>
+<body>
+<header class="hud">
+  <div class="lvl"><div class="badge" aria-hidden="true"><b id="stNum">1</b>단계</div><div><div class="sn" id="stName">동네 편의점</div><div class="bar" title="다음 단계까지"><i id="bar"></i></div></div></div>
+  <div class="cash" id="cash"><span class="coin" id="cashCoin"></span><div><b id="money">0</b><b style="font-size:.6em">원</b><small id="ps">초당 0원</small></div></div>
+</header>
+<main class="main">
+  <section class="stagebox" aria-label="내 편의점">
+    <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button>
+    <div class="gemrow"><div class="stk"><div class="tip"><span>누를 때 <b id="tapv">+1원</b></span><button class="info" type="button" data-info="tap" aria-label="돈 버는 법">i</button></div><span class="gemN"><span class="gem" aria-hidden="true"></span><span class="gl">보석 </span><b id="gemN">0</b><button class="info" type="button" data-info="gem" aria-label="보석 설명">i</button></span></div><button class="buy sm" id="boostB" type="button"></button><button class="buy sm" id="skipB" type="button"></button></div>
+    <div class="order" id="order" role="group" aria-label="손님 주문" hidden><b>손님이 찾는 물건을 골라 주세요!</b><div class="opts" id="opts"></div><div class="bar"><i id="ordBar"></i></div></div>
+  </section>
+  <div>
+    <section class="exp" id="exp"></section>
+    <div class="evrow"><section class="evc" id="evc" aria-label="주말 이벤트"></section>
+    <section class="evc" id="xmc" aria-label="크리스마스 이벤트" hidden></section></div>
+    <div class="tabs" role="tablist" aria-label="메뉴">
+      <button type="button" role="tab" aria-selected="true" aria-controls="p-shop" data-t="shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></svg><span>업그레이드</span><i class="dot" id="shopDot" hidden></i></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-lab" data-t="lab"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><span>스킬</span><i class="dot" id="labDot" hidden></i></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-goal" data-t="goal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11"/></svg><span>목표</span><i class="dot" id="goalDot" hidden></i></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-deco" data-t="deco"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.6-.7 1.6-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.6" cy="7.6" r=".9"/><circle cx="14.8" cy="7.6" r=".9"/></svg><span>꾸미기</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-rank" data-t="rank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z"/></svg><span>순위</span></button>
+    </div>
+    <section class="panel" id="p-shop" role="tabpanel" aria-label="업그레이드"><div class="shophead"><span class="hd">업그레이드 <button class="info" type="button" data-info="shop" aria-label="업그레이드 설명">i</button></span><div class="qty" id="qty" role="group" aria-label="한 번에 살 개수"><button type="button" data-q="1" aria-pressed="true">×1</button><button type="button" data-q="10" aria-pressed="false">×10</button><button type="button" data-q="0" aria-pressed="false">최대</button></div></div><div id="shop"></div>
+      <div class="card" id="night" style="margin-top:10px"><div class="ico" style="background:#e3e6ff"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="38" cy="43" r="22" fill="#ffc83d"/><circle cx="50" cy="33" r="19" fill="#e3e6ff"/><circle cx="60" cy="58" r="2.6" fill="#8a5cff"/><circle cx="22" cy="20" r="2.2" fill="#8a5cff"/><circle cx="64" cy="18" r="1.8" fill="#8a5cff"/></svg></div><div><div class="nm">무인 운영 <button class="info" type="button" data-info="night" aria-label="무인 운영 설명">i</button></div><div class="ds" id="nightD"></div></div><button class="buy" type="button" id="nightB"></button></div></section>
+    <section class="panel" id="p-lab" role="tabpanel" aria-label="스킬 트리" hidden><div class="labsum"><span class="labst" id="labSum"></span><button class="info" type="button" data-info="lab" aria-label="스킬 트리 설명">i</button><button class="link" id="tRe" type="button">되돌리기</button></div><div class="tboard"><svg id="tree" viewBox="0 0 340 690" aria-label="스킬 트리"></svg></div><div class="tdet"><div><div class="nm" id="tdN"></div><div class="ds" id="tdD"></div></div><button class="buy" type="button" id="tdB" hidden></button></div></section>
+    <section class="panel" id="p-deco" role="tabpanel" aria-label="꾸미기" hidden><div class="nickrow"><label for="shopNm">간판 이름</label><button class="info" type="button" data-info="deco" aria-label="꾸미기 설명">i</button><input id="shopNm" maxlength="8" placeholder="비우면 단계 이름" autocomplete="off"><button class="buy sm" id="shopOk" type="button">바꾸기</button></div><div id="deco"></div></section>
+    <section class="panel" id="p-goal" role="tabpanel" aria-label="목표" hidden><h3>오늘의 미션</h3><div id="dm" style="margin:8px 0 14px"></div><h3>도전 목표</h3><div id="goals" style="margin-top:8px"></div><details class="gdone" id="gDoneW" hidden><summary id="gDoneS"></summary><div id="goalsDone"></div></details><h3 style="margin-top:18px">손님 도감 <button class="info" type="button" data-info="vip" aria-label="손님 도감 설명">i</button></h3><p class="ds" id="vipSum" style="margin:2px 4px 0"></p><div class="vgrid" id="vip"></div></section>
+    <section class="panel" id="p-rank" role="tabpanel" aria-label="순위" hidden>
+      <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
+      <p class="ds"><span id="rankSt">순위는 <a href="https://claude.ai/artifact/BPgARBg98zsMQ864jeR8j9" target="_blank" rel="noopener">claude.ai 링크</a>에서 볼 수 있어요.</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
+      <p class="ds rprev" id="rankPrev" hidden></p><ol class="rank" id="rankL"></ol>
+      <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div>
+    </section>
+    <div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="tostore" id="toStore" type="button" hidden></button>
+<div class="dlg" id="away" hidden role="dialog" aria-modal="true" aria-labelledby="awayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="awayT" style="margin-top:10px">어서 오세요, 사장님!</h2><p><span id="awayH">자리 비운 동안</span> 가게가 벌었어요<span class="big" id="awayP"></span><span class="ds" id="awayX" style="display:block;font-size:14px"></span><span class="awayD" id="awayD" hidden></span></p><div class="row"><button class="buy" id="awayOk" type="button">받기</button></div></div></div>
+<div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="dayT" style="margin-top:10px">출석 보너스 · <span id="dayN"></span></h2><p>매일 오면 보너스가 커져요(7일까지)<span class="big" id="dayP"></span><span class="ds" style="display:block;font-size:14px">보석 2개도 같이 받아요</span></p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
+<div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
+<div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">새 출발할까요?</h2><p id="rbP"></p><div class="rbl" id="rbL"></div><div class="row"><button class="buy" id="rbNo" type="button">계속하기</button></div></div></div>
+<div class="dlg" id="shareD" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel"><h2 id="shT">자랑 문구</h2><p>아래 글을 꾹 눌러 복사해서 친구에게 보내 주세요.</p><textarea id="shareT" readonly aria-label="자랑 문구"></textarea><div class="row"><button class="buy" id="shareOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="codeD" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="panel"><h2 id="cdT">저장 코드</h2><p>복사해 두었다가 다른 기기의 '저장 코드'에 붙여 넣고 불러오기를 누르세요.</p><textarea id="codeT" aria-label="저장 코드" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="buy" id="codeCp" type="button">복사</button><button class="buy" id="codeIn" type="button">불러오기</button><button class="buy" id="codeOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="kdD" hidden role="dialog" aria-modal="true" aria-labelledby="kdT"><div class="panel"><h2 id="kdT">사장님 레벨</h2><p class="ds"><span id="kdP"></span><button class="info" type="button" data-info="card" aria-label="카드 설명">i</button></p><div class="ksets" id="kdS"></div><div class="kgrid" id="kdL"></div><div class="row"><button class="buy ghost" id="kdR" type="button"></button><button class="buy ghost" id="kdNo" type="button">나중에 고르기</button></div><div id="kdO"></div></div></div>
+<div class="dlg" id="infoD" hidden role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="panel"><h2 id="infoT"></h2><div class="itx" id="infoB"></div><div class="row"><button class="buy" id="infoOk" type="button">알겠어요</button></div></div></div>
+<div class="dlg" id="evD" hidden role="dialog" aria-modal="true" aria-labelledby="evT"><div class="panel"><h2 id="evT">주말 이벤트</h2><p class="ds" id="evLeft" style="text-align:center;margin:4px 0 10px"></p><button class="evtap" id="evTap" type="button"></button><h3>가게 키우기</h3><div id="evU" style="margin:8px 0 14px"></div><h3>보상</h3><div id="evR" style="margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="buy" id="evOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="xmD" hidden role="dialog" aria-modal="true" aria-labelledby="xmT"><div class="panel"><h2 id="xmT">크리스마스 선물</h2><p class="ds" id="xmP" style="text-align:center;margin:4px 0 10px"></p><div id="xmR"></div><div class="row" style="margin-top:14px"><button class="buy" id="xmOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="wrD" hidden role="dialog" aria-modal="true" aria-labelledby="wrT"><div class="panel"><h2 id="wrT">지난주 순위 보상</h2><p class="wrN" id="wrN"></p><p id="wrP" style="text-align:center"></p><div class="row"><button class="buy" id="wrOk" type="button">받기</button></div></div></div>
+<script>
+{
+const ITEMS=[
+  {id:'staff',name:'알바생',ds:'계산을 대신해 줘요',c:10,ps:.3,tint:'#ffe4da'},
+  {id:'shelf',name:'진열대',ds:'물건이 많아지고 손님이 늘어요',c:90,ps:2,tint:'#dde7ff'},
+  {id:'kimbap',name:'삼각김밥 코너',ds:'점심 손님이 몰려와요',c:700,ps:11,tint:'#d9f6ea'},
+  {id:'coffee',name:'커피머신',ds:'아침 손님이 들러요',c:6000,ps:60,tint:'#f5e7d8'},
+  {id:'bento',name:'도시락 코너',ds:'저녁 손님이 줄을 서요',c:45000,ps:320,tint:'#ffe7d1'},
+  {id:'parcel',name:'택배 접수',ds:'동네 사람이 다 찾아와요',c:350000,ps:1800,tint:'#fff0c7'},
+  {id:'kiosk',name:'셀프 계산대',ds:'줄이 빨리 줄어요',c:3e6,ps:1e4,tint:'#dcf1ff'},
+  {id:'atm',name:'ATM',ds:'돈 찾으러 온 손님도 들러요',c:2.5e7,ps:5.5e4,tint:'#e8e2ff'},
+  {id:'robot',name:'배달 로봇',ds:'골목골목 배달을 다녀와요',c:4e8,ps:2e5,tint:'#dff3ff'},
+  {id:'drone',name:'드론 배송',ds:'하늘로 택배를 날라요',c:6e9,ps:1e6,tint:'#fff1d1'}];
+// v13: 단계마다 수입 ×1.25(예전 ×2). v14: 단계 값 ×3, 카드는 판당 약 20장 — 시뮬 sim14.js(실제 공식) 빌드·누르는 정도 18가지에서 10단계 첫 도착 8~16일
+const STAGES=[{name:'동네 편의점'},{name:'24시 편의점',c:15000},{name:'편의점 체인',c:3e6},{name:'편의점 본사',c:3e9},{name:'해외 진출',c:3e11},{name:'세계 1등 편의점',c:6e12},{name:'바다 위 편의점',c:1.2e14},{name:'달 편의점',c:2.4e15},{name:'화성 편의점',c:6e16},{name:'은하 편의점',c:1.5e18}].map((o,i)=>Object.assign(o,{m:1.25**i}));
+// 무인 운영: 자리 비운 동안 모이는 최대 시간(한 번 사면 새 출발해도 남음)
+const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH'))*3600;
+const VER=16,KEY='cvs-tycoon-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,v:VER,cards:{},pk:0,offer:[],rr:0});
+let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
+const n=id=>S.own[id]||0;
+// 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
+// 도감 손님 1명마다 모든 수입 +5%(별과 곱해진다)
+// 새 출발 도전(판마다 다른 규칙): 도전 중엔 끝나고 받는 별 ×1.25, 고를 때의 최고 단계까지 가면 완료 → 1개마다 모든 수입 +25%가 영원히
+const RULES=[{id:'hand',name:'손님 응대왕',ds:'자동 수입 ×0.25 · 누르기 ×4'},{id:'price',name:'물가 상승',ds:'업그레이드 값 ×10'},{id:'day',name:'낮 장사',ds:'자리 비운 동안 수입 없음'}];
+const chN=()=>Object.keys(S.ch).length,ruleOf=()=>RULES.find(r=>r.id===S.rule);
+const permM=()=>(1+.1*S.stars)*(1+.05*Object.keys(S.vip).length)*(1+.25*chN())*tx('all')*tx('allX'),newStars=(st=S.stage)=>Math.floor(SB[st]*(S.rule?1.25:1)*(1+.2*cl('s3')+T('star')+BX('star')));
+// v13: 별은 이번 판에 간 단계로 정해진다(예전엔 번 돈의 제곱근이라 끝없이 커졌음). CAP: 옛 기록을 옮길 때 가 본 단계별 별 최대
+const SB=[0,0,0,0,5,8,12,18,26,36],CAP=[10,10,10,10,25,40,60,90,130,200];
+const kinds=()=>ITEMS.filter(it=>n(it.id)).length;
+const START=[0,1e3,1e5,1e7,1e9,1e10];
+// 스킬 트리(v14, 연구 대신): 별로 칸을 찍는다. 새 출발해도 남고, 되돌리기는 무료. 윗 칸을 찍어야 아랫 칸이 열리고, 갈래 사이 ◆는 양쪽을 다 찍으면 열린다
+// [갈래(0응대 1자동 2행운 3경영 4카드, .5는 사이), 줄, 이름, 효과, 1레벨 값, 최고 레벨]. 값(별) = 줄마다 첫 값 ×1.35^레벨 (시뮬 sim13.js: 10단계 첫 도착 약 8일, 연구 때 9일)
+const BR=[{n:'응대',c:'#ff6a4d'},{n:'자동',c:'#5b84ff'},{n:'행운',c:'#ffc83d'},{n:'경영',c:'#2fd4a3'},{n:'카드',c:'#b07bff'}],TB=[0,1,1,2,3,4,6,8,12,40];
+const TREE=[
+[0,1,'빠른 손','tap',.4,5],[0,2,'흥 돋우기','fvF',.2,3],[0,3,'계산 달인','tap',.6,5],[0,4,'긴 피버','fvD',2,3],[0,5,'익숙한 손','tapAuto',.2,5],[0,6,'주문 척척','ord',1,3],[0,7,'뜨거운 피버','fvM',1,2],[0,8,'계산의 신','tap',1.2,5],[0,9,'황금 손가락','tapX',1,1],
+[1,1,'단골 관리','auto',.1,5],[1,2,'야간 매니저','away',.25,4],[1,3,'친절 교육','auto',.15,5],[1,4,'긴 밤 영업','awayH',2,3],[1,5,'대량 진열','ms',.1,4],[1,6,'프랜차이즈','auto',.2,5],[1,7,'밤샘 영업','away',.5,4],[1,8,'물류 센터','auto',.35,5],[1,9,'무인 왕국','autoX',1,1],
+[2,1,'황금 단골','gold',.6,5],[2,2,'황금 입소문','goldF',.15,4],[2,3,'특별 손님 초대','vipF',.2,3],[2,4,'긴 이벤트','evT',.25,4],[2,5,'황금 팁','gold',1.3,5],[2,6,'잦은 이벤트','evF',.2,3],[2,7,'출석 선물','daily',.5,4],[2,8,'행운의 별','star',.1,3],[2,9,'황금 폭포','goldX',1.4,1],
+[3,1,'도매 계약','cheap',.05,5],[3,2,'개업 자금','start',1,5],[3,3,'건물 매입','stage',.05,4],[3,4,'경영 수업','all',.1,5],[3,5,'대량 계약','cheap',.04,5],[3,6,'본사 지원','stage',.05,4],[3,7,'브랜드 가치','all',.2,5],[3,8,'별빛 경영','star',.1,3],[3,9,'본사 직영','allX',.5,1],
+[4,1,'카드 감각','kRr',1,2],[4,2,'행운의 패','kLuck',1,3],[4,3,'카드 연구','kPow',.03,5],[4,4,'개업 카드','kStart',1,3],[4,5,'빠른 승진','kXp',1,3],[4,6,'카드 숙련','kPow',.04,5],[4,7,'넓은 선택','kOff',1,1],[4,8,'카드 수집가','kPow',.06,4],[4,9,'카드 마스터','kLeg',1,1],
+[.5,3.5,'손님 맞이 노래','tapAuto',.5,1],[.5,6.5,'신나는 가게','all',.1,1],[1.5,3.5,'단골의 소개','vipF',.3,1],[1.5,6.5,'황금 자동화','auto',.35,1],[2.5,3.5,'행운 할인','cheap',.05,1],[2.5,6.5,'대박 이벤트','evT',.5,1],[3.5,3.5,'카드 할인','kRr',1,1],[3.5,6.5,'전략 카드','kPow',.06,1]].map(([br,row,name,k,v,m])=>({id:br+'-'+row,br,row,name,k,v,m,b:row===3.5?8:row===6.5?25:TB[row]}));
+for(const o of TREE)o.req=o.row%1?[TREE.find(x=>x.br===o.br-.5&&x.row===o.row-.5),TREE.find(x=>x.br===o.br+.5&&x.row===o.row-.5)]:o.row>1?[TREE.find(x=>x.br===o.br&&x.row===o.row-1)]:[];
+const tl=o=>S.tree[o.id]||0,tOpen=o=>o.req.every(r=>tl(r)>0),tCost=o=>Math.ceil(o.b*1.35**tl(o)),tSpent=t=>TREE.reduce((s,o)=>{for(let l=0;l<(t[o.id]||0);l++)s+=Math.ceil(o.b*1.35**l);return s},0);
+const TI={tap:'👆',fvF:'🔥',fvD:'⏱️',tapAuto:'🎵',ord:'📋',fvM:'💥',tapX:'✋',auto:'🙋',away:'🌙',awayH:'🕰️',ms:'📦',autoX:'🏭',gold:'🪙',goldF:'✨',vipF:'🧲',evT:'⏳',evF:'🎉',daily:'📅',star:'⭐',goldX:'💰',cheap:'🏷️',start:'💵',stage:'🏗️',all:'📈',allX:'🏢',kRr:'🔄',kLuck:'🍀',kPow:'🃏',kStart:'🎴',kXp:'🚀',kOff:'🖐️',kLeg:'👑'};
+// 효과 합계는 자주 불리니 S.tree가 바뀔 때만 다시 센다(칸을 찍으면 TC=null)
+let TKo=null,TKc=null;
+const T=k=>{if(TKo!==S.tree){TKo=S.tree;TKc=null}if(!TKc){TKc={};for(const o of TREE)TKc[o.k]=(TKc[o.k]||0)+o.v*tl(o)}return TKc[k]||0},tx=k=>1+T(k);
+const pc=x=>Math.round(x*100)+'%',r2=x=>Math.round(x*100)/100;
+// 받침 따라 조사 고르기(을/를, 으로/로). 한글로 안 끝나면 둘 다 적는다
+const jo=(w,a,b)=>{const c=String(w).replace(/['\s]+$/,'').slice(-1).charCodeAt(0)-0xAC00;if(!(c>=0&&c<11172))return w+(b==='로'?'(으)로':a+'('+b+')');const j=c%28;return w+(j&&!(b==='로'&&j===8)?a:b)};
+const EF={tap:x=>`누를 때 수입 +${pc(x)}`,fvF:x=>`피버 게이지가 ${pc(x)} 빨리 차요`,fvD:x=>`피버 타임 +${x}초`,tapAuto:x=>`누를 때마다 자동 수입 ${r2(x)}초만큼 더`,ord:x=>`주문 맞히기 보너스 +${pc(x)}`,fvM:x=>`피버 타임 배율 +${x}`,tapX:x=>`누를 때 수입 ×${1+x}`,
+  auto:x=>`자동 수입 +${pc(x)}`,away:x=>`자리 비운 동안 수입 +${pc(x)}`,awayH:x=>`무인 운영 시간 +${x}시간`,ms:x=>`25·50·100개 모으면 수입 ×${r2(2+x)}`,autoX:x=>`자동 수입 ×${1+x}`,
+  gold:x=>`황금·특별 손님 보너스 +${pc(x)}`,goldF:x=>`황금 손님이 ${pc(x)} 더 자주 와요`,vipF:x=>`특별 손님이 ${pc(x)} 더 자주 와요`,evT:x=>`손님 이벤트 시간 +${pc(x)}`,evF:x=>`손님 이벤트가 ${pc(x)} 더 자주 열려요`,daily:x=>`출석 보너스 +${pc(x)}`,star:x=>`새 출발 별 +${pc(x)}`,goldX:x=>`황금·특별 손님 보너스 ×${1+x}`,
+  cheap:x=>`업그레이드 값 -${pc(x)}`,start:x=>`새 출발할 때 ${fmt(START[x])}원 들고 시작`,stage:x=>`다음 단계 값 -${pc(x)}`,all:x=>`모든 수입 +${pc(x)}`,allX:x=>`모든 수입 ×${1+x}`,
+  kRr:x=>`카드 무료 다시 뽑기 +${x}번`,kLuck:x=>`좋은 등급 카드가 더 자주 (${x}단계)`,kPow:x=>`카드 효과 +${pc(x)}`,kStart:x=>`새 출발하면 카드 ${x}장 바로 고르기`,kXp:x=>`레벨이 더 빨리 올라요(필요한 돈 ×6 → ×${r2(6-.2*x)})`,kOff:()=>'카드 1장 더 보여 줘요',kLeg:()=>'판마다 전설 카드 1장은 꼭 나와요'};
+const freeStars=()=>S.stars-S.used,cheapM=()=>Math.max(.4,1-T('cheap'))*(1-BX('cheapS'))*.92**cl('c1')*(S.rule==='price'?10:1);
+// 보석으로 켜는 2배 부스트(실제 시각 기준이라 자리 비운 동안에도 남은 시간만큼 2배)
+const bM=()=>Date.now()<S.boost?2:1,autoM=()=>tx('auto')*(1+BX('auto'))*tx('autoX')*bM()*(S.rule==='hand'?.25:1)*cAuto()*cAll();
+// 사장님 레벨: 이번 판에 번 돈 200원이면 Lv.2, 그 뒤 2.5배마다 1레벨. 레벨마다 카드 1장(이번 판만, 새 출발하면 사라짐)
+// 사장님 레벨: 이번 판에 1,000원 벌면 Lv2, 그 뒤 6배마다(트리 '빠른 승진'이 줄여 줌)
+const XB=()=>6-.2*T('kXp'),plv=()=>S.run<1e3?1:2+Math.floor(Math.log(S.run/1e3)/Math.log(XB())),pend=()=>Math.max(0,plv()-1-S.pk);
+const pxp=()=>{const L=plv();return L<2?S.run/1e3:Math.log(S.run/(1e3*XB()**(L-2)))/Math.log(XB())};
+const RAR=['일반','희귀','영웅','전설'],RW=[60,27,10,3],RWL=[45,32,16,7];
+// k: 카드에 보여 줄 실제 숫자(ps 초당 수입·tap 누를 때·gold 황금 손님), q: 같은 등급 안에서 뽑힐 무게(전문점은 종류가 많아 낮춤)
+const CARDS=[
+  {id:'a1',r:0,name:'단골 손님',max:10,k:'ps',t:l=>`자동 수입 +${l*10}%`},
+  {id:'t1',r:0,name:'빠른 계산',max:10,k:'tap',t:l=>`누를 때 수입 +${l*30}%`},
+  {id:'c1',r:0,name:'도매 할인',max:6,t:l=>`업그레이드 값 -${Math.round((1-.92**l)*100)}%`},
+  {id:'g1',r:0,name:'황금 손님 팁',max:10,k:'gold',t:l=>`황금·특별 손님 보너스 +${l*40}%`},
+  {id:'w1',r:0,name:'야간 알바',max:10,t:l=>`자리 비운 동안 수입 +${l*25}%`},
+  {id:'o1',r:0,name:'눈치 백단',max:10,t:l=>`주문 맞히기 보너스 +${l*50}%`},
+  {id:'f1',r:0,name:'흥 많은 사장님',max:6,t:l=>`피버 게이지가 ${l*25}% 빨리 차요`},
+  ...ITEMS.map(it=>({id:'i'+it.id,r:0,q:.3,name:it.name+' 강화',max:10,k:'ps',it:it.id,t:l=>`${it.name} 수입 +${l*40}%`})),
+  {id:'a2',r:1,name:'입소문',max:6,k:'ps',t:l=>`자동 수입 +${l*25}%`},
+  {id:'t2',r:1,name:'번개 손',max:6,k:'tap',t:l=>`누를 때 수입 +${l*80}%`},
+  {id:'g2',r:1,name:'황금 손님 단골',max:4,t:l=>`황금 손님이 ${l*25}% 더 자주 와요`},
+  {id:'e2',r:1,name:'이벤트 연장',max:5,t:l=>`손님 이벤트 시간 +${l*30}%`},
+  {id:'s2',r:1,name:'확장 지원금',max:3,t:l=>`다음 단계 값 -${Math.round((1-.9**l)*100)}%`},
+  {id:'f2',r:1,name:'피버 연장',max:5,t:l=>`피버 타임 ${10+l*3}초`},
+  {id:'w2',r:1,name:'무인 운영 연장',max:3,t:l=>`무인 운영 시간 +${l*2}시간`},
+  {id:'a3',r:2,name:'체인점 계약',max:4,k:'ps',t:l=>`자동 수입 +${l*35}%`},
+  {id:'f3',r:2,name:'피버 폭발',max:3,t:l=>`피버 타임에 누르면 수입 ×${3+l}`},
+  {id:'t3',r:2,name:'손맛',max:4,k:'tap',t:l=>`누를 때마다 자동 수입 ${r2(l*.2)}초만큼 더`},
+  {id:'v3',r:2,name:'특별 손님 자석',max:3,t:l=>`특별 손님이 ${l*50}% 더 자주 와요`},
+  {id:'s3',r:2,name:'별 수집가',max:3,t:l=>`새 출발 별 +${l*20}%`},
+  {id:'x4',r:3,name:'24시 풀가동',max:3,k:'ps',t:l=>`모든 수입 +${l*50}%`},
+  {id:'q4',r:3,name:'선택의 달인',max:1,t:()=>'카드 4장 중에서 골라요'},
+  {id:'g4',r:3,name:'황금 소나기',max:3,k:'gold',t:l=>`황금·특별 손님 보너스 +${l*200}%`},
+  {id:'l4',r:3,name:'행운의 사장님',max:1,t:()=>'좋은 등급 카드가 더 자주 나와요'}];
+// 카드 계열(스킬 트리 갈래와 같은 색). 같은 계열 카드 Lv을 3·6·9 모으면 세트 효과, 두 계열이 모두 6 이상이면 조합 효과(이번 판만)
+// 트리 갈래 끝 ★을 찍으면 그 계열이 2 먼저 찬다. 숫자는 sim14.js(pF.json)와 같다
+const FAMS={r:{n:'응대',c:'#ff6a4d',br:0},a:{n:'자동',c:'#5b84ff',br:1},l:{n:'행운',c:'#ffc83d',br:2},m:{n:'경영',c:'#2fd4a3',br:3}};
+{const F={a1:'a',t1:'r',c1:'m',g1:'l',w1:'a',o1:'r',f1:'r',a2:'a',t2:'r',g2:'l',e2:'l',s2:'m',f2:'r',w2:'a',a3:'a',f3:'r',t3:'r',v3:'l',s3:'m',x4:'m',g4:'l'};for(const c of CARDS)c.f=c.it?'a':F[c.id]||''}
+const SETT=[3,6,9],SETS={r:[['fvF',1,'피버 게이지가 2배 빨리 차요'],['fvD',5,'피버 타임 +5초'],['fvAuto',2,'피버 타임에 자동 수입도 ×3']],
+  a:[['auto',.2,'자동 수입 +20%'],['away',.5,'자리 비운 동안 수입 +50%'],['ms',.5,'25·50·100개 모으면 수입 ×2 → ×2.5']],
+  l:[['goldF',1,'황금 손님이 2배 자주 와요'],['goldAway',.1,'자리 비운 동안에도 황금 손님이 조금 와요'],['goldX2',1.5,'황금·특별 손님 보너스 ×2.5']],
+  m:[['cheapS',.1,'업그레이드 값 -10%'],['stageS',.2,'다음 단계 값 -20%'],['star',.3,'새 출발 별 +30%']]};
+const COMBOS=[{id:'ra',a:'r',b:'a',n:'손님 행렬',k:'tapAuto',v:.2,d:'누를 때마다 자동 수입 0.2초만큼 더'},{id:'rl',a:'r',b:'l',n:'황금 피버',k:'goldFever',v:1,d:'황금 손님을 누르면 피버 시작'},
+  {id:'rm',a:'r',b:'m',n:'친절 경영',k:'ordX',v:2,d:'주문 맞히기 보너스 ×3'},{id:'al',a:'a',b:'l',n:'무인 대박',k:'awayH',v:4,d:'무인 운영 시간 +4시간'},
+  {id:'am',a:'a',b:'m',n:'대량 매입',k:'cheapS',v:.15,d:'업그레이드 값 -15%'},{id:'lm',a:'l',b:'m',n:'투자 귀재',k:'star',v:.2,d:'새 출발 별 +20%'}];
+const famN=f=>CARDS.reduce((s,c)=>s+(c.f===f?cl(c.id):0),0)+(S.tree[FAMS[f].br+'-9']?2:0),comboOn=o=>BXl[o.a]>=2&&BXl[o.b]>=2;
+// 세트·조합 효과 합계: 카드를 고르거나 트리 칸을 찍으면 BXc=null(새 판·되돌리기는 객체가 바뀌어 저절로)
+let BXo=null,BXt=null,BXc=null,BXl={};
+const BX=k=>{if(BXo!==S.cards||BXt!==S.tree){BXo=S.cards;BXt=S.tree;BXc=null}
+  if(!BXc){BXc={};BXl={};for(const f in SETS){const L=SETT.filter(x=>famN(f)>=x).length;BXl[f]=L;SETS[f].slice(0,L).forEach(([q,v])=>BXc[q]=(BXc[q]||0)+v)}
+    for(const o of COMBOS)if(comboOn(o))BXc[o.k]=(BXc[o.k]||0)+o.v}
+  return BXc[k]||0};
+const setSnap=()=>(BX(''),{...BXl}),setMsg=s0=>{BX('');const nc=COMBOS.find(o=>comboOn(o)&&!(s0[o.a]>=2&&s0[o.b]>=2));if(nc)return`조합 완성! 「${nc.n}」 ${nc.d}`;
+  const f=Object.keys(SETS).find(f=>BXl[f]>s0[f]);return f?`${FAMS[f].n} 세트 ${BXl[f]}단계! ${SETS[f][BXl[f]-1][2]}`:''};
+// 조합 도감: 처음 켠 조합마다 보석 10, 6개 다 모으면 '조합 마스터 간판'. 카드·트리로 켜질 때와 불러올 때 센다
+function cmbCheck(){BX('');const nw=COMBOS.filter(o=>comboOn(o)&&!S.cmb[o.id]);if(!nw.length)return'';
+  for(const o of nw)S.cmb[o.id]=true;S.gem+=10*nw.length;const all=COMBOS.every(o=>S.cmb[o.id]);if(all)S.dOwn.cmb=true;
+  return`조합 도감 ${Object.keys(S.cmb).length}/6 · 보석 +${10*nw.length}${all?' · 조합 마스터 간판!':''}`}
+// 카드에 붙는 힌트: 이 카드로 세트·조합이 켜질 때만 그 효과를 보여 준다(못 켜 본 조합은 도감처럼 가림)
+function kHint(c){if(!c.f)return'';BX('');const f=c.f,n=famN(f),t=SETT.find(x=>x>n);if(t!==n+1)return'';
+  const L=[`✨ ${FAMS[f].n} 세트: ${SETS[f][BXl[f]][2]}`];
+  if(t===6)for(const o of COMBOS)if((o.a===f||o.b===f)&&BXl[o.a===f?o.b:o.a]>=2&&!comboOn(o))L.push(S.cmb[o.id]?`✨ 조합 「${o.n}」: ${o.d}`:'✨ 새 조합도 켜져요!');
+  return`<span class="kh">${L.join('<br>')}</span>`}
+// 카드 창 위 세트 줄: 계열마다 모은 수 / 다음 목표와 켜진 단계 점, 켜진 조합
+function setRow(){BX('');const on=COMBOS.filter(comboOn);
+  return Object.keys(SETS).map(f=>{const L=BXl[f];return`<span class="kset" style="--c:${FAMS[f].c}"><b>${FAMS[f].n}</b>${famN(f)}${L<3?'/'+SETT[L]:''}<span class="pips" aria-label="세트 ${L}단계">${[0,1,2].map(i=>`<i${i<L?' class="on"':''}></i>`).join('')}</span></span>`}).join('')
+    +`<button class="info" type="button" data-info="set" aria-label="세트·조합 설명">i</button>`+(on.length?`<span class="kcombo">조합 ${on.map(o=>'「'+o.n+'」').join(' ')}</span>`:'')}
+const cl=id=>S.cards[id]||0,kM=()=>1+T('kPow'),cAuto=()=>1+(.1*cl('a1')+.25*cl('a2')+.35*cl('a3'))*kM(),cAll=()=>1+.5*cl('x4')*kM(),cTap=()=>1+(.3*cl('t1')+.8*cl('t2'))*kM(),cGold=()=>1+(.4*cl('g1')+2*cl('g4'))*kM(),cItem=id=>1+.4*cl('i'+id)*kM(),fvD=()=>10+3*cl('f2')+T('fvD')+BX('fvD');
+// 카드 등급 무게(행운 카드·트리 '행운의 패'만큼 좋은 등급 쪽으로), 판마다 무료 다시 뽑기 수
+const RWN=()=>{const L=T('kLuck'),b=cl('l4')?RWL:RW;return[b[0]-8*L,b[1]+4*L,b[2]+2.5*L,b[3]+1.5*L]},FR=()=>2+T('kRr');
+const stC=i=>STAGES[i].c*.9**cl('s2')*(1-T('stage'))*(1-BX('stageS')),goldB=k=>Math.floor(Math.max(k*STAGES[S.stage].m,perSec()*60)*tx('gold')*tx('goldX')*(1+BX('goldX2'))*cGold());
+let lastLv=0,lastTap=0,cardAuto=false,kdT=0;
+const fmtX=v=>v<100?String(Math.floor(v*10)/10):fmt(v);
+// 같은 업그레이드를 25·50·100개 모으면 그 업그레이드 생산이 2배씩
+const MS=[25,50,100],bonus=k=>(2+T('ms')+BX('ms'))**MS.filter(x=>k>=x).length;
+const nextMs=k=>MS.find(x=>x>k);
+// 25·50·100개를 모으면 동·은·금 별 배지(가게 가구·상점 그림 테두리·알바생 모자 색)
+const TC=['','#e0915a','#b8c4da','#ffc83d'],TD=['','#a8592a','#6f7d99','#d99400'],tier=k=>(k>=25)+(k>=50)+(k>=100);
+const cost=it=>Math.round(it.c*1.15**n(it.id)*cheapM());
+const perSec=()=>ITEMS.reduce((s,it)=>s+n(it.id)*it.ps*bonus(n(it.id))*cItem(it.id),0)*STAGES[S.stage].m*permM()*autoM();
+const gainOf=(it,q=1)=>{const k=n(it.id);return((k+q)*bonus(k+q)-k*bonus(k))*it.ps*cItem(it.id)*STAGES[S.stage].m*permM()*autoM()};
+const tapVal=()=>Math.floor((STAGES[S.stage].m*permM()*bM()*cAll()+perSec()*(.05+.2*cl('t3')+T('tapAuto')+BX('tapAuto')))*tx('tap')*tx('tapX')*cTap()*(S.rule==='hand'?4:1));
+const unlocked=i=>i===0||n(ITEMS[i].id)>0||S.earned>=ITEMS[i].c*.4;
+const ACH=[
+  {id:'tap10',name:'첫 손님 맞이',ds:'계산 10번 하기',r:20,p:()=>[S.taps,10]},
+  {id:'staff1',name:'첫 알바생',ds:'알바생 고용하기',r:50,p:()=>[n('staff'),1]},
+  {id:'kind4',name:'구색 갖추기',ds:'업그레이드 4종류 갖추기',r:800,p:()=>[kinds(),4]},
+  {id:'deco1',name:'우리 가게 스타일',ds:'꾸미기 1개 사기',r:3000,p:()=>[Object.keys(S.dOwn).length,1]},
+  {id:'m10k',name:'만원의 행복',ds:'모두 합쳐 1만원 벌기',r:1000,p:()=>[S.earned,1e4]},
+  {id:'st2',name:'불 꺼지지 않는 가게',ds:'24시 편의점 되기',r:2000,p:()=>[S.stage+1,2]},
+  {id:'tap500',name:'계산의 달인',ds:'계산 500번 하기',r:3000,p:()=>[S.taps,500]},
+  {id:'lv25',name:'두 배의 힘',ds:'업그레이드 하나를 25개 모으기',r:1e4,p:()=>[Math.max(...ITEMS.map(it=>n(it.id))),25]},
+  {id:'gold3',name:'황금 손님 단골',ds:'황금 손님 3번 잡기',r:1e4,p:()=>[S.gold,3]},
+  {id:'ev3',name:'이벤트 단골',ds:'손님 이벤트 3번 맞이하기',r:5e4,p:()=>[S.evs,3]},
+  {id:'ord10',name:'눈치 빠른 점원',ds:'손님 주문 10번 맞히기',r:2e4,p:()=>[S.orders,10]},
+  {id:'vip4',name:'단골 손님 수집가',ds:'손님 도감 4칸 채우기',r:5e4,p:()=>[Object.keys(S.vip).length,4]},
+  {id:'vip8',name:'도감 완성',ds:'손님 도감 8칸 모두 채우기',r:1e8,p:()=>[Object.keys(S.vip).length,8]},
+  {id:'m1m',name:'백만장자 사장님',ds:'모두 합쳐 100만원 벌기',r:1e5,p:()=>[S.earned,1e6]},
+  {id:'st3',name:'가게가 여러 곳',ds:'편의점 체인 되기',r:1e5,p:()=>[S.stage+1,3]},
+  {id:'fever3',name:'손이 안 보여요',ds:'피버 타임 3번 맞이하기',r:2e4,p:()=>[S.fev,3]},
+  {id:'kind8',name:'없는 게 없는 가게',ds:`업그레이드 ${ITEMS.length}종류 모두 갖추기`,r:1e7,p:()=>[kinds(),ITEMS.length]},
+  {id:'st4',name:'회장님 소리 듣는 날',ds:'편의점 본사 되기',r:1e9,p:()=>[S.stage+1,4]},
+  {id:'st5',name:'세계의 편의점',ds:'해외 진출하기',r:2e10,p:()=>[S.stage+1,5]},
+  {id:'reb1',name:'두 번째 가게 인생',ds:'새 출발 1번 하기',r:1e6,p:()=>[S.reb,1]},
+  {id:'lab1',name:'첫 스킬',ds:'스킬 트리에서 1칸 찍기',r:1e6,p:()=>[Object.values(S.tree).reduce((a,b)=>a+b,0),1]},
+  {id:'evt1',name:'주말 장사꾼',ds:'주말 이벤트 가게에서 100개 만들기',r:1e5,p:()=>[S.evt?S.evt.tot:0,100]},
+  {id:'st6',name:'세계 1등',ds:'세계 1등 편의점 되기',r:5e11,p:()=>[S.stage+1,6]},
+  {id:'st8',name:'달에 간 편의점',ds:'달 편의점 되기',r:1e14,p:()=>[S.stage+1,8]},
+  {id:'st10',name:'은하 정복',ds:'은하 편의점 되기',r:1e17,p:()=>[S.stage+1,10]},{id:'ch3',name:'도전왕',ds:'새 출발 도전 3가지 모두 완료하기',r:1e13,p:()=>[chN(),3]}];
+const achDone=a=>{const [c,g]=a.p();return c>=g};
+const achReward=a=>Math.floor(Math.max(a.r,perSec()*120));
+// 꾸미기: 한 번 사면 계속 쓴다(새 출발해도 남음). v=색
+const DECO={
+  floor:{name:'바닥',list:[{id:'mint',name:'민트 체크',c:5e3,v:['#e3f7ef','#bfe9d6']},{id:'pink',name:'딸기 우유',c:3e5,v:['#ffeef3','#ffd0de']},{id:'wood',name:'원목 마루',c:5e7,v:['#f0d6ae','#e0bf8f']},{id:'navy',name:'밤하늘 대리석',c:2e10,v:['#3a4270','#2c335c']},{id:'xsnow',name:'눈꽃 바닥',ev:1,xm:1,v:['#f4f8ff','#dbe7fa']}]},
+  wall:{name:'벽',list:[{id:'sky',name:'하늘색 벽',c:2e4,v:['#e2f0ff','#eef7ff']},{id:'lemon',name:'레몬 벽',c:2e6,v:['#fff2b8','#fff9dc']},{id:'lav',name:'라벤더 벽',c:1e9,v:['#e9e0ff','#f4efff']},{id:'xwall',name:'크리스마스 벽',ev:1,xm:1,v:['#f8dede','#e2f3e6']}]},
+  sign:{name:'간판',list:[{id:'blue',name:'파란 간판',c:1e4,v:['#2f5bff','#2f5bff','#fff']},{id:'gold',name:'황금 간판',c:1e8,v:['#e0a400','#ffc83d','#5a3a00']},{id:'neon',name:'네온 간판',c:5e9,v:['#ff8fb1','#1d2440','#ff8fb1']},{id:'evfish',name:'붕어빵 간판',ev:1,v:['#b8742f','#ffe3b0','#7a4a1c']},{id:'evhotteok',name:'호떡 간판',ev:1,v:['#c98a1c','#fff1c9','#8a5600']},{id:'evpotato',name:'군고구마 간판',ev:1,v:['#6e2f5e','#ffd9a0','#5a2a4e']},{id:'chhand',name:'응대왕 간판',ev:1,ch:1,v:['#2fd4a3','#e6fff6','#0f7a5c']},{id:'chprice',name:'알뜰 간판',ev:1,ch:1,v:['#8a5cff','#f1ebff','#4b22b8']},{id:'chday',name:'해님 간판',ev:1,ch:1,v:['#ff9f1c','#fff4d6','#b35c00']},{id:'cmb',name:'조합 마스터 간판',ev:1,cb:1,v:['#b07bff','#241a4d','#ffc83d']},{id:'xsign',name:'크리스마스 간판',ev:1,xm:1,v:['#1f9e5a','#c8102e','#fff6d6']}]}};
+const DEF={id:'',name:'기본',c:0},decoOf=k=>DECO[k].list.find(o=>o.id===S.deco[k]);
+// 크리스마스(12월 한 달): 가게 장식·산타 모자 손님·선물 상자 손님. 선물을 모으면 보석과 한정 꾸미기(24·25일은 선물 2배)
+const XR=[{at:3,gem:5},{at:10,gem:10},{at:25,gem:10,deco:'xsnow'},{at:50,gem:15,deco:'xwall'},{at:80,gem:30,deco:'xsign'}];
+const xmasOn=()=>new Date().getMonth()===11,xmMul=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)?2:1};
+function xmSync(){const y=new Date().getFullYear();if(xmasOn()&&(!S.xm||S.xm.y!==y))S.xm={y,g:0,got:XR.map(()=>false)}}
+const xmOn=()=>xmasOn()&&!!S.xm&&S.xm.y===new Date().getFullYear();
+// 손님 이벤트(잠깐 동안 수입이 커짐). 저장하지 않는다
+const EVENTS=[{k:'bus',name:'단체 손님',ds:'자동 수입 ×2',sec:30,on:'auto',m:2},{k:'sale',name:'타임 세일',ds:'누를 때 수입 ×5',sec:20,on:'tap',m:5},{k:'wx',name:'비 오는 날',ds:'자동 수입 ×1.5 · 손님이 몰려요',sec:40,on:'auto',m:1.5}];
+let ev=null,evT=90+Math.random()*60;
+const evM=on=>ev&&ev.on===on?ev.m:1;
+// 오늘의 미션: 날짜로 3개를 고르고, 그날 처음 연 순간의 기록과 비교해 센다(earned는 초당 수입 몇 초치)
+const DMK=['taps','buys','gold','evs','orders','earned'];
+const MISS=[{k:'taps',t:n=>`가게 ${fmt(n)}번 누르기`,n:[100,200,300]},{k:'buys',t:n=>`업그레이드 ${n}개 사기`,n:[15,30,50]},{k:'gold',t:n=>`황금 손님 ${n}번 잡기`,n:[1,2,3]},
+  {k:'evs',t:n=>`손님 이벤트 ${n}번 맞이하기`,n:[1,2,2]},{k:'orders',t:n=>`손님 주문 ${n}번 맞히기`,n:[2,4,6]},{k:'earned',t:n=>`오늘 ${fmt(n)}원 벌기`,n:[300,600,900]}];
+function todayMiss(){
+  let h=0;for(const ch of S.dm.day)h=Math.imul(h,31)+ch.charCodeAt(0)|0;const ks=MISS.map((_,i)=>i),out=[];
+  const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let q=0;q<3;q++){const m=MISS[ks.splice(Math.floor(rnd()*ks.length),1)[0]],lv=Math.floor(rnd()*3);out.push({m,goal:m.k==='earned'?Math.max(1000,Math.floor(S.dm.ps*m.n[lv])):m.n[lv]})}
+  return out;
+}
+const dmReward=()=>Math.floor(Math.max(500,S.dm.ps*300));
+// 손님 주문: 가끔 오는 손님이 찾는 물건을 6초 안에 고르면 보너스
+const PROD=[{id:'kimbap',name:'삼각김밥'},{id:'coffee',name:'커피'},{id:'bento',name:'도시락'},{id:'parcel',name:'택배'}];
+let ordT=40+Math.random()*30,ordC=null,ordLeft=0,vipT=70+Math.random()*40,qty=1,giftT=30+Math.random()*30;
+const LINK='https://claude.ai/artifact/BPgARBg98zsMQ864jeR8j9';
+function fmt(v){
+  v=Math.floor(v);
+  for(const [u,d] of [['간',1e36],['구',1e32],['양',1e28],['자',1e24],['해',1e20],['경',1e16],['조',1e12],['억',1e8],['만',1e4]])if(v>=d){const x=v/d;return(x<100?Math.floor(x*10)/10:Math.floor(x)).toLocaleString('ko-KR')+u}
+  return v.toLocaleString('ko-KR');
+}
+const fmtRate=v=>v<10&&v%1?v.toFixed(1):fmt(v);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cleanNick=s=>String(s).replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,12);
+const cleanShop=s=>cleanNick(s).slice(0,8);
+const ymd=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// 이번 주 월요일 날짜. 주간 순위는 그 주에 번 돈(지금까지 번 돈 - 월요일 첫 접속 때 번 돈)
+// shortcut: 옛 버전 창이 wk 없이 저장하면 그 주 기록이 0부터 다시 셈 — 순위에만 영향, 저장 판 번호는 안 올림
+const wkKey=()=>ymd(-((new Date().getDay()+6)%7));
+function weekE(){const k=wkKey();if(!S.wk||S.wk.k!==k){if(S.wk)S.pw={k:S.wk.k,e:Math.max(0,S.earned-S.wk.b)};S.wk={k,b:S.earned}}return Math.max(0,S.earned-S.wk.b)}
+// 지난주 순위 보상(보석): 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖과 혼자일 때 5
+const lastWk=()=>ymd(-((new Date().getDay()+6)%7)-7),WRG=(r,n)=>n<2?5:r===1?50:r===2?30:r===3?20:r<=10?10:5;
+let wrPend=null;
+// 저장 데이터는 바깥에서 들어오므로 모양을 검사하고 아는 값만 받는다
+function clean(d){
+  const ok=x=>typeof x==='number'&&isFinite(x)&&x>=0;
+  if(!d||typeof d!=='object'||!ok(d.money)||!ok(d.t))return null;
+  const own={};for(const it of ITEMS){const v=d.own&&d.own[it.id];if(ok(v))own[it.id]=Math.floor(v)}
+  const ach={};for(const a of ACH)if(d.ach&&d.ach[a.id]===true)ach[a.id]=true;
+  const iv=x=>ok(x)?Math.floor(x):0,dOwn={},deco={};
+  for(const g of Object.values(DECO))for(const o of g.list)if(d.dOwn&&d.dOwn[o.id]===true)dOwn[o.id]=true;
+  for(const k in DECO){const v=d.deco&&d.deco[k];deco[k]=typeof v==='string'&&dOwn[v]&&DECO[k].list.some(o=>o.id===v)?v:''}
+  const m0=d.dm&&typeof d.dm==='object'?d.dm:{},b0=m0.base&&typeof m0.base==='object'?m0.base:{},base={};
+  for(const k of DMK)base[k]=ok(b0[k])?b0[k]:0;
+  const dm={day:typeof m0.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m0.day)?m0.day:'',base,ps:ok(m0.ps)?m0.ps:0,got:[0,1,2].map(i=>Array.isArray(m0.got)&&m0.got[i]===true),all:m0.all===true};
+  const vip={};for(const v of VIP)if(d.vip&&d.vip[v.id]===true)vip[v.id]=true;
+  const st0=Math.min(1e18,iv(d.stars)),labN=d.lab&&typeof d.lab==='object'?Object.values(d.lab).filter(v=>ok(v)&&v>0).length:0,tree={};for(const o of TREE){const v=d.tree&&d.tree[o.id];if(ok(v)&&v>=1)tree[o.id]=Math.min(o.m,Math.floor(v))}
+  const e=d.evt,evt=e&&typeof e==='object'&&typeof e.k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.k)?{k:e.k,pts:ok(e.pts)?e.pts:0,tot:ok(e.tot)?e.tot:0,own:EU.map((_,i)=>Array.isArray(e.own)?iv(e.own[i]):0),got:ER.map((_,i)=>Array.isArray(e.got)&&e.got[i]===true)}:null;
+  const ch={};for(const r of RULES)if(d.ch&&d.ch[r.id]===true)ch[r.id]=true;
+  const stage=Math.min(STAGES.length-1,Math.floor(ok(d.stage)?d.stage:0));
+  // 가 본 최고 단계: 옛 저장에는 없으니 새 출발 기록·단계 목표로 짐작
+  let top=Math.max(iv(d.top),stage,iv(d.reb)>0?4:0);for(let k=6;k<=10;k++)if(ach['st'+k])top=Math.max(top,k-1);top=Math.min(STAGES.length-1,top);
+  const out={money:d.money,earned:ok(d.earned)?d.earned:d.money,own,stage,t:d.t,
+    taps:ok(d.taps)?Math.floor(d.taps):0,gold:ok(d.gold)?Math.floor(d.gold):0,ach,
+    day:typeof d.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:'',streak:ok(d.streak)?Math.min(999,Math.floor(d.streak)):0,nick:typeof d.nick==='string'?cleanNick(d.nick):'',
+    run:ok(d.run)?d.run:(ok(d.earned)?d.earned:d.money),stars:st0,used:Math.min(st0,iv(d.used)),reb:iv(d.reb),evs:iv(d.evs),deco,dOwn,buys:iv(d.buys),orders:iv(d.orders),dm,vip,
+    nightLv:Math.min(NIGHT.length-1,iv(d.nightLv)),shop:typeof d.shop==='string'?cleanShop(d.shop):'',fev:iv(d.fev),tree,gem:Math.min(1e7,iv(d.gem)),boost:ok(d.boost)?Math.min(d.boost,Date.now()+4.5*36e5):0,evt,
+    rule:RULES.some(r=>r.id===d.rule)?d.rule:'',rgoal:Math.min(STAGES.length-1,Math.max(4,iv(d.rgoal))),top,ch};
+  const cards={};for(const c of CARDS){const v=d.cards&&d.cards[c.id];if(ok(v)&&v>=1)cards[c.id]=Math.min(c.max,Math.floor(v))}
+  Object.assign(out,{v:VER,cards,pw:d.pw&&typeof d.pw.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.pw.k)&&ok(d.pw.e)&&d.pw.e>=0?{k:d.pw.k,e:d.pw.e}:null,wr:typeof d.wr==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wr)?d.wr:'',xm:d.xm&&Number.isInteger(d.xm.y)&&ok(d.xm.g)&&d.xm.g>=0?{y:d.xm.y,g:Math.min(1e6,Math.floor(d.xm.g)),got:XR.map((_,i)=>Array.isArray(d.xm.got)&&d.xm.got[i]===true)}:null,wk:d.wk&&typeof d.wk.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wk.k)&&ok(d.wk.b)&&d.wk.b>=0?{k:d.wk.k,b:Math.min(d.wk.b,out.earned)}:null,cmb:Object.fromEntries(COMBOS.filter(o=>d.cmb&&d.cmb[o.id]===true).map(o=>[o.id,true])),pk:typeof d.pk==='number'&&isFinite(d.pk)?Math.max(-3,Math.floor(d.pk)):0,offer:Array.isArray(d.offer)?[...new Set(d.offer.filter(x=>CARDS.some(c=>c.id===x)))].slice(0,6):[],rr:Math.min(99,iv(d.rr))});
+  // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
+  if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
+    if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
+    Object.assign(out,{stars:s1,used:0,tree:{},earned:Math.min(1e18,out.earned)});out.dm.ps=0;out.dm.base.earned=Math.min(out.dm.base.earned,out.earned);
+    if(big)Object.assign(out,{money:0,own:{},stage:0,run:0,rule:'',rgoal:4,cards:{},pk:0,offer:[],rr:0})}
+  // v14 전 기록: 연구가 스킬 트리로 바뀌어 연구에 쓴 별을 모두 돌려준다
+  if(!(d.v>=14)){if(!out.mig&&(out.used||labN))out.mig={tree:out.used};out.tree={}}
+  // 쓴 별은 찍은 칸에서 다시 센다(기록이 어긋나도 가진 별보다 많이 쓸 수 없게)
+  out.used=tSpent(out.tree);if(out.used>out.stars){out.tree={};out.used=0}
+  return out;
+}
+
+/* ---------- 아이소메트릭 그림 ---------- */
+let OX=184,OY=112;
+const W=96,PC=['#ff5a3c','#2f5bff','#ffc83d','#2fd4a3','#ff8fb1','#8a5cff','#4bb3ff'];
+const P=(i,j,z=0)=>[OX+(i-j)*28,OY+(i+j)*14-z];
+const pt=a=>a.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
+const pg=(a,f,x='')=>`<polygon points="${pt(a)}" fill="${f}"${x}/>`;
+const fJ=(i0,i1,j,z0,z1,f,x)=>pg([P(i0,j,z0),P(i1,j,z0),P(i1,j,z1),P(i0,j,z1)],f,x);
+const fI=(j0,j1,i,z0,z1,f,x)=>pg([P(i,j0,z0),P(i,j1,z0),P(i,j1,z1),P(i,j0,z1)],f,x);
+const top=(i,j,w,d,z,f,x)=>pg([P(i,j,z),P(i+w,j,z),P(i+w,j+d,z),P(i,j+d,z)],f,x);
+// 상자: 바닥에 놓이면 옅은 그림자, 윗면 가장자리에 밝은 테두리를 넣어 입체감을 살린다
+const HL=' stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"';
+const box=(i,j,w,d,h,c,z=0)=>(z?'':top(i+.08,j+.12,w,d,0,'#1d24401c'))+fJ(i,i+w,j+d,z,z+h,c[1])+fI(j,j+d,i+w,z,z+h,c[2])+top(i,j,w,d,z+h,c[0],HL);
+const steam=(i,j,z)=>{const [x,y]=P(i,j,z);return`<g class="steam" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-2 0q-2.6 -4 0 -8t0 -8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M2.6 -2q-2.6 -4 0 -8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>`};
+function plant(i,j){
+  const [x,y]=P(i+.17,j+.17,15);
+  return box(i,j,.34,.34,12,['#e0905f','#c96f45','#a9552f'])+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="-5" cy="-4" rx="4.6" ry="8" fill="#26a877" transform="rotate(-28 -5 -4)"/><ellipse cx="5" cy="-5" rx="4.6" ry="8.5" fill="#2fbf8a" transform="rotate(26 5 -5)"/><ellipse cy="-10" rx="4.4" ry="9.5" fill="#46d6a0"/></g>`;
+}
+// 12월에는 입구 화분 대신 크리스마스트리(전구가 깜빡임)
+function xtree(i,j){
+  const [x,y]=P(i+.17,j+.17,10);
+  return box(i,j,.34,.34,9,['#c8102e','#a50d26','#7f0a1d'])+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 -40L-9 -26h5L-12 -14h5L-15 -1h30L7 -14h5L4 -26h5z" fill="#1f9e5a" stroke="#157a44" stroke-width="1.2" stroke-linejoin="round"/><path d="M-8 -9q8 4 16 -1M-5 -21q5 3 10 -1" fill="none" stroke="#ffc83d" stroke-width="1.2"/>`
+    +[[-6,-12,'#ff3b30'],[5,-17,'#4bb3ff'],[-2,-28,'#ffc83d'],[8,-6,'#ff8fb1'],[-10,-4,'#ffc83d'],[2,-4,'#ff3b30']].map(([a,b,c],k)=>`<circle class="bulb" cx="${a}" cy="${b}" r="1.7" fill="${c}" style="animation-delay:-${(k*.3).toFixed(1)}s"/>`).join('')
+    +'<path d="M0 -47l1.7 3.6 3.9.4-2.9 2.6.8 3.9L0 -38.6l-3.5 1.9.8-3.9-2.9-2.6 3.9-.4z" fill="#ffc83d" stroke="#d99400" stroke-width=".8"/></g>';
+}
+const onWallR=(i,z,s)=>{const [x,y]=P(i,0,z);return`<g transform="matrix(1 .5 0 1 ${x.toFixed(1)} ${y.toFixed(1)})">${s}</g>`};
+const onWallL=(j,z,s)=>{const [x,y]=P(0,j,z);return`<g transform="matrix(1 -.5 0 1 ${x.toFixed(1)} ${y.toFixed(1)})">${s}</g>`};
+function shelfJ(i,j,w,h,seed){
+  let s=box(i,j,w,.62,h,['#eef1f7','#56627f','#c3cadb']);const lv=Math.floor((h-10)/14),u=w/5;
+  for(let k=0;k<lv;k++){const z=5+k*14;s+=fJ(i,i+w,j+.62,z,z+2.5,'#f7f8fc');
+    for(let p=0;p<5;p++)s+=fJ(i+p*u+.03,i+(p+1)*u-.03,j+.62,z+2.5,z+9.5+((p*7+k*3+seed)%4)*1.3,PC[(p+k*2+seed)%PC.length])}
+  return s+fJ(i,i+w,j+.62,h-7,h,'#ff5a3c');
+}
+function fridge(j,d){
+  let s=box(0,j,.75,d,68,['#f3f5f9','#d8dde8','#fbfcff']);const u=d/2;
+  for(let q=0;q<2;q++){const a=j+q*u+.05,b=j+(q+1)*u-.05,v=(b-a-.08)/4;s+=fI(a,b,.75,6,58,'#bfe8ff');
+    for(let k=0;k<3;k++)for(let p=0;p<4;p++){const pa=a+.04+p*v;s+=fI(pa+.02,pa+v-.02,.75,10+k*16,21+k*16,PC[(p+k+q*2)%PC.length])}
+    s+=fI(a,b,.75,6,58,'#ffffff40')}
+  return s+fI(j,j+d,.75,59,67,'#2f5bff');
+}
+const tri=(x,y)=>`<path d="M${(x-6).toFixed(1)} ${(y+3).toFixed(1)}L${x.toFixed(1)} ${(y-6).toFixed(1)}L${(x+6).toFixed(1)} ${(y+3).toFixed(1)}Z" fill="#fff" stroke="#b9c3d6" stroke-width=".8" stroke-linejoin="round"/><rect x="${(x-1.8).toFixed(1)}" y="${(y+.2).toFixed(1)}" width="3.6" height="2.8" fill="#1d2440"/>`;
+function kimbap(i,j){
+  let s=box(i,j,.85,1.9,24,['#d4f1ff','#e3e8f1','#fdfdff'])+fI(j,j+1.9,i+.85,13,19,'#2fd4a3');
+  for(let a=0;a<4;a++)for(let b=0;b<2;b++)s+=tri(...P(i+.24+b*.38,j+.32+a*.42,24));
+  return s;
+}
+function bento(i,j){
+  let s=box(i,j,.85,.9,24,['#d4f1ff','#e3e8f1','#fdfdff'])+fI(j,j+.9,i+.85,13,19,'#ff8a5c');
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++)s+=box(i+.12+b*.37,j+.1+a*.38,.28,.32,5,[(a+b)%2?'#ff8a5c':'#2fd4a3','#f4f4f4','#e2e2e2'],24);
+  return s;
+}
+function coffee(i,j){
+  return box(i,j,1.2,.7,30,['#f5ede2','#d6bfa2','#c2a885'])+box(i+.12,j+.08,.5,.45,28,['#4a5064','#2f3445','#232838'],30)
+    +fJ(i+.17,i+.57,j+.53,44,52,'#9fe3ff')+fJ(i+.27,i+.47,j+.53,33,38,'#ff5a3c')+box(i+.78,j+.2,.26,.26,12,['#ffffff','#eeeeee','#d6d6d6'],30)
+    +fJ(i+.78,i+1.04,j+.46,35,38,'#8a5a2b')+steam(i+.91,j+.33,44);
+}
+function parcels(i,j,k){
+  const L=[[0,0,0],[.5,0,0],[1,0,0],[.25,0,1],[.75,0,1],[.5,0,2]];let s='';
+  for(let q=0;q<Math.min(6,k);q++){const [a,b,l]=L[q];s+=box(i+a,j+b,.45,.5,14,['#e3aa6e','#c98a4b','#ad7238'],l*14)+fJ(i+a+.18,i+a+.27,j+b+.5,l*14,l*14+14,'#f3d7a8')}
+  return s;
+}
+function kiosk(i,j){
+  return box(i,j,.6,.5,10,['#cfd6e2','#aab4c8','#9aa4b8'])+box(i+.05,j+.05,.5,.35,36,['#ffffff','#e6eaf2','#cdd4e1'],10)
+    +fJ(i+.1,i+.5,j+.4,25,41,'#7fd4ff')+fJ(i+.1,i+.5,j+.4,13,19,'#2f5bff');
+}
+function atm(i,j){
+  return box(i,j,.6,.55,52,['#e9ecf3','#cfd5e2','#b8c0d2'])+fJ(i,i+.6,j+.55,44,52,'#8a5cff')+fJ(i+.1,i+.5,j+.55,31,41,'#7fd4ff')
+    +fJ(i+.15,i+.45,j+.55,21,28,'#3b4466')+fJ(i+.12,i+.48,j+.55,15,16.5,'#1d2440');
+}
+function robot(i,j){
+  return box(i+.06,j+.06,.48,.43,6,['#3b4466','#2a3150','#1f2540'])+box(i,j,.6,.55,26,['#ffffff','#dfe5f1','#c3cbdc'],6)
+    +fJ(i+.1,i+.5,j+.55,12,26,'#2f5bff')+box(i+.08,j+.08,.44,.4,16,['#f3f6fb','#dfe5f1','#c3cbdc'],32)
+    +fJ(i+.13,i+.47,j+.48,35,45,'#1d2440')+fJ(i+.19,i+.25,j+.48,38,42,'#7fd4ff')+fJ(i+.35,i+.41,j+.48,38,42,'#7fd4ff')
+    +box(i+.26,j+.22,.08,.08,7,['#ff5a3c','#cf3a1f','#b02a12'],48);
+}
+// 드론은 공중에 떠서 천천히 맴돈다(.hover). 아래에 택배 상자를 매달고 있다
+function drone(i,j,z){
+  const R=[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]],[cx,cy]=P(i,j,z+3),[sx,sy]=P(i,j,z-4),[ex,ey]=P(i,j,z-13);
+  let s=`<g class="hover"><path d="M${sx.toFixed(1)} ${sy.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#5a3a22" stroke-width="1.2"/>`
+    +box(i-.15,j-.15,.3,.3,11,['#e3aa6e','#c98a4b','#ad7238'],z-24)+box(i-.2,j-.2,.4,.4,7,['#ffc83d','#e0a400','#c98f00'],z-4);
+  for(const [a,b] of R){const [x,y]=P(i+a,j+b,z+4);s+=`<path d="M${cx.toFixed(1)} ${cy.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#3b4466" stroke-width="2.2" stroke-linecap="round"/>`}
+  for(const [a,b] of R){const [x,y]=P(i+a,j+b,z+6);s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="3.4" fill="#b9c8e6" opacity=".8"/>`}
+  return s+'</g>';
+}
+function counter(){
+  return box(5.3,2.55,2.3,.75,28,['#ffffff','#e8ecf4','#ccd3e1'])+fJ(5.3,7.6,3.3,10,17,'#ff5a3c')
+    +box(5.55,2.7,.42,.36,8,['#ffc83d','#e0a400','#c98f00'],28)+box(6.2,2.65,.5,.42,6,['#3b4466','#2a3150','#1f2540'],28)
+    +box(6.25,2.64,.42,.07,13,['#2a3150','#7fd4ff','#1f2540'],34);
+}
+function room(){
+  const st=S.stage,tl=(decoOf('floor')||{}).v||[['#f5f7fb','#e5e9f2'],['#f8f3e7','#ebe0c8'],['#eef3ff','#d5e0ff'],['#f4effc','#e1d7f6'],['#ecf9f3','#cfeee0'],['#fff6e0','#f6e3b4'],['#e3f6ff','#c4e8f7'],['#eeeef3','#d7d8e3'],['#ffe9de','#f6cdb8'],['#ece6ff','#d5c9fb']][st];
+  let s=[[24,34],[70,14],[120,40],[330,16],[400,58],[300,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7" class="star"/>`).join('')+'<circle cx="388" cy="34" r="17" class="sun"/>';
+  s+=`<ellipse cx="${OX+28}" cy="${OY+212}" rx="214" ry="22" fill="#1d244026"/>`;
+  s+=fJ(0,8,6,-14,0,'#c6cee2')+fI(0,6,8,-14,0,'#aab4ce');
+  for(let a=0;a<8;a++)for(let b=0;b<6;b++)s+=top(a,b,1,1,0,tl[(a+b)%2]);
+  const wl=(decoOf('wall')||{}).v||['#fbf0dd','#fff8ec'];s+=fI(0,6,0,0,W,wl[0])+fJ(0,8,0,0,W,wl[1]);
+  s+=fI(0,6,0,0,6,'#dccfb6')+fJ(0,8,0,0,6,'#e6dac3');
+  if(st>=2){const wc=['','','#e3ebff','#ebe3fa','#dcf3e8','#fff0c2','#d4f1ff','#e3e4ee','#ffd9c8','#e6dcff'][st];s+=fI(0,6,0,6,30,wc)+fJ(0,8,0,6,30,wc)}
+  s+=fI(0,6,0,W-15,W-7,'#ff5a3c')+fJ(0,8,0,W-15,W-7,'#ff5a3c')+fI(0,6,0,W-19,W-16,'#2f5bff')+fJ(0,8,0,W-19,W-16,'#2f5bff');
+  s+=pg([P(0,0,W),P(8,0,W),P(8,-.22,W),P(-.22,-.22,W)],'#eadfca')+pg([P(0,0,W),P(0,6,W),P(-.22,6,W),P(-.22,-.22,W)],'#ddd1bb');
+  s+=fI(-.22,0,8,0,W,'#d8ccb4')+fJ(-.22,0,6,0,W,'#e4d9c4');
+  // 왼쪽 벽 창문: 밝은 화면은 낮 하늘, 어두운 화면은 밤 거리
+  s+=fI(2.85,5.45,0,30,82,'#e7ecf5')+fI(2.95,5.35,0,34,78,'none',' class="win"')+fI(3.05,3.55,0,34,st>=3?72:60,'none',' class="city"')+fI(3.7,4.3,0,34,52,'none',' class="city"')+fI(4.6,5.25,0,34,66,'none',' class="city"');
+  for(const [a,z] of [[3.2,50],[3.35,42],[4.8,58],[5.0,48],[3.9,44]])s+=fI(a,a+.1,0,z,z+4,'none',' class="lit"');
+  s+=fI(4.12,4.18,0,34,78,'#e7ecf5')+fI(3.1,3.25,0,40,76,'#ffffff55');
+  // 깃발은 벽 장식(시계·간판·액자·네온)보다 먼저 그려 뒤로 보낸다
+  if(st>=4&&st<7&&!xmasOn())for(let k=0;k<12;k++){const a=.3+k*.62,c=PC[k%PC.length];s+=pg([P(a,0,W-21),P(a+.42,0,W-21),P(a+.21,0,W-33)],c);if(k<9){const b=.3+k*.62;s+=pg([P(0,b,W-21),P(0,b+.42,W-21),P(0,b+.21,W-33)],PC[(k+3)%PC.length])}}
+  // 12월: 벽 위쪽 전구 줄
+  if(xmasOn()){const z=W-23,wire=a=>`<polyline points="${pt(a)}" fill="none" stroke="#2f6b3a" stroke-width="1.4"/>`,bl=([x,y],c,k)=>`<ellipse class="bulb" cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="2.3" ry="3.1" fill="${c}" style="animation-delay:-${(k%3)*.5}s"/>`;
+    s+=wire([P(.2,0,z),P(7.8,0,z)])+wire([P(0,.2,z),P(0,5.8,z)]);
+    for(let k=0;k<13;k++)s+=bl(P(.45+k*.58,0,z),PC[k%5],k);for(let k=0;k<10;k++)s+=bl(P(0,.45+k*.56,z),PC[(k+2)%5],k)}
+  // 오른쪽 벽: 시계·직원 문·간판(단계마다 색이 바뀜)
+  // 뒷벽 행사 포스터(진열대 위)
+  s+=onWallR(1.5,69,'<rect x="-14" y="-10" width="28" height="19" rx="2.5" fill="#fff" stroke="#ff5a3c" stroke-width="1.5"/><text y="-.5" text-anchor="middle" font-family="Jua,sans-serif" font-size="9" fill="#ff5a3c">1+1</text><text y="6.4" text-anchor="middle" font-family="Jua,sans-serif" font-size="5.6" fill="#1d2440">행사 중</text>');
+  s+=onWallR(2.4,82,'<circle r="7.5" fill="#fff" stroke="#3b4466" stroke-width="2"/><path d="M0 0V-5M0 0H4" stroke="#3b4466" stroke-width="1.6" stroke-linecap="round"/>');
+  s+=fJ(5.6,6.5,0,0,50,'#d9e0ec')+fJ(5.85,6.25,0,30,44,'none',' class="win"')+fJ(6.3,6.36,0,22,26,'#3b4466');
+  const [edge,board,ink]=(decoOf('sign')||{}).v||[['#ff5a3c','#ff5a3c','#fff'],['#ff5a3c','#ff5a3c','#fff'],['#ffc83d','#ff5a3c','#ffc83d'],['#ffc83d','#1d2440','#ffc83d'],['#2fd4a3','#1d2440','#ffffff'],['#ffc83d','#ff5a3c','#ffffff'],['#4bb3ff','#1d2440','#4bb3ff'],['#c9d3e6','#1d2440','#ffffff'],['#ff8a5c','#3a1d16','#ffd2b8'],['#8a5cff','#140a33','#ffe066']][st];
+  // 간판 글자: 내가 지은 가게 이름(없으면 단계 이름). 길면 글자를 줄여 간판 안에 맞춘다
+  const sn=S.shop||STAGES[st].name,fs=Math.min(15,Math.floor(86/Math.max(1,[...sn].length)));
+  s+=fJ(4.85,7.75,0,54,84,edge)+fJ(4.95,7.65,0,57,81,board)+onWallR(6.3,62-(15-fs)/2,`<text text-anchor="middle" font-family="Jua,sans-serif" font-size="${fs}" fill="${ink}">${esc(sn)}</text>`);
+  if(st>=1)s+=onWallL(1.3,74,'<rect x="-24" y="-17" width="48" height="24" rx="6" fill="#1d2440"/><text y="1" text-anchor="middle" font-family="Jua,sans-serif" font-size="17" fill="#ffe066" filter="url(#glow)">24시</text>');
+  if(st>=2){s+=fJ(3.15,4.3,0,58,76,st===2?'#ffc83d':'#1d2440');
+    s+=onWallR(3.72,64,st>=7?'<circle cy="-3" r="6" fill="#ff8a5c"/><ellipse cy="-3" rx="10.5" ry="2.8" fill="none" stroke="#ffe066" stroke-width="1.6"/>':st>=4?'<circle cy="-3" r="7" fill="#4bb3ff"/><path d="M-4 -6c2-1 3 1 2 3s-3 1-3 4M2 -9c2 1 3 3 2 5" stroke="#2fd4a3" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      :`<text text-anchor="middle" font-family="Jua,sans-serif" font-size="9" fill="${st===2?'#6b4500':'#ffc83d'}">${st===2?'본점':'본사'}</text>`)}
+  if(st>=1)for(const [a,b] of [[2.2,1.8],[5.8,4.4],[3.4,4.6]]){const [x,y]=P(a,b);s+=`<ellipse cx="${x}" cy="${y}" rx="44" ry="20" fill="#fff8d8" opacity=".35"/>`}
+  return s;
+}
+function tb(id,i,j,z){const t=tier(n(id));if(!t)return'';const [x,y]=P(i,j,z);
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="6.8" fill="#fff" stroke="${TD[t]}" stroke-width="1.6"/><path d="M0 -4.2L1.03 -1.42L4 -1.3L1.66 .54L2.47 3.4L0 1.75L-2.47 3.4L-1.66 .54L-4 -1.3L-1.03 -1.42Z" fill="${TC[t]}" stroke="${TD[t]}" stroke-width=".8" stroke-linejoin="round"/></g>`}
+function furn(){
+  const f=[{k:'mat',d:-1,s:top(7.2,4.45,.8,1.25,.3,'#2f5bff')},{k:'fridge',d:1.6,s:fridge(.35,1.8)},{k:'shelfA',d:1.8,s:shelfJ(.95,0,1.1,60,0)},{k:'counter',d:9.37,s:counter()}];
+  const sh=n('shelf');
+  if(sh>=1)f.push({k:'shelf',d:3.06,s:shelfJ(2.2,0,1.1,60,3)+tb('shelf',2.75,.31,66)});
+  if(sh>=3)f.push({k:'shelf3',d:6.05,s:shelfJ(2.1,2.5,2.2,46,5)});
+  if(n('coffee'))f.push({k:'coffee',d:4.45,s:coffee(3.5,0)+tb('coffee',4.0,.35,64)});
+  if(n('kimbap'))f.push({k:'kimbap',d:4.58,s:kimbap(0,3.2)+tb('kimbap',.42,4.15,30)});
+  if(n('bento'))f.push({k:'bento',d:3.08,s:bento(0,2.2)+tb('bento',.42,2.65,30)});
+  if(n('parcel'))f.push({k:'parcel',d:6.6,s:parcels(.3,5.3,n('parcel'))+tb('parcel',.8,5.55,48)});
+  if(n('kiosk'))f.push({k:'kiosk',d:9.25,s:kiosk(3.5,5.2)+tb('kiosk',3.8,5.45,50)});
+  if(n('atm'))f.push({k:'atm',d:11.47,s:atm(7.35,3.55)+tb('atm',7.65,3.82,58)});
+  if(n('robot'))f.push({k:'robot',d:8,s:robot(7.05,.35)+tb('robot',7.35,.62,60)});
+  if(n('drone'))f.push({k:'drone',d:99,s:drone(4.4,2.1,84).replace(/<\/g>$/,tb('drone',4.4,2.1,98)+'</g>')});
+  f.push({k:'plant',d:13.4,s:xmasOn()?xtree(7.62,5.62):plant(7.62,5.62)});
+  return f;
+}
+function icon(id){
+  const o=[OX,OY];OX=0;OY=0;let s,tf;
+  if(id==='staff'){s='<ellipse rx="9" ry="3.6" fill="#1d244022"/>'+person({shirt:'#fff',hair:HAIR[0],skin:SKIN[0],pants:'#3a3f5c',staff:1});tf='translate(40 72) scale(1.7)'}
+  else if(id==='shelf'){s=shelfJ(-.55,-.31,1.1,60,2);tf='translate(40 66) scale(.8)'}
+  else if(id==='kimbap'){s=kimbap(-.42,-.95);tf='translate(40 52) scale(.86)'}
+  else if(id==='coffee'){s=coffee(-.6,-.35);tf='translate(40 64) scale(.82)'}
+  else if(id==='bento'){s=bento(-.42,-.45);tf='translate(40 54) scale(1.1)'}
+  else if(id==='parcel'){s=parcels(-.72,-.25,6);tf='translate(40 62) scale(.84)'}
+  else if(id==='kiosk'){s=kiosk(-.3,-.25);tf='translate(40 63) scale(1)'}
+  else if(id==='robot'){s=robot(-.3,-.28);tf='translate(40 66) scale(1.05)'}
+  else if(id==='drone'){s=drone(0,0,36);tf='translate(40 64) scale(1.05)'}
+  else{s=atm(-.3,-.28);tf='translate(40 65) scale(.95)'}
+  [OX,OY]=o;return`<svg viewBox="0 0 80 80" aria-hidden="true"><g transform="${tf}">${s}</g></svg>`;
+}
+
+/* ---------- 손님·알바생 ---------- */
+const SKIN=['#ffd9b8','#f1bf93','#dda472','#ffe6d1'],HAIR=['#2b2b33','#5a3a22','#8a5a2b','#d9a441','#3b3f7a'],SHIRT=['#2f5bff','#2fd4a3','#ff8fb1','#8a5cff','#4bb3ff','#ff7a45'],PANTS=['#3a3f5c','#5b6b8c','#2d3350','#7a5a44'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 특별한 손님(도감): 머리 위 ! 표시 손님을 누르면 등록
+const VIP=[
+  {id:'student',name:'수험생',ds:'밤새 공부하던 학생',look:{shirt:'#4bb3ff',hair:'#2b2b33',skin:'#ffd9b8',pants:'#3a3f5c',acc:'glasses'}},
+  {id:'office',name:'야근 회사원',ds:'넥타이 맨 단골',look:{shirt:'#ffffff',hair:'#5a3a22',skin:'#f1bf93',pants:'#2d3350',acc:'tie'}},
+  {id:'grandma',name:'동네 할머니',ds:'사탕을 나눠 줘요',look:{shirt:'#c77dff',hair:'#e6e6ee',skin:'#ffe6d1',pants:'#7a5a44',acc:'bun'}},
+  {id:'chef',name:'요리사',ds:'재료 사러 온 셰프',look:{shirt:'#ffffff',hair:'#2b2b33',skin:'#dda472',pants:'#3a3f5c',acc:'chef'}},
+  {id:'rider',name:'배달 기사',ds:'헬멧 쓴 바쁜 손님',look:{shirt:'#2fd4a3',hair:'#2b2b33',skin:'#f1bf93',pants:'#2d3350',acc:'helmet'}},
+  {id:'idol',name:'아이돌',ds:'선글라스 낀 스타',look:{shirt:'#ff8fb1',hair:'#d9a441',skin:'#ffe6d1',pants:'#1d2440',acc:'shades'}},
+  {id:'santa',name:'산타',ds:'선물 사러 온 할아버지',look:{shirt:'#ff3b30',hair:'#ffffff',skin:'#ffd9b8',pants:'#ff3b30',acc:'santa'}},
+  {id:'alien',name:'외계인',ds:'우주에서 온 손님',look:{shirt:'#8a5cff',hair:'#5bbf5b',skin:'#8be08b',pants:'#3b3f7a',acc:'antenna'}}];
+const ACC={shat:'<path d="M-9 -38.5c2-8 13-10 17-3l3 4.5h-20z" fill="#ff3b30"/><rect x="-9.6" y="-40" width="19.2" height="3.6" rx="1.8" fill="#fff"/><circle cx="11" cy="-37.5" r="2.3" fill="#fff"/>',glasses:'<g fill="none" stroke="#1d2440" stroke-width="1.1"><circle cx="3.6" cy="-31.5" r="2.4"/><circle cx="-1.6" cy="-31.5" r="2.4"/></g>',
+  tie:'<path d="M0 -24.5l-1.8 2.2 1.8 8.5 1.8-8.5z" fill="#ff5a3c"/>',
+  bun:'<circle cx="-6.5" cy="-40" r="3.4" fill="#e6e6ee"/>',
+  chef:'<path d="M-7.5 -39.5h15v-3.5a4 4 0 0 0 -2.5-6.5a4.6 4.6 0 0 0 -8.5 -1a4 4 0 0 0 -4 7.5z" fill="#fff" stroke="#cfd5e2" stroke-width=".8"/>',
+  helmet:'<path d="M-9.6 -33.5a9.6 9.6 0 0 1 19.2 0z" fill="#2fd4a3"/><rect x="-9.6" y="-34.6" width="19.2" height="2.6" rx="1.3" fill="#139b78"/>',
+  shades:'<rect x="-4.3" y="-33.4" width="10.6" height="3.8" rx="1.8" fill="#1d2440"/>',
+  santa:'<path d="M-9 -38.5c2-8 13-10 17-3l3 4.5h-20z" fill="#ff3b30"/><rect x="-9.6" y="-40" width="19.2" height="3.6" rx="1.8" fill="#fff"/><circle cx="11" cy="-37.5" r="2.3" fill="#fff"/><path d="M-6 -30.5q6.5 10 13 0q-6.5 3 -13 0z" fill="#fff"/>',
+  antenna:'<path d="M-3 -41l-2.5 -6M3 -41l2.5 -6" stroke="#3f9f3f" stroke-width="1.4" stroke-linecap="round"/><circle cx="-5.5" cy="-47.5" r="1.7" fill="#ffc83d"/><circle cx="5.5" cy="-47.5" r="1.7" fill="#ffc83d"/>'};
+const GMARK='<g class="gmark"><rect x="5" y="-15" width="9.5" height="8.5" rx="1.3" fill="#ff3b30"/><rect x="9" y="-15" width="1.6" height="8.5" fill="#ffc83d"/><rect x="-6.5" y="-62" width="13" height="10" rx="1.6" fill="#ff3b30" stroke="#fff" stroke-width="1.2"/><rect x="-1.3" y="-62" width="2.6" height="10" fill="#ffc83d"/><rect x="-7.5" y="-65" width="15" height="3.6" rx="1.2" fill="#e0262b" stroke="#fff" stroke-width="1"/><path d="M0 -65c-2.5-4.5-7-3-4.5 0zM0 -65c2.5-4.5 7-3 4.5 0z" fill="#ffc83d"/></g>';
+const VMARK='<g class="vmark"><circle cy="-58" r="6.5" fill="#ff5a3c" stroke="#fff" stroke-width="1.6"/><text y="-54.4" text-anchor="middle" font-size="10" font-family="Jua,sans-serif" fill="#fff">!</text></g>';
+// 사람: 뒤팔·다리·신발·몸·뒷머리·얼굴·앞머리(또는 모자)·눈코입·소품·앞팔. 머리 모양 hs 0짧은 1긴 2묶은 3모자. 팔은 걸을 때 흔든다(render)
+function person(o){
+  const hs=o.hs||0,arm=(x,k)=>`<g class="arm${k}"><rect x="${x}" y="-23.6" width="4.2" height="11.6" rx="2.1" fill="${o.shirt}"/><circle cx="${x+2.1}" cy="-11.8" r="2.1" fill="${o.skin}"/></g>`;
+  return arm(-10.4,'B')
+    +`<rect x="-5" y="-10" width="4.4" height="9" rx="2" fill="${o.pants}"/><rect x=".6" y="-10" width="4.4" height="9" rx="2" fill="${o.pants}"/>`
+    +'<rect x="-5.6" y="-2.6" width="5.6" height="2.8" rx="1.4" fill="#2a2f45"/><rect x=".2" y="-2.6" width="5.6" height="2.8" rx="1.4" fill="#2a2f45"/>'
+    +`<rect x="-8.5" y="-25" width="17" height="17" rx="7" fill="${o.shirt}"/>`
+    +(o.staff?'<rect x="-6" y="-21.5" width="12" height="13.5" rx="3" fill="#ff5a3c"/><rect x="-2.4" y="-19" width="4.8" height="3" rx="1" fill="#fff"/>':'')
+    +(hs===1?`<path d="M-9.4 -36v12.6q0 2.4 2.4 2.4h6v-15z" fill="${o.hair}"/>`:hs===2?`<circle cx="-9.8" cy="-33.4" r="3.5" fill="${o.hair}"/><circle cx="-7.4" cy="-33.6" r="1.3" fill="#ff8fb1"/>`:'')
+    +`<circle cy="-33" r="8.5" fill="${o.skin}"/>`
+    +(hs===3?`<path d="M-8.9 -34.2a8.9 8.9 0 0 1 17.8 0z" fill="${o.cap}"/><path d="M6.4 -35.4h6.6a1.4 1.4 0 0 1 0 2.8h-6.6z" fill="${o.cap}"/>`
+      :`<path d="M-8.6 -33.5a8.6 8.6 0 0 1 17.2 0c-3-2-6-1-8.6 1c-2.6-2-5.6-3-8.6-1z" fill="${o.hair}"/>`)
+    +(o.staff?`<path d="M-9.2 -36.5h18.4v-2.5a9.2 5.5 0 0 0 -18.4 0z" fill="${o.capC||'#ff5a3c'}"/>`:'')
+    +(o.gold?'<path class="crown" d="M-7 -40l1.5-8 3.5 4 2-6 2 6 3.5-4 1.5 8z" fill="#ffc83d" stroke="#d99400" stroke-width="1.2" stroke-linejoin="round"/>':'')
+    +'<circle cx="3.6" cy="-31.5" r="1.3" fill="#1d2440"/><circle cx="-1.4" cy="-31.5" r="1.3" fill="#1d2440"/><ellipse cx="5.8" cy="-28.6" rx="1.8" ry="1.1" fill="#ff8fb170"/><path d="M.8 -27.7q1.5 1.1 3 0" fill="none" stroke="#1d2440" stroke-width=".9" stroke-linecap="round"/>'
+    +(o.acc?ACC[o.acc]:'')+(o.umb?`<path d="M8.3 -11.5L5 -46" stroke="#5a3a22" stroke-width="1.3" stroke-linecap="round"/><path d="M-10.3 -46a15.3 11 0 0 1 30.6 0q-3.83 -2.6 -7.65 0q-3.83 -2.6 -7.65 0q-3.83 -2.6 -7.65 0q-3.83 -2.6 -7.65 0z" fill="${o.umb}"/><path d="M5 -57v-2.6" stroke="#5a3a22" stroke-width="1.3" stroke-linecap="round"/>`:'')+(o.gift?GMARK:'')+arm(6.2,'F')+(o.vip?VMARK:'');
+}
+// 계산을 마친 손님은 장바구니 봉투를 들고 나간다(앞손에 매달려 같이 흔들림)
+const BAG='<g><path d="M8.4 -11.2q2.2 -4.2 4.4 0" fill="none" stroke="#b9c3d6" stroke-width="1.1"/><rect x="6.4" y="-11.4" width="8.4" height="9.4" rx="1.6" fill="#fff" stroke="#c9d3e6" stroke-width=".8"/><rect x="8" y="-8.2" width="5.2" height="2.4" rx="1" fill="#ff5a3c"/></g>';
+const N={E:[8.9,5.15],D:[7.45,5.15],H:[4.85,4.55],B:[4.85,1.5]};
+let fur=[],staff=[],cust=[],queue=[],order=[];
+function mkChar(o){
+  const el=document.createElementNS(NS,'g');
+  el.innerHTML=`<ellipse rx="9" ry="3.6" fill="#1d244030"/><g><g>${person(o)}</g></g><g visibility="hidden"><rect x="-19" y="-64" width="38" height="18" rx="9" fill="#fff" stroke="#1d244022"/><path d="M-3.5 -46.5l3.5 4l3.5-4z" fill="#fff"/><text y="-51" text-anchor="middle" font-size="11" font-family="Jua,sans-serif" fill="#ff5a3c">계산!</text></g>`;
+  return Object.assign(o,{el,fl:el.children[1],bd:el.children[1].firstChild,bub:el.children[2],face:1,mv:false,ph0:Math.random()*6,arms:[el.querySelector('.armB'),el.querySelector('.armF')],sw:0});
+}
+function spots(){
+  return[{p:[1.35,1.5],back:1},n('shelf')&&{p:[2.75,1.4],back:1},n('coffee')&&{p:[4.1,1.3],back:1},n('bento')&&{p:[1.35,2.55],back:1},
+    n('kimbap')&&{p:[1.5,4.15]},n('shelf')>=3&&{p:[3.2,3.95]},n('parcel')&&{p:[2.3,5.45]}].filter(Boolean);
+}
+function addCust(gold,v,gift){
+  const sh=!gold&&!v&&xmasOn()&&(gift||Math.random()<.35),s=pick(spots()),c=mkChar(v?Object.assign({},v.look,{vip:v.id}):{shirt:gold?'#ffc83d':pick(SHIRT),hair:pick(HAIR),skin:pick(SKIN),pants:pick(PANTS),gold,gift:!!gift,acc:sh?'shat':'',hs:Math.floor(Math.random()*(gold||sh?3:4)),cap:pick(SHIRT),umb:!gold&&ev&&ev.k==='wx'&&Math.random()<.65?pick(PC):0});
+  if(gold)c.fl.setAttribute('filter','url(#glow)');
+  Object.assign(c,{i:N.E[0],j:N.E[1],ph:'in',back:s.back,route:s.back?[N.D,N.H,N.B,s.p]:[N.D,N.H,s.p]});cust.push(c);
+}
+function moveTo(c,p,dt){
+  const di=p[0]-c.i,dj=p[1]-c.j,L=Math.hypot(di,dj),st=1.7*dt;
+  if(L<=st){c.i=p[0];c.j=p[1];c.mv=false;return true}
+  c.i+=di/L*st;c.j+=dj/L*st;c.mv=true;if(Math.abs(di-dj)>.01)c.face=di-dj<0?-1:1;return false;
+}
+function serve(){
+  const c=queue.shift();if(!c)return;c.bub.setAttribute('visibility','hidden');c.ph='out';c.route=[N.D,N.E];
+  if(c.arms[1])c.arms[1].insertAdjacentHTML('beforeend',BAG);
+  if(RM)return;const [x,y]=P(6.45,3.3,52),g=document.createElementNS(NS,'g');
+  g.innerHTML='<circle r="8" fill="#ffc83d" stroke="#d99400" stroke-width="2.2"/><text y="3.6" text-anchor="middle" font-size="10" font-family="Jua,sans-serif" fill="#8a5600">₩</text>';$('fxL').appendChild(g);
+  g.animate([{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x}px,${y-30}px)`,opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>g.remove();
+}
+function stepCust(c,dt){
+  if(c.route.length){if(moveTo(c,c.route[0],dt))c.route.shift();if(c.route.length)return}
+  if(c.ph==='in'){c.ph='browse';c.tm=(c.vip?5:1)+Math.random()*1.6;c.face=c.back?1:-1}
+  else if(c.ph==='browse'){if((c.tm-=dt)<=0){c.ph='toq';c.route=c.back?[N.B,N.H]:[N.H]}}
+  else if(c.ph==='toq'){c.ph='q';c.w=0;queue.push(c)}
+  else if(c.ph==='q'){
+    const k=queue.indexOf(c);if(!moveTo(c,k<4?[6.45,4.05+k*.6]:[6.45-(k-3)*.55,5.85],dt))return;c.face=1;if(k)return;
+    if(c.ord){if(!c.asked){c.asked=true;openOrder(c)}return}
+    const auto=n('staff')>0;c.w+=dt;c.bub.setAttribute('visibility',auto?'hidden':'visible');
+    if((auto&&c.w>(n('kiosk')?.45:.9))||c.w>4.5)serve();
+  }else if(c.ph==='out'){c.el.remove();cust.splice(cust.indexOf(c),1)}
+}
+function mkStaff(){
+  for(const s of staff)s.el.remove();staff=[];
+  const pos=[[6.45,1.95],[3.4,1.95],[3.4,5.0]];
+  for(let q=0;q<Math.min(3,n('staff'));q++)staff.push(Object.assign(mkChar({shirt:'#fff',hair:HAIR[q+1],skin:SKIN[q],pants:'#3a3f5c',staff:1,capC:TC[tier(n('staff'))]}),{i:pos[q][0],j:pos[q][1],hi:pos[q][0],role:q,face:-1}));
+}
+function stepStaff(s,now){
+  if(!s.role)return;
+  const a=s.role===1?.45:.6,sp=s.role===1?.0007:.0005,ni=s.hi+Math.sin(now*sp+s.role)*a;
+  if(Math.abs(ni-s.i)>.0005){s.face=ni>s.i?1:-1;s.mv=true}else s.mv=false;s.i=ni;
+}
+function rebuild(newKey){
+  $('roomL').innerHTML=room();
+  fur=furn().map(o=>{const el=document.createElementNS(NS,'g');el.innerHTML=o.s;if(o.k===newKey&&!RM)el.classList.add('new');return{d:o.d,el}});
+  $('objL').textContent='';order=[];mkStaff();
+}
+function render(now){
+  for(const c of staff.concat(cust)){
+    const [x,y]=P(c.i,c.j);c.d=c.i+c.j;
+    c.el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    c.fl.setAttribute('transform',`scale(${c.face} 1)`);
+    c.bd.setAttribute('transform',`translate(0 ${c.mv&&!RM?(-Math.abs(Math.sin(now/95+c.ph0))*2.4).toFixed(2):0})`);
+    const sw=c.mv&&!RM?Math.sin(now/95+c.ph0)*24:0;
+    if(c.arms&&c.arms[0]&&(sw||c.sw)){c.sw=sw;c.arms[0].setAttribute('transform',`rotate(${sw.toFixed(1)} -8.3 -22)`);c.arms[1].setAttribute('transform',`rotate(${(c.umb?0:-sw).toFixed(1)} 8.3 -22)`)}
+    if(c.ph)c.el.style.opacity=Math.min(1,Math.hypot(c.i-N.E[0],c.j-N.E[1])/1.2).toFixed(2);
+  }
+  const all=fur.concat(staff,cust).sort((a,b)=>a.d-b.d);
+  // 앞뒤 순서가 바뀌면 사람만 옮기고 가구는 그대로 둔다(가구를 떼었다 붙이면 등장·떠다니기 효과가 처음부터 다시 돌아 깜빡인다)
+  if(all.length!==order.length||all.some((o,k)=>o!==order[k])){const L=$('objL');let nx=null;
+    for(let k=all.length-1;k>=0;k--){const o=all[k];if(!o.el.parentNode||(o.fl&&o.el.nextSibling!==nx))L.insertBefore(o.el,nx);nx=o.el}order=all}
+}
+
+/* ---------- 화면 ---------- */
+function build(){
+  unl=ITEMS.filter((_,i)=>unlocked(i)).length;
+  let lk=0;$('shop').innerHTML=ITEMS.map((it,i)=>unlocked(i)
+    ?`<div class="card"><div class="icw"><div class="ico" id="ico${i}" style="background:${it.tint}">${icon(it.id)}</div><span class="lv" id="lv${i}"></span></div><div class="cmid"><div class="nm">${it.name}</div><div class="gain" id="gain${i}"></div><div class="crow"><span class="x2" id="x2${i}"></span><span class="ms" id="ms${i}"></span></div></div><span class="tag" id="best${i}" hidden>가성비 최고</span><button class="buy" type="button" data-i="${i}" id="buy${i}"><span class="coin"></span><span class="prw"><small id="bq${i}"></small><span id="pr${i}"></span></span></button></div>`
+    :lk++<2?`<div class="card locked"><div class="ico">${icon(it.id)}</div><div><div class="nm">???</div><div class="ds">모두 합쳐 ${fmt(it.c*.4)}원을 벌면 공개돼요</div></div></div>`:'').join('')+(ITEMS.length-unl>2?`<p class="ds more">그 뒤로도 ${ITEMS.length-unl-2}개가 더 기다려요</p>`:'');
+  const nx=STAGES[S.stage+1];
+  const R=ruleOf(),chx=(R?`<div class="ds chNow">도전 중 · <b>${R.name}</b> ${R.ds} · ${S.ch[R.id]?'완료 ✓':`${S.rgoal+1}단계까지`}</div>`:'')+(chN()?`<div class="ds">도전 완료 ${chN()}/${RULES.length} · 수입 +${chN()*25}%</div>`:'');
+  const sx=S.stars?`<div class="ds">별 ★${fmt(S.stars)} · 모든 수입 ×${fmtX(1+.1*S.stars)}</div>`:'',nS=S.stage>=4&&nx?newStars(S.stage+1):0;
+  $('exp').innerHTML=(nx?`<div class="exTop"><div><small class="exS">다음 단계 · 수입 ×1.25</small><div class="exT">${nx.name}</div></div><button class="buy" type="button" id="up"><span class="coin"></span>${fmt(stC(S.stage+1))}원</button></div><div class="bar"><i id="expBar"></i></div>`:'')
+    +(S.stage>=4?`<div class="exTop${nx?' exReb':''}"><div><small class="exS">새 출발 <button class="info" type="button" data-info="reb" aria-label="새 출발 설명">i</button></small><div class="exT">별 +<span id="rebN"></span>개 받기</div></div><button class="buy" type="button" id="reb">새 출발</button></div>${nS?`<div class="ds">${S.stage+2}단계에서 하면 ★${nS}</div>`:''}`:'')+sx+chx;
+  $('stName').textContent=STAGES[S.stage].name;$('stNum').textContent=S.stage+1;$('tap').toggleAttribute('data-space',S.stage>=7);
+}
+// 목표 줄 세우기: 0 받을 수 있음 → 1 하는 중 → 2 받음(접어 둔 칸). 상태가 바뀔 때만 옮긴다
+let gSt='';
+function placeGoals(st){gSt=st.join();const a=$('goals'),dn=$('goalsDone'),f=document.activeElement;
+  for(const v of[0,1])st.forEach((x,k)=>{if(x===v)a.appendChild($('g'+k))});st.forEach((x,k)=>{if(x===2)dn.appendChild($('g'+k))});
+  const n=st.filter(x=>x===2).length;$('gDoneW').hidden=!n;$('gDoneS').textContent=`받은 목표 ${n}개 보기`;
+  if(f&&dn.contains(f)&&!$('gDoneW').open)(a.querySelector('button:not(:disabled)')||$('gDoneS')).focus()}
+function buildGoals(){
+  gSt='';$('goalsDone').innerHTML='';$('goals').innerHTML=ACH.map((a,k)=>`<div class="goal" id="g${k}"><div class="nm">${a.name}</div><button class="buy sm" type="button" data-a="${k}" id="gb${k}"></button><div class="ds">${a.ds} · <span id="gt${k}"></span></div><div class="bar"><i id="gp${k}"></i></div></div>`).join('');
+}
+function draw(){
+  dmCheck();$('money').textContent=fmt(S.money);$('ps').textContent=`초당 ${fmtRate(perSec()*evM('auto'))}원`;$('tapv').textContent='+'+fmt(tapVal()*evM('tap')*fvM())+'원'+(fvT>0?` (피버 ×${fvM()})`:'');drawToStore();
+  let best=-1,be=0;
+  ITEMS.forEach((it,i)=>{const b=$('buy'+i);if(!b)return;const c=cost(it),k=n(it.id),e=gainOf(it)/c,q=bulk(it);if(e>be){be=e;best=i}
+    $('bq'+i).textContent=q.cnt>1?`×${q.cnt}`:'';$('pr'+i).textContent=fmt(q.tot);b.disabled=S.money<q.tot;b.style.setProperty('--p',Math.min(100,S.money/q.tot*100).toFixed(1)+'%');
+    b.setAttribute('aria-label',`${it.name} ${q.cnt}개 ${fmt(q.tot)}원에 사기`);$('lv'+i).textContent=k?'Lv.'+k:'';$('x2'+i).textContent=bonus(k)>1?'×'+fmtX(bonus(k)):'';const ic=$('ico'+i);if(ic.dataset.t!=tier(k))ic.dataset.t=tier(k);
+    $('gain'+i).textContent=`초당 +${fmtRate(gainOf(it,q.cnt))}원`;const m=nextMs(k);$('ms'+i).textContent=m?`${m}개면 ×${r2(2+T('ms')+BX('ms'))}`:'';});
+  ITEMS.forEach((_,i)=>{const t=$('best'+i);if(t)t.hidden=i!==best||unl<2});
+  const nx=STAGES[S.stage+1],nc=nx?stC(S.stage+1):0,pc=nx?Math.min(100,S.money/nc*100):100;$('bar').style.width=pc+'%';
+  if(nx){$('up').disabled=S.money<nc;$('expBar').style.width=pc+'%'}$('exp').classList.toggle('ready',!!nx&&S.money>=nc);
+  if(S.stage>=4){const ns=newStars();$('rebN').textContent=fmt(ns);$('reb').disabled=ns<1}
+  let ready=false;const gs=[];
+  ACH.forEach((a,k)=>{const [c,g]=a.p(),got=!!S.ach[a.id],done=c>=g,b=$('gb'+k);ready=ready||(done&&!got);gs.push(got?2:done?0:1);
+    $('g'+k).classList.toggle('done',got);$('gp'+k).style.width=Math.min(100,c/g*100)+'%';$('gt'+k).textContent=got?'받음':`${fmt(Math.min(c,g))} / ${fmt(g)}`;
+    b.disabled=got||!done;b.textContent=got?'완료':'+'+fmt(achReward(a))+'원';b.setAttribute('aria-label',got?`${a.name} 보상 받음`:`${a.name} 보상 ${fmt(achReward(a))}원 받기`)});
+  if(gs.join()!==gSt)placeGoals(gs);
+  const dr=drawDm();$('goalDot').hidden=!(ready||dr);$('shopDot').hidden=!$('p-shop').hidden||!ITEMS.some((it,i)=>unlocked(i)&&S.money>=cost(it));drawDeco();drawNight();drawGem();drawLab();drawEvc();drawEv();drawXmc();drawXm();drawPlv();wrCheck();guide();
+  if(ITEMS.filter((_,i)=>unlocked(i)).length!==unl)build();
+}
+let toastT=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1900)}
+function burst(x,y,v,big){
+  const p=document.createElement('div');p.className='pop'+(big?' big':'');p.textContent='+'+fmt(v)+'원';p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1300);
+  if(RM)return;const tg=$('cashCoin').getBoundingClientRect(),dx=tg.left+tg.width/2-x,dy=tg.top+tg.height/2-y;
+  for(let k=0;k<(big?10:4);k++){const c=document.createElement('span');c.className='coin fly';c.style.left=(x-11)+'px';c.style.top=(y-11)+'px';document.body.appendChild(c);
+    const ox=(Math.random()-.5)*(big?160:70),oy=-24-Math.random()*(big?80:36);
+    c.animate([{transform:'translate(0,0)'},{transform:`translate(${ox}px,${oy}px)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.6)`}],{duration:620+k*80,easing:'ease-in'}).onfinish=()=>{c.remove();$('cash').animate([{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:160})}}
+}
+function dmCheck(){
+  const t=ymd(0);if(S.dm.day===t)return;
+  S.dm={day:t,base:{taps:S.taps,buys:S.buys,gold:S.gold,evs:S.evs,orders:S.orders,earned:S.earned},ps:perSec(),got:[false,false,false],all:false};buildDm();
+  checkDaily(); // 켜 둔 채 자정이 지나도 출석 보너스가 뜨게
+}
+function buildDm(){
+  $('dm').innerHTML=todayMiss().map((o,k)=>`<div class="goal" id="mg${k}"><div class="nm">${o.m.t(o.goal)}</div><button class="buy sm" type="button" data-m="${k}" id="mb${k}"></button><div class="ds" id="mt${k}"></div><div class="bar"><i id="mp${k}"></i></div></div>`).join('')
+    +'<div class="goal" id="mgA"><div class="nm">오늘 미션 3개 모두 끝내기</div><button class="buy sm" type="button" data-m="A" id="mbA"></button><div class="ds">보너스 ★ 별 1개</div></div>';
+}
+function drawDm(){
+  let rd=false;
+  todayMiss().forEach((o,k)=>{const b=$('mb'+k);if(!b)return;const c=Math.max(0,S[o.m.k]-S.dm.base[o.m.k]),done=c>=o.goal,got=S.dm.got[k];rd=rd||(done&&!got);
+    $('mg'+k).classList.toggle('done',got);$('mp'+k).style.width=Math.min(100,c/o.goal*100)+'%';$('mt'+k).textContent=got?'받음':`${fmt(Math.min(c,o.goal))} / ${fmt(o.goal)}`;
+    b.disabled=got||!done;b.textContent=got?'완료':'+'+fmt(dmReward())+'원';b.setAttribute('aria-label',got?'미션 보상 받음':`미션 보상 ${fmt(dmReward())}원 받기`)});
+  const all=S.dm.got.every(Boolean),a=$('mbA');
+  if(a){a.disabled=S.dm.all||!all;a.textContent=S.dm.all?'완료':'+★1';a.setAttribute('aria-label',S.dm.all?'보너스 별 받음':'보너스 별 1개 받기');$('mgA').classList.toggle('done',S.dm.all);rd=rd||(all&&!S.dm.all)}
+  return rd;
+}
+// 처음 온 사람에게 다음 할 일을 가게 위 말풍선으로 알려 준다(새 출발 뒤에는 안 함)
+function guide(){
+  const g=S.reb?'':S.taps<1?'가게를 눌러 계산하세요!':!n('staff')?(S.money>=10?'업그레이드에서 알바생을 고용하세요!':'10원을 모아 알바생을 고용해요!')
+    :!Object.keys(S.ach).length&&ACH.some(achDone)?'목표 탭에서 보상을 받아 보세요!':'';
+  const h=$('hint');if(h.textContent!==g)h.textContent=g;h.hidden=!g;
+  const b=$('buy0');if(b)b.classList.toggle('pulse',!S.reb&&!n('staff')&&S.money>=10);
+}
+function openOrder(c){
+  ordC=c;ordLeft=6;
+  const ids=[c.ord,...PROD.map(p=>p.id).filter(id=>id!==c.ord).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+  $('opts').innerHTML=ids.map(id=>`<button class="opt" type="button" data-o="${id}">${icon(id)}${PROD.find(p=>p.id===id).name}</button>`).join('');
+  c.bub.innerHTML=`<rect x="-19" y="-88" width="38" height="38" rx="11" fill="#fff" stroke="#ff5a3c" stroke-width="2.2"/><path d="M-4 -51l4 5l4-5z" fill="#ff5a3c"/>${icon(c.ord).replace('<svg ','<svg x="-17" y="-86" width="34" height="34" ')}`;
+  c.bub.setAttribute('visibility','visible');$('order').hidden=false;toast('주문 손님이 왔어요! 찾는 물건을 골라 주세요');SFX.ev();
+}
+function closeOrder(okv,x,y){
+  const c=ordC;if(!c)return;ordC=null;$('order').hidden=true;
+  if(okv){const b=Math.floor(Math.max(30*STAGES[S.stage].m,perSec()*30)*(1+.5*cl('o1')+T('ord'))*(1+BX('ordX')));earn(b);S.orders++;burst(x,y,b,true);toast(`주문 성공! +${fmt(b)}원`);SFX.gold()}
+  else toast(okv===false?'앗, 다른 물건이에요':'손님이 기다리다 그냥 갔어요');
+  if(queue[0]===c)serve();draw();save();
+}
+function buildVip(){
+  const k=Object.keys(S.vip).length;$('vipSum').textContent=`${k}/${VIP.length}명 · 모든 수입 +${k*5}%`;
+  $('vip').innerHTML=VIP.map(v=>{const got=S.vip[v.id];return`<div class="vcard${got?'':' no'}"><svg viewBox="-15 -54 30 58" aria-hidden="true">${person(v.look)}</svg>${got?v.name:'???'}<small>${got?v.ds:'아직 못 만났어요'}</small></div>`}).join('');
+}
+// 선물 손님: 누르면 선물이 모이고 자동 수입 20초치(작은 가게는 기본 보너스)
+function catchGift(c,x,y){c.gift=false;const mk=c.el.querySelector('.gmark');if(mk)mk.remove();xmSync();if(!xmOn())return;
+  const m=xmMul(),b=Math.floor(Math.max(20*STAGES[S.stage].m,perSec()*20));earn(b);S.xm.g+=m;burst(x,y,b,true);
+  toast(`선물 +${m}! 모은 선물 ${S.xm.g}개 · +${fmt(b)}원`);SFX.gold();draw();save()}
+function catchVip(c,x,y){
+  const v=VIP.find(o=>o.id===c.vip);c.vip=null;const mk=c.el.querySelector('.vmark');if(mk)mk.remove();if(!v)return;
+  const b=goldB(100);earn(b);burst(x,y,b,true);SFX.gold();
+  if(!S.vip[v.id]){S.vip[v.id]=true;buildVip();toast(`도감에 새 손님! ${v.name} · 모든 수입 +5%`)}else toast(`${v.name} 손님 보너스 +${fmt(b)}원!`);
+}
+// 한 번에 살 개수(qty 0=살 수 있는 만큼)와 그 값. 하나도 못 사면 1개 값을 보여 준다
+function bulk(it){
+  const k=n(it.id);let cnt=0,tot=0;
+  for(;cnt<(qty||1e4);cnt++){const c=Math.round(it.c*1.15**(k+cnt)*cheapM());if(!qty&&tot+c>S.money)break;tot+=c}
+  return cnt?{cnt,tot}:{cnt:1,tot:cost(it)};
+}
+function shareText(){
+  const k=Object.keys(S.vip).length;
+  return`편의점 키우기에서 ${S.shop?`내 가게 ${jo(`'${S.shop}'`,'을','를')} `:''}${STAGES[S.stage].name}(${S.stage+1}단계)까지 키우고 지금까지 ${fmt(S.earned)}원을 벌었어요!${S.stars?` 별 ${S.stars}개,`:''}${k?` 손님 도감 ${k}/${VIP.length}명.`:''} 같이 해요 → ${LINK}`;
+}
+function earn(v){S.money+=v;S.earned+=v;S.run+=v}
+function buildDeco(){
+  const sw=(k,o)=>{const v=o.v||(k==='floor'?['#f5f7fb','#e5e9f2']:k==='wall'?['#fbf0dd','#fff8ec']:['#ff5a3c','#ff5a3c','#fff']);
+    return k==='sign'?`background:${v[1]};color:${v[2]};box-shadow:inset 0 0 0 5px ${v[0]}`:`background:linear-gradient(135deg,${v[0]} 50%,${v[1]} 50%)`};
+  $('deco').innerHTML=Object.entries(DECO).map(([k,g])=>`<h3>${g.name}</h3><div class="dgrid">`+[DEF].concat(g.list).map(o=>
+    `<div class="deco" id="dc-${k}-${o.id}"><span class="sw" style="${sw(k,o)}" aria-hidden="true">${k==='sign'?'가':''}</span><div class="nm">${o.name}</div><button class="buy sm" type="button" data-d="${k}:${o.id}" id="db-${k}-${o.id}"></button></div>`).join('')+'</div>').join('');
+}
+function drawDeco(){
+  for(const k in DECO)for(const o of [DEF].concat(DECO[k].list)){
+    const b=$(`db-${k}-${o.id}`);if(!b)continue;const own=!o.id||S.dOwn[o.id],on=S.deco[k]===o.id;b.disabled=on||(!own&&(o.ev||S.money<o.c));
+    const h=on?'사용 중':own?'쓰기':o.xm?'선물 보상':o.cb?'조합 보상':o.ch?'도전 보상':o.ev?'이벤트 보상':`<span class="coin"></span>${fmt(o.c)}원`;
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.setAttribute('aria-label',`${DECO[k].name} ${o.name} ${on?'사용 중':own?'쓰기':o.xm?'크리스마스 선물 보상':o.cb?'조합 도감 보상':o.ch?'새 출발 도전 보상':o.ev?'주말 이벤트 보상':fmt(o.c)+'원에 사기'}`);$(`dc-${k}-${o.id}`).classList.toggle('on',on)}}
+}
+function drawNight(){
+  const h=NIGHT[S.nightLv].h,nx=NIGHT[S.nightLv+1],b=$('nightB');
+  $('nightD').textContent=nx?`최대 ${h}시간 → ${nx.h}시간`:`최대 ${h}시간 (최고)`;
+  const t=nx?`<span class="coin"></span>${fmt(nx.c)}원`:'최고';b.disabled=!nx||S.money<nx.c;
+  if(b.dataset.h!==t){b.dataset.h=t;b.innerHTML=t;b.setAttribute('aria-label',nx?`무인 운영 ${nx.h}시간으로 늘리기 ${fmt(nx.c)}원`:'무인 운영 최고 단계')}
+}
+/* ---------- 보석·2배 부스트 ---------- */
+const clock=s=>s>=3600?`${Math.floor(s/3600)}시간 ${Math.floor(s%3600/60)}분`:`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function drawGem(){
+  const g=fmt(S.gem);if($('gemN').textContent!==g)$('gemN').textContent=g;
+  const left=Math.max(0,S.boost-Date.now())/1000,b=$('boostB'),k=$('skipB'),sk=perSec()/bM()*3600;
+  const bt=`<span class="bl">${left>0?`2배 ${clock(left)}`:'2배 30분'}</span><span class="bc">${left>0?'+30분 ':''}<span class="gem"></span>10</span>`;
+  b.disabled=S.gem<10||left>3.5*3600;if(b.dataset.h!==bt){b.dataset.h=bt;b.innerHTML=bt;b.setAttribute('aria-label',`보석 10개로 30분 동안 모든 수입 2배${left>0?`, 남은 시간 ${clock(left)}`:''}`)}
+  const kt='<span class="bl">1시간 수입</span><span class="bc"><span class="gem"></span>15</span>';k.disabled=S.gem<15||sk<=0;if(k.dataset.h!==kt){k.dataset.h=kt;k.innerHTML=kt;k.setAttribute('aria-label','보석 15개로 자동 수입 1시간만큼 바로 받기')}
+  const p=$('bst'),pt=left>0?`2배 ${clock(left)}`:'';p.hidden=!pt;if(p.textContent!==pt)p.textContent=pt;
+}
+$('boostB').onclick=()=>{const now=Date.now();if(S.gem<10||S.boost-now>3.5*36e5)return;S.gem-=10;S.boost=Math.max(now,S.boost)+18e5;toast('30분 동안 모든 수입 2배!');SFX.win();draw();save(true)};
+$('skipB').onclick=()=>{const g=perSec()/bM()*3600;if(S.gem<15||g<=0)return;S.gem-=15;earn(g);const q=$('skipB').getBoundingClientRect();burst(q.left+q.width/2,q.top,g,true);toast(`1시간 수입 +${fmt(g)}원!`);SFX.gold();draw();save(true)};
+
+/* ---------- 스킬 트리 ---------- */
+// 밤하늘 판 위에 위에서 아래로: 맨 위 '개업'에서 다섯 갈래, 줄마다 아래로, 갈래 사이 ◆, 맨 끝 ★
+const TX=b=>34+68*b,TY=r=>58+64*r;
+let tSel=null;
+function buildLab(){
+  let e='',nd='';
+  for(const o of TREE){const x=TX(o.br),y=TY(o.row),c=o.row%1?'#e8ecff':BR[o.br].c;
+    if(o.row===1)e+=`<path class="te" id="te${o.id}" style="--c:${c}" d="M170 58C170 ${y-32} ${x} ${y-36} ${x} ${y}"/>`;
+    else e+=o.req.map((r,k)=>`<path class="te" id="te${o.id}_${k}" style="--c:${c}" d="M${TX(r.br)} ${TY(r.row)}L${x} ${y}"/>`).join('');
+    const sh=o.row%1?'<rect class="tb" x="-14" y="-14" width="28" height="28" rx="6" transform="rotate(45)"/>':`<circle class="tb" r="${o.row===9?23:19}"/>`;
+    nd+=`<g class="tn" id="tn${o.id}" data-n="${o.id}" tabindex="0" role="button" style="--c:${c}" transform="translate(${x} ${y})"><circle class="th" r="${o.row%1?20:26}"/>${sh}${o.m>1?'<circle class="ta" r="23" pathLength="100" transform="rotate(-90)" stroke-dasharray="0 100"/>':''}<text class="ti" y="6">${TI[o.k]}</text><text class="tt" y="${o.row===9?38:34}"></text></g>`}
+  $('tree').innerHTML=BR.map((b,i)=>`<text class="tbr" x="${TX(i)}" y="20" fill="${b.c}">${b.n}</text>`).join('')+e+`<g class="troot" transform="translate(170 58)"><circle r="21"/><text y="4">개업</text></g>`+nd;
+}
+function drawLab(){
+  const f=freeStars(),t=S.stars?`쓸 수 있는 별 <b>★${fmt(f)}</b>`:'5단계부터 새 출발하면 별을 받아요';
+  if($('labSum').innerHTML!==t)$('labSum').innerHTML=t;
+  let can=false;const vis=!$('p-lab').hidden;
+  for(const o of TREE){const l=tl(o),op=tOpen(o),mx=l>=o.m,cb=op&&!mx&&f>=tCost(o);can=can||cb;if(!vis)continue;
+    const g=$('tn'+o.id);if(!g)continue;
+    const cls='tn '+(op?(mx?'mx':l?'on':'op'):'lk')+(cb?' can':'')+(tSel===o?' sel':'')+(o.row===9?' cap':'')+(o.row%1?' brg':'');
+    if(g.getAttribute('class')!==cls){g.setAttribute('class',cls);g.setAttribute('aria-label',`${BR[Math.floor(o.br)].n} ${o.name} Lv.${l}/${o.m}${op?'':' · 잠김'}`);
+      g.querySelector('.tt').textContent=o.m>1?(op||l?`${l}/${o.m}`:''):l?'✓':'';
+      const a=g.querySelector('.ta');if(a)a.setAttribute('stroke-dasharray',`${l/o.m*100} 100`);
+      for(let k=0;k<Math.max(1,o.req.length);k++){const p=$('te'+o.id+(o.row===1?'':'_'+k));if(p)p.classList.toggle('on',op)}}}
+  $('labDot').hidden=!can;
+  if(vis)drawTdet();
+}
+// 아래 설명 줄: 고른 칸의 지금 → 다음 효과와 찍기 단추
+function drawTdet(){
+  const o=tSel,b=$('tdB'),set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
+  if(!o){set('tdN','칸을 눌러 보세요');set('tdD','위 칸을 찍으면 아래 칸이 열려요');b.hidden=true;return}
+  const l=tl(o),mx=l>=o.m,op=tOpen(o),c=tCost(o),ef=x=>EF[o.k](o.v*x),nx=(a,b)=>{const A=a.split(' ');return b.split(' ').filter((w,i)=>w!==A[i]).join(' ')};
+  set('tdN',`${o.name} · Lv.${l}/${o.m}`);const fx=o.row===9&&o.br<4?` · ${BR[o.br].n} 계열 +2`:'';
+  set('tdD',!op?`${ef(1)}${fx} · ${o.req.filter(r=>!tl(r)).map(r=>r.name).join('·')} 먼저`:mx?ef(l)+fx+' (최고)':l?`${ef(l)} → ${nx(ef(l),ef(l+1))}`:ef(1)+fx);
+  b.hidden=false;b.disabled=mx||!op||freeStars()<c;const h=mx?'최고':`★ ${fmt(c)} 찍기`;if(b.dataset.h!==h){b.dataset.h=h;b.textContent=h;b.setAttribute('aria-label',mx?`${o.name} 최고 레벨`:`${o.name} 찍기, 별 ${fmt(c)}개`)}
+}
+$('tree').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(!g)return;tSel=TREE.find(o=>o.id===g.dataset.n)||null;drawLab()});
+$('tree').addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tSel=TREE.find(o=>o.id===g.dataset.n)||null;drawLab();$('tdB').hidden||$('tdB').focus()}});
+$('tdB').onclick=()=>{const o=tSel;if(!o)return;const l=tl(o),c=tCost(o);if(l>=o.m||!tOpen(o)||freeStars()<c)return;
+  S.used+=c;S.tree[o.id]=l+1;TKc=null;BXc=null;const cm=cmbCheck();toast(`${o.name} Lv.${l+1}! ${EF[o.k](o.v*(l+1))}`+(cm?' · '+cm:''));SFX.buy();draw();save(true)};
+$('tRe').onclick=()=>{if(!S.used)return toast('되돌릴 칸이 없어요');
+  ask('스킬을 모두 되돌릴까요?',`찍은 칸이 모두 비고 별 ★${fmt(S.used)}을 돌려받아요. 무료예요.`,'되돌리기',()=>{S.tree={};S.used=0;SFX.buy();toast('스킬을 모두 되돌렸어요');draw();save(true)})};
+
+/* ---------- 주말 이벤트 가게 ---------- */
+// 금·토·일(이 기기 시각)에만 열리는 작은 가게. 본 가게와 따로 키우고(새 출발과 상관없음) 주마다 메뉴가 바뀐다
+const EVS=[{id:'fish',name:'붕어빵 가게',u:'붕어빵'},{id:'hotteok',name:'호떡 가게',u:'호떡'},{id:'potato',name:'군고구마 가게',u:'군고구마'}];
+const EU=[{name:'굽는 틀',c:100,ps:.1},{name:'반죽 기계',c:3000,ps:.8},{name:'알바 형',c:1e5,ps:6},{name:'푸드 트럭',c:3e6,ps:40}],EG=1.7;
+const ER=[{at:100,gem:5},{at:1e3,gem:10},{at:1e4,gem:15},{at:1e5,gem:20},{at:1e6,gem:30,deco:1}];
+const EVI={fish:'<path d="M12 30c7-15 38-19 52-6l12-9v30l-12-9c-14 13-45 9-52-6z" fill="#d99a55" stroke="#b8742f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="27" r="3.2" fill="#5a3a22"/><path d="M36 20q5 10 0 20M47 20q5 10 0 20" fill="none" stroke="#b8742f" stroke-width="2.2" stroke-linecap="round"/>',
+  hotteok:'<ellipse cx="42" cy="32" rx="32" ry="18" fill="#f0b54a" stroke="#c98a1c" stroke-width="2.5"/><ellipse cx="42" cy="29" rx="19" ry="9" fill="#ffd27a"/><path d="M30 35q12 6 24 0" stroke="#8a5600" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  potato:'<path d="M10 34c2-15 24-21 42-19s24 11 22 19-18 15-36 13S8 44 10 34z" fill="#9b4f86" stroke="#6e2f5e" stroke-width="2.5"/><path d="M38 17c7 7 7 19 0 31" fill="none" stroke="#ffd27a" stroke-width="6" stroke-linecap="round"/>'};
+const evIco=th=>`<svg viewBox="0 0 84 60" aria-hidden="true">${EVI[th?th.id:'fish']}</svg>`;
+function evNow(){
+  const d=new Date(),wd=d.getDay(),back=(wd+2)%7; // 금0 토1 일2
+  if(back>2)return{open:false,start:new Date(d.getFullYear(),d.getMonth(),d.getDate()+(5-wd+7)%7).getTime()};
+  const f=new Date(d.getFullYear(),d.getMonth(),d.getDate()-back),k=`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
+  return{open:true,k,th:EVS[Math.floor(f.getTime()/6048e5)%EVS.length],end:f.getTime()+2592e5};
+}
+let EV=evNow(),evcK='';
+const evOn=()=>EV.open&&!!S.evt&&S.evt.k===EV.k,eps=()=>S.evt?S.evt.own.reduce((s,k,i)=>s+k*EU[i].ps,0):0;
+const ecost=i=>Math.round(EU[i].c*EG**S.evt.own[i]),evAdd=v=>{S.evt.pts+=v;S.evt.tot+=v};
+const dLeft=s=>s>=86400?`${Math.floor(s/86400)}일 ${Math.floor(s%86400/3600)}시간`:hm(s);
+// 새 주말이 되면 이벤트 가게를 처음부터. 지난 주말 보상은 그 주말에만 받을 수 있다
+function evSync(){EV=evNow();if(EV.open&&(!S.evt||S.evt.k!==EV.k))S.evt={k:EV.k,pts:0,tot:0,own:EU.map(()=>0),got:ER.map(()=>false)}}
+setInterval(evSync,5000);
+function drawEvc(){
+  const c=$('evc'),k=evOn()?'o'+EV.th.id:'c',now=Date.now();
+  if(evcK!==k){evcK=k;c.classList.toggle('off',k==='c');
+    c.innerHTML=k==='c'?`<div class="ico" style="background:var(--sunk)">${evIco(null)}</div><div><div class="nm">주말 이벤트</div><div class="ds" id="evcD"></div></div>`
+      :`<div class="ico" style="background:#fff1d6">${evIco(EV.th)}</div><div><div class="nm">${EV.th.name}</div><div class="ds" id="evcD"></div></div><button class="buy" type="button" id="evOpen">열기<i class="dot" id="evDot" hidden></i></button>`}
+  const t=k==='c'?`금·토·일에 열려요 · ${dLeft(Math.max(0,EV.start-now)/1e3)} 뒤`:`${EV.th.u} ${fmt(S.evt.tot)}개 만듦 · ${dLeft(Math.max(0,EV.end-now)/1e3)} 남음`;
+  if($('evcD').textContent!==t)$('evcD').textContent=t;
+  if(k!=='c')$('evDot').hidden=!ER.some((r,i)=>!S.evt.got[i]&&S.evt.tot>=r.at);
+}
+function buildEvD(){
+  const th=EV.th;$('evT').textContent=th.name;
+  $('evTap').innerHTML=`${evIco(th)}<span>${th.u} <b id="evP"></b>개</span><small id="evS"></small>`;
+  $('evU').innerHTML=EU.map((u,i)=>`<div class="card"><div style="flex:1 1 120px"><div class="nm">${u.name}<span class="lv" id="eL${i}"></span></div><div class="ds">${th.u} 초당 +${u.ps}개</div></div><button class="buy sm" type="button" data-e="${i}" id="eB${i}"></button></div>`).join('');
+  $('evR').innerHTML=ER.map((r,k)=>`<div class="goal" id="eg${k}"><div class="nm">${th.u} ${fmt(r.at)}개 만들기</div><button class="buy sm" type="button" data-r="${k}" id="er${k}"></button><div class="ds">보석 ${r.gem}개${r.deco?` + 한정 '${th.u} 간판'`:''}</div><div class="bar"><i id="ep${k}"></i></div></div>`).join('');
+}
+function drawEv(){
+  if($('evD').hidden)return;if(!evOn()){$('evD').hidden=true;return}
+  const e=S.evt,u=EV.th.u,set=(id,t)=>{const x=$(id);if(x.textContent!==t)x.textContent=t};
+  set('evP',fmt(e.pts));set('evS',`누르면 +${fmtRate(1+eps()*.1)}개 · 초당 ${fmtRate(eps())}개`);set('evLeft',`일요일 밤 12시까지 · ${dLeft(Math.max(0,EV.end-Date.now())/1e3)} 남음`);
+  EU.forEach((x,i)=>{const c=ecost(i),b=$('eB'+i);set('eL'+i,e.own[i]?'Lv.'+e.own[i]:'');b.disabled=e.pts<c;set('eB'+i,fmt(c)+'개');b.setAttribute('aria-label',`${x.name} ${u} ${fmt(c)}개로 사기`)});
+  ER.forEach((r,k)=>{const got=e.got[k],done=e.tot>=r.at,b=$('er'+k);$('eg'+k).classList.toggle('done',got);$('ep'+k).style.width=Math.min(100,e.tot/r.at*100)+'%';
+    b.disabled=got||!done;set('er'+k,got?'받음':done?'받기':`${fmt(Math.min(e.tot,r.at))}/${fmt(r.at)}`)});
+}
+$('evc').addEventListener('click',e=>{if(!e.target.closest('#evOpen'))return;evSync();if(!evOn())return;buildEvD();$('evD').hidden=false;drawEv();$('evTap').focus()});
+$('evTap').addEventListener('click',()=>{if(!evOn())return;evAdd(1+eps()*.1);SFX.tap();drawEv();save()});
+$('evU').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||!evOn())return;const i=+b.dataset.e,c=ecost(i);if(S.evt.pts<c)return;S.evt.pts-=c;S.evt.own[i]++;SFX.buy();drawEv();save()});
+$('evR').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!evOn())return;const k=+b.dataset.r,r=ER[k];if(S.evt.got[k]||S.evt.tot<r.at)return;
+  S.evt.got[k]=true;S.gem+=r.gem;let t=`이벤트 보상! 보석 +${r.gem}`;if(r.deco){S.dOwn['ev'+EV.th.id]=true;buildDeco();t+=` · 한정 간판은 꾸미기 탭에서 쓸 수 있어요`}
+  toast(t);SFX.win();drawEv();draw();save(true)});
+$('evOk').onclick=()=>{$('evD').hidden=true;const o=$('evOpen');if(o)o.focus()};
+$('evD').addEventListener('click',e=>{if(e.target===$('evD'))$('evOk').click()});
+// 크리스마스 카드(12월에만 보임)와 선물 보상 창
+const xIco='<svg viewBox="0 0 84 60" aria-hidden="true"><rect x="22" y="22" width="40" height="30" rx="4" fill="#ff3b30"/><rect x="18" y="14" width="48" height="11" rx="3" fill="#e0262b"/><rect x="38" y="14" width="8" height="38" fill="#ffc83d"/><path d="M42 14c-6-11-19-8-12 0zM42 14c6-11 19-8 12 0z" fill="#ffc83d"/></svg>';
+const xmName=id=>{for(const k in DECO){const o=DECO[k].list.find(x=>x.id===id);if(o)return o.name}return''};
+let xmcK='';
+function drawXmc(){
+  const c=$('xmc'),on=xmasOn();if(c.hidden===on)c.hidden=!on;if(!on)return;xmSync();
+  if(!xmcK){xmcK='1';c.innerHTML=`<div class="ico" style="background:#ffe3e3">${xIco}</div><div><div class="nm">크리스마스</div><div class="ds" id="xmcD"></div></div><button class="buy" type="button" id="xmOpen">보상<i class="dot" id="xmDot" hidden></i></button>`}
+  const t=`선물 ${fmt(S.xm.g)}개 · ${xmMul()>1?'오늘은 선물 2배!':new Date().getDate()<24?'24·25일은 선물 2배':'12월 31일까지'}`;
+  if($('xmcD').textContent!==t)$('xmcD').textContent=t;$('xmDot').hidden=!XR.some((r,i)=>!S.xm.got[i]&&S.xm.g>=r.at);
+}
+function buildXmD(){$('xmR').innerHTML=XR.map((r,k)=>`<div class="goal" id="xg${k}"><div class="nm">선물 ${r.at}개 모으기</div><button class="buy sm" type="button" data-x="${k}" id="xr${k}"></button><div class="ds">보석 ${r.gem}개${r.deco?` + 한정 '${xmName(r.deco)}'`:''}</div><div class="bar"><i id="xp${k}"></i></div></div>`).join('')}
+function drawXm(){
+  if($('xmD').hidden)return;if(!xmOn()){$('xmD').hidden=true;return}
+  const e=S.xm,set=(id,t)=>{const x=$(id);if(x.textContent!==t)x.textContent=t};
+  set('xmP',`선물 상자를 든 손님을 누르면 선물이 모여요 · 지금 ${fmt(e.g)}개 · 12월 31일까지`);
+  XR.forEach((r,k)=>{const got=e.got[k],done=e.g>=r.at,b=$('xr'+k);$('xg'+k).classList.toggle('done',got);$('xp'+k).style.width=Math.min(100,e.g/r.at*100)+'%';
+    b.disabled=got||!done;set('xr'+k,got?'받음':done?'받기':`${fmt(Math.min(e.g,r.at))}/${r.at}`)});
+}
+$('xmc').addEventListener('click',e=>{if(!e.target.closest('#xmOpen'))return;xmSync();if(!xmOn())return;buildXmD();$('xmD').hidden=false;drawXm();($('xmR').querySelector('button:not(:disabled)')||$('xmOk')).focus()});
+$('xmR').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!xmOn())return;const k=+b.dataset.x,r=XR[k];if(S.xm.got[k]||S.xm.g<r.at)return;
+  S.xm.got[k]=true;S.gem+=r.gem;let t=`선물 보상! 보석 +${r.gem}`;if(r.deco){S.dOwn[r.deco]=true;buildDeco();t+=` · ${jo(`'${xmName(r.deco)}'`,'은','는')} 꾸미기 탭에서 쓸 수 있어요`}
+  toast(t);SFX.win();drawXm();draw();save(true);($('xmR').querySelector('button:not(:disabled)')||$('xmOk')).focus()});
+$('xmOk').onclick=()=>{$('xmD').hidden=true;const o=$('xmOpen');if(o)o.focus()};
+$('xmD').addEventListener('click',e=>{if(e.target===$('xmD'))$('xmOk').click()});
+// 저장 코드: 계정 저장이 안 되는 화면에서도 기록을 옮길 수 있게. 붙여 넣은 글은 바깥 입력이라 clean()으로 검사한다
+const toCode=()=>'CVS1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));
+function fromCode(t){
+  t=String(t).replace(/\s/g,'');if(!t.startsWith('CVS1.')||t.length>2e4)return null;
+  try{return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(5)),c=>c.charCodeAt(0)))))}catch(e){return null}
+}
+// 효과음은 파일 없이 브라우저에서 만든다. 소리 끄기는 이 기기에만 기억
+let AC=null,mute=false;try{mute=localStorage.getItem(KEY+'-snd')==='off'}catch(e){}
+function snd(notes,type='triangle',vol=.08){
+  if(mute)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;
+    for(const [f,a,d] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+a);g.gain.linearRampToValueAtTime(vol,t0+a+.01);g.gain.exponentialRampToValueAtTime(.001,t0+a+d);
+      o.connect(g).connect(AC.destination);o.start(t0+a);o.stop(t0+a+d+.02)}}catch(e){}
+}
+const buzz=p=>{const u=navigator.userActivation;if(!mute&&navigator.vibrate&&(!u||u.hasBeenActive))try{navigator.vibrate(p)}catch(e){}};
+const SFX={tap:()=>snd([[880+Math.random()*80,0,.07]],'sine',.05),buy:()=>{snd([[660,0,.08],[990,.06,.1]]);buzz(12)},
+  gold:()=>{snd([[784,0,.1],[988,.08,.1],[1319,.16,.25]]);buzz([30,40,30])},win:()=>{snd([[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.3]]);buzz(40)},
+  ev:()=>snd([[1047,0,.1],[1319,.1,.16]],'square',.035)};
+const sndBtn=()=>{$('snd').textContent=mute?'소리 켜기':'소리 끄기'};sndBtn();
+$('snd').onclick=()=>{mute=!mute;try{localStorage.setItem(KEY+'-snd',mute?'off':'on')}catch(e){}sndBtn();SFX.buy()};
+// 가게 그림의 하늘은 실제 시각을 따른다(낮·노을·밤)
+const sky=()=>{const h=new Date().getHours();$('tap').dataset.sky=h>=6&&h<17?'day':h>=17&&h<19?'eve':'night'};sky();setInterval(sky,60000);
+function checkDaily(){
+  if(!S.earned||S.day===ymd(0)||!$('away').hidden||!$('daily').hidden)return;
+  const st=S.day===ymd(-1)?S.streak+1:1;
+  $('dayN').textContent=st+'일째';$('dayP').textContent=fmt(dailyBonus(st))+'원';$('daily').hidden=false;$('dayOk').focus();
+}
+const dailyBonus=st=>Math.floor(Math.max(100,perSec()*300)*(1+.1*(Math.min(st,7)-1))*tx('daily'));
+const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return[h&&h+'시간',(m||!h)&&m+'분'].filter(Boolean).join(' ')};
+// 자리 비운 시간만큼 번다(최대 무인 운영 시간까지). 앱을 닫았다 열 때도, 켜 둔 채 다른 앱에 다녀올 때도 똑같이
+// 행운 세트 2단계: 자리 비운 동안 황금 손님 몫(평균 90초에 1번)의 10% (sim14 pI: .5는 너무 셈)
+function goldAway(a){return BX('goldAway')?goldB(50)*(1+.25*cl('g2')+T('goldF')+BX('goldF'))/90*a*BX('goldAway'):0}
+function welcome(sec){
+  // 야간 매니저 연구만큼 더 벌고, 2배 부스트가 켜져 있던 시간만큼은 2배
+  const cap=awayCap(),a=Math.min(cap,Math.max(0,sec)),now=Date.now(),ov=Math.max(0,Math.min(S.boost,now)-(now-a*1000))/1000,got=S.rule==='day'?0:perSec()/bM()*(a+ov)*(tx('away')+.25*cl('w1')+BX('away'))+goldAway(a),L0=plv();earn(got);if(plv()>L0)cardAuto=true;
+  evSync();if(evOn()){const e=eps();if(e)evAdd(e*Math.max(0,Math.min(a,(now-(EV.end-2592e5))/1000)))}
+  if(a>60&&S.rule==='day')toast('낮 장사 도전 중이라 자리 비운 동안은 못 벌었어요');
+  if(a<=60||got<1)return;
+  $('awayH').textContent=hm(a)+' 동안';$('awayP').textContent=fmt(got)+'원';
+  $('awayX').textContent=sec>cap?`최대 ${cap/3600}시간까지만 모여요.${NIGHT[S.nightLv+1]?' 업그레이드 탭의 무인 운영으로 늘릴 수 있어요.':''}`:'';
+  {const dp=!!S.earned&&S.day!==ymd(0),st=S.day===ymd(-1)?S.streak+1:1;$('awayD').hidden=!dp;$('awayOk').textContent=dp?'모두 받기':'받기';
+    if(dp)$('awayD').textContent=`+ 출석 ${st}일째 보너스 ${fmt(dailyBonus(st))}원 · 보석 2개`}
+  $('away').hidden=false;$('awayOk').focus();
+}
+function adopt(d){
+  const m=d.mig;delete d.mig;lastLv=0;S=d;welcome((Date.now()-S.t)/1000);S.t=Date.now();$('nick').value=S.nick;$('shopNm').value=S.shop;
+  dmCheck();{const cm=cmbCheck();if(cm)toast(cm)}build();buildGoals();buildDm();buildVip();buildDeco();buildLab();rebuild();draw();checkDaily();if(m)migNote(m);
+}
+
+/* ---------- 설명 창(ⓘ): 화면 글은 줄이고 자세한 건 여기서 ---------- */
+const INFO={
+  tap:['돈 버는 법',()=>`<li>가게를 누르면 돈을 벌어요. 빠르게 누르면 <b>피버 타임</b>(${fvD()}초 동안 ×${3+cl('f3')+T('fvM')})</li><li>왕관 쓴 <b>황금 손님</b>, 머리 위 ! <b>특별 손님</b>을 누르면 큰 보너스</li><li><b>주문 손님</b>이 오면 찾는 물건을 6초 안에 골라요</li><li>가끔 오는 <b>손님 이벤트</b> 동안 수입이 커져요</li><li>PC에선 <b>스페이스바</b>로도 계산돼요</li>`],
+  shop:['업그레이드',()=>`<li>사면 자동 수입이 늘어요. 사기 버튼을 꾹 누르면 연달아 사요</li><li>×1·×10·최대: 한 번에 살 개수</li><li>같은 것을 25·50·100개 모으면 수입 ×2와 배지</li><li>'가성비 최고'는 값에 비해 수입이 가장 많이 느는 것</li>`],
+  night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 새 출발해도 남아요</li>`],
+  reb:['새 출발',()=>`<li>5단계부터 할 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>받는 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>남는 것: 별·스킬·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li><li>도전을 고르면 별 ×1.25, 목표 단계까지 가면 수입 +25% 영원히</li>`],
+  lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 새 출발해도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
+  set:['세트·조합',()=>{BX('');return`<li>카드마다 계열이 있어요. 같은 계열 카드 레벨을 합쳐 3·6·9가 되면 세트 효과가 켜져요(이번 판만)</li><li>스킬 트리 갈래 끝 ★을 찍으면 그 계열에 2를 더해 줘요</li>`
+    +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
+    +`<li><b>조합 도감 ${Object.keys(S.cmb).length}/6</b> 두 계열이 모두 6 이상이면 켜져요. 처음 켤 때마다 보석 10, 6개 다 모으면 조합 마스터 간판</li>`+COMBOS.map(o=>S.cmb[o.id]?`<li>${comboOn(o)?'✓ ':''}「${o.n}」 ${FAMS[o.a].n}+${FAMS[o.b].n} · ${o.d}</li>`:`<li>「???」 ${FAMS[o.a].n}+${FAMS[o.b].n} · 켜 보면 알 수 있어요</li>`).join('')}],
+  card:['사장님 레벨·카드',()=>`<li>이번 판에 번 돈으로 레벨이 올라요(1,000원, 그 뒤 ${r2(XB())}배마다)</li><li>레벨마다 카드 ${3+cl('q4')+T('kOff')}장 중 1장을 골라요. 같은 카드를 또 고르면 Lv이 올라요</li><li>카드는 <b>이번 판에만</b> 힘이 있어요(새 출발하면 사라짐)</li><li>같은 계열 카드를 모으면 세트·조합 효과가 켜져요</li><li>나올 확률: ${RAR.map((n,i)=>`${n} ${r2(RWN()[i])}%`).join(' · ')}</li><li>다시 뽑기는 판마다 ${FR()}번 무료, 그 뒤 보석 5개</li>`],
+  gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 2 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
+  vip:['손님 도감',()=>`<li>머리 위 ! 표시 손님을 눌러 모아요</li><li>1명마다 모든 수입 +5% (영원히)</li>`],
+  deco:['꾸미기',()=>`<li>한 번 사면 새 출발해도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
+  rank:['순위',()=>`<li>링크를 연 사람(claude.ai 로그인)은 모두 볼 수 있어요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
+let infoFrom=null;
+function showInfo(t,h,from){$('infoT').textContent=t;$('infoB').innerHTML=`<ul>${h}</ul>`;infoFrom=from||null;$('infoD').hidden=false;$('infoOk').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('.info[data-info]');if(!b)return;const o=INFO[b.dataset.info];if(o)showInfo(o[0],o[1](),b)});
+$('infoOk').onclick=()=>{$('infoD').hidden=true;if(infoFrom&&infoFrom.isConnected)infoFrom.focus();infoFrom=null};
+$('infoD').addEventListener('click',e=>{if(e.target===$('infoD'))$('infoOk').click()});
+// v13에서 옛 기록을 옮겼을 때 한 번 알려 준다
+function migNote(m){if(m.tree!==undefined)return showInfo('연구가 스킬 트리로 바뀌었어요',`<li>연구에 쓴 별 ★${fmt(m.tree)}을 모두 돌려받았어요</li><li>스킬 탭에서 다섯 갈래 중 원하는 쪽으로 찍어 주세요</li><li>밸런스 패치: 카드는 판당 약 20장(1,000원부터 6배마다), 단계 값 ×3</li><li>새로 생김: 카드 세트·조합(카드 창 위쪽)</li><li>되돌리기는 언제나 무료예요</li>`);showInfo('돈 크기를 새로 맞췄어요',`<li>돈 단위가 너무 커져서 게임 속 값을 다시 맞췄어요</li>${m.big?'<li>이번 판은 1단계부터 다시 시작해요</li>':''}<li>별 ★${fmt(m.s0)} → ★${fmt(m.s1)}${m.lab?' · 연구에 쓴 별은 모두 돌려받았어요':''}</li><li>그대로: 꾸미기·도감·목표·보석·도전·무인 운영·출석</li><li>새로 생김: 사장님 레벨과 카드(가게 왼쪽 위), 스킬 트리</li>`)}
+
+/* ---------- 사장님 레벨 카드 ---------- */
+// 등급을 먼저 뽑고(일반 60·희귀 27·영웅 10·전설 3) 그 등급 안에서 한 장. 한 번에 같은 카드는 안 나오고, 최고 Lv 카드·없는 업그레이드의 전문점은 빠진다
+function roll(){
+  const w=RWN(),pool=CARDS.filter(c=>cl(c.id)<c.max&&(!c.it||n(c.it)>0)),out=[];
+  // 트리 끝 '카드 마스터': 이번 판에 전설 카드가 없으면 첫 장은 전설
+  const leg=T('kLeg')&&!CARDS.some(c=>c.r===3&&cl(c.id))&&pool.some(c=>c.r===3);
+  while(out.length<3+cl('q4')+T('kOff')&&pool.length){
+    const rs=(leg&&!out.length?[3]:[0,1,2,3]).filter(r=>pool.some(c=>c.r===r));let x=Math.random()*rs.reduce((a,r)=>a+w[r],0),r=rs[rs.length-1];
+    for(const k of rs)if((x-=w[k])<0){r=k;break}
+    const ps=pool.filter(c=>c.r===r);let y=Math.random()*ps.reduce((a,c)=>a+(c.q||1),0),c=ps[ps.length-1];
+    for(const o of ps)if((y-=o.q||1)<0){c=o;break}
+    out.push(c.id);pool.splice(pool.indexOf(c),1)}
+  return out;
+}
+// 고르면 바뀌는 실제 숫자(전 → 후, +%)
+function kPrev(c){
+  const f=c.k==='ps'?perSec:c.k==='tap'?tapVal:c.k==='gold'?()=>goldB(50):null;if(!f)return'';
+  const a=f();S.cards[c.id]=cl(c.id)+1;const b=f();S.cards[c.id]--;if(!S.cards[c.id])delete S.cards[c.id];
+  if(!(a>0))return'';const p=(b/a-1)*100,F=c.k==='ps'?fmtRate:fmt;
+  return`<span class="kv">${c.k==='ps'?'초당':c.k==='tap'?'누를 때':'황금 손님'} ${F(a)} → ${F(b)}</span><span class="kp">+${p<10?p.toFixed(1):Math.round(p)}%</span>`;
+}
+const offerOk=()=>S.offer.length>0&&S.offer.every(id=>{const c=CARDS.find(o=>o.id===id);return c&&cl(id)<c.max});
+function openCards(){
+  if(pend()&&!offerOk()){S.offer=roll();if(!S.offer.length)S.pk=plv()-1;save(true)}
+  drawCards(true);$('kdD').hidden=false;($('kdL').querySelector('.kc')||$('kdNo')).focus();
+}
+// kdT: 카드가 막 나온 시각. 0.6초 동안은 눌러도 안 골라진다(다른 걸 누르려다 잘못 고르는 것 막기)
+function drawCards(anim){if(anim)kdT=performance.now();
+  $('kdS').innerHTML=setRow(); // kPrev가 카드를 잠깐 바꾸기 전에 세트 합계를 먼저 센다
+  const p=pend(),L=plv(),own=CARDS.filter(c=>cl(c.id)),next=1e3*XB()**(L-1);
+  $('kdT').textContent=p?`사장님 Lv.${L} · 카드 고르기`:`사장님 Lv.${L}`;
+  $('kdP').textContent=p?(p>1?`남은 카드 ${p}장 · 이번 판에만 힘이 있어요`:'이번 판에만 힘이 있어요'):`다음 레벨까지 ${fmt(Math.max(0,next-S.run))}원`;
+  $('kdL').hidden=!p;$('kdL').innerHTML=p?S.offer.map((id,i)=>{const c=CARDS.find(o=>o.id===id),l=cl(id);
+    return`<button class="kc r${c.r}${anim?' in':''}" type="button" data-k="${id}" style="--i:${i}"><span class="kr">${RAR[c.r]}${c.f?`<i class="kf" style="--c:${FAMS[c.f].c}">${FAMS[c.f].n}</i>`:''}</span><b class="kn">${c.name}</b><span class="kl">${l?`Lv.${l} → ${l+1}`:'새 카드'}</span><small>${c.t(l+1)}</small>${kPrev(c)}${kHint(c)}</button>`}).join(''):'';
+  const rb=$('kdR');rb.hidden=!p;rb.disabled=S.rr>=FR()&&S.gem<5;rb.innerHTML=S.rr<FR()?`다시 뽑기 · 무료 ${FR()-S.rr}`:'다시 뽑기 · <span class="gem"></span>5';
+  $('kdNo').textContent=p?'나중에 고르기':'닫기';
+  $('kdO').innerHTML=own.length?`<h3>이번 판 카드</h3><div class="kchips">${own.map(c=>`<span class="kchip r${c.r}">${c.name} <b>Lv.${cl(c.id)}</b><small>${c.t(cl(c.id))}</small></span>`).join('')}</div>`:'';
+}
+$('kdL').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b||!pend()||performance.now()-kdT<600)return;const c=CARDS.find(o=>o.id===b.dataset.k);if(!c||!S.offer.includes(c.id)||cl(c.id)>=c.max)return;
+  const s0=setSnap();S.cards[c.id]=cl(c.id)+1;BXc=null;S.pk++;S.offer=[];SFX.win();const cm=cmbCheck();toast((setMsg(s0)||`${c.name}${cl(c.id)>1?' Lv.'+cl(c.id):''}! ${c.t(cl(c.id))}`)+(cm?' · '+cm:''));
+  if(pend()){S.offer=roll();if(!S.offer.length)S.pk=plv()-1}
+  if(pend()){drawCards(true);$('kdL').querySelector('.kc').focus()}else{$('kdD').hidden=true;$('plv').focus()}
+  build();draw();save(true);
+});
+$('kdR').onclick=()=>{if(!pend())return;if(S.rr>=FR()){if(S.gem<5)return;S.gem-=5}S.rr++;S.offer=roll();SFX.buy();drawCards(true);$('kdL').querySelector('.kc').focus();save(true)};
+$('kdNo').onclick=()=>{$('kdD').hidden=true;$('plv').focus()};
+$('kdD').addEventListener('click',e=>{if(e.target===$('kdD'))$('kdNo').click()});
+$('plv').onclick=openCards;
+// 카드 창은 어디든 마지막으로 누르고 1.5초 뒤에야 저절로 열린다(업그레이드 누르다 카드가 눌리지 않게)
+for(const ev of['pointerdown','keydown','wheel'])addEventListener(ev,()=>{lastTap=performance.now()},{capture:true,passive:true});
+// 가게 왼쪽 위 레벨 표시. 레벨이 오르면 알리고, 손을 1.5초 떼고 다른 창이 없을 때 카드 창을 연다
+function drawPlv(){
+  const L=plv(),p=pend(),b=$('plv');
+  if(lastLv&&L>lastLv){toast(`사장님 Lv.${L}! 카드를 골라요`);SFX.ev();cardAuto=true}lastLv=L;
+  const t=String(L);if($('plvN').textContent!==t)$('plvN').textContent=t;$('pxBar').style.width=(Math.min(1,pxp())*100).toFixed(1)+'%';
+  const c=$('plvC'),ct=p?`카드 ${p}`:'';c.hidden=!p;if(c.textContent!==ct)c.textContent=ct;b.classList.toggle('ready',p>0);
+  const al=`사장님 Lv.${L}${p?` · 고를 카드 ${p}장`:' · 이번 판 카드 보기'}`;if(b.getAttribute('aria-label')!==al)b.setAttribute('aria-label',al);
+  if(cardAuto&&p&&performance.now()-lastTap>1500&&$('order').hidden&&[...document.querySelectorAll('.dlg')].every(d=>d.hidden)){cardAuto=false;openCards()}
+}
+
+/* ---------- 저장·순위 ---------- */
+let scoreRef=null,myId='',canRank=false,lastScore='',lastScoreT=0,scoreW=Promise.resolve();
+// syncW: 이 화면이 마지막으로 읽거나 쓴 계정 기록의 표시. 계정 기록의 표시가 다르면 다른 기기가 더 나중에 저장한 것
+let syncW='';const ACC_OK='계정에 저장돼요 · 폰·PC에서 이어하기',VIEW_ONLY='보기 전용 링크라 이 브라우저에만 저장돼요 · 저장 코드로 다른 기기에 옮길 수 있어요';
+const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// 다른 기기가 더 나중에 저장했으면 그 기록을 불러온다(켜 둔 옛 화면이 새 기록을 덮어쓰지 않게)
+async function pull(){
+  const s=await ref.get(),d=s.exists?s.data():null,w=d&&typeof d.w==='string'?d.w:'';
+  if(!d||w===syncW)return false;
+  syncW=w;if(!(d.v>=VER))return false; // 옛 버전 화면이 쓴 기록은 이 화면 기록으로 덮어쓴다
+  const r=clean(d);if(!r)return false;
+  adopt(r);keepLocal();toast('다른 기기에서 한 기록을 불러왔어요');return true;
+}
+function save(now){
+  S.t=Date.now();dirty=true;clearTimeout(saveTimer);
+  const go=()=>{keepLocal();
+    if(ref&&dirty){dirty=false;writing=writing.then(async()=>{
+      if(await pull())return;
+      const w=Math.random().toString(36).slice(2,10);await ref.set(Object.assign(JSON.parse(JSON.stringify(S)),{w}));syncW=w;$('saveSt').textContent=ACC_OK;
+    }).catch(e=>{if(e&&e.code==='invalid_argument'){ref=null;$('saveSt').textContent=VIEW_ONLY}else $('saveSt').textContent='계정 저장이 잠시 안 돼요 · 이 기기에는 저장돼요'})}
+    pushScore(false)};
+  now?go():saveTimer=setTimeout(go,2000);
+}
+// 순위 기록은 15초에 한 번까지만(이름을 바꿨을 때는 바로)
+function pushScore(force){
+  if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<15000))return;
+  const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0},k=JSON.stringify(sc);if(k===lastScore)return;
+  lastScore=k;lastScoreT=Date.now();
+  scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}});
+}
+// 지난주 순위 보상 창: 다른 창이 없고 손을 뗀 지 1.5초 지났을 때 띄운다(받기 전엔 다시 뜸)
+function wrCheck(){if(!wrPend||!$('order').hidden||performance.now()-lastTap<1500||![...document.querySelectorAll('.dlg')].every(d=>d.hidden))return;
+  const w=wrPend;if(S.wr===w.k){wrPend=null;return}
+  $('wrN').textContent=`${w.r}등`;$('wrP').textContent=(w.n<2?'지난주엔 순위에 나 혼자였어요 · 참가 보상':`지난주 ${w.n}명 중 ${w.r}등`)+` · 보석 ${w.gem}개${w.r===1&&w.n>1?' · 이번 주 내내 이름 옆에 👑':''}`;
+  $('wrOk').textContent=`보석 ${w.gem}개 받기`;$('wrD').hidden=false;$('wrOk').focus()}
+$('wrOk').onclick=()=>{const w=wrPend;$('wrD').hidden=true;wrPend=null;if(!w||S.wr===w.k)return;S.wr=w.k;S.gem+=w.gem;toast(`지난주 순위 보상 · 보석 +${w.gem}`);SFX.win();draw();save(true)};
+let lastDocs=null;
+function renderRank(docs){
+  lastDocs=docs;
+  // 이번 주 기록만 줄 세운다. 내 줄은 이 화면의 최신 값으로
+  const wk=wkKey(),rows=docs.filter(d=>d.id!==myId).map(d=>{const v=d.data()||{};return{id:d.id,wk:v.wk,nick:typeof v.nick==='string'?cleanNick(v.nick):'',
+    we:typeof v.we==='number'&&isFinite(v.we)&&v.we>0?v.we:0,stage:Number.isInteger(v.stage)&&STAGES[v.stage]?v.stage:0,stars:Number.isInteger(v.stars)&&v.stars>0?v.stars:0}}).filter(r=>r.wk===wk);
+  rows.push({me:true,id:myId||'me',local:!docs.some(d=>d.id===myId),nick:S.nick,we:weekE(),stage:S.stage,stars:S.stars});
+  rows.sort((a,b)=>b.we-a.we);
+  // 지난주 순위: 이번 주를 아직 안 연 사람은 wk·we에, 연 사람은 pw·pwe에 지난주 기록이 남아 있다
+  // shortcut: 50명까지만 받아서 센다 — 사람이 많아지면 서버에서 주마다 순위를 따로 저장할 것
+  const lw=lastWk(),num=x=>typeof x==='number'&&isFinite(x)&&x>0?x:0,prev=docs.filter(d=>d.id!==myId).map(d=>{const v=d.data()||{};return{id:d.id,nick:typeof v.nick==='string'?cleanNick(v.nick):'',e:v.wk===lw?num(v.we):v.pw===lw?num(v.pwe):0}});
+  prev.push({id:myId||'me',me:true,nick:S.nick,e:S.pw&&S.pw.k===lw?S.pw.e:0});
+  const pl=prev.filter(p=>p.e>0).sort((a,b)=>b.e-a.e),crown=pl[0]||null,pv=$('rankPrev');
+  pv.hidden=!crown;if(crown)pv.textContent=`지난주 1등 👑 ${crown.nick||'이름 없는 사장님'} · ${fmt(crown.e)}원`;
+  const mr=pl.findIndex(p=>p.me);if(canRank&&mr>=0&&S.wr!==lw&&!wrPend)wrPend={k:lw,r:mr+1,n:pl.length,gem:WRG(mr+1,pl.length)};
+  const mi=rows.findIndex(r=>r.me),show=rows.slice(0,10);if(mi>=10)show.push(rows[mi]);
+  $('rankL').innerHTML=show.map((r,k)=>`<li class="${r.me?'me':''}"><b>${k<10?k+1:'…'}</b><span>${crown&&r.id===crown.id?'👑 ':''}${esc(r.nick||'이름 없는 사장님')}${r.me?(r.local&&!canRank?' (나 · 순위엔 안 올라감)':' (나)'):''}<small>${STAGES[r.stage].name}${r.stars?' · ★'+r.stars:''}</small></span><em>${fmt(r.we)}원</em></li>`).join('');
+  $('rankSt').textContent=canRank?'이번 주 번 돈 순 · 월요일 0시에 모두 0원부터 새로':'보기 전용이라 내 기록은 나만 보여요';
+}
+
+/* ---------- 조작 ---------- */
+function hitGold(c,x,y,kb){
+  if(kb)return true;const m=$('scene').getScreenCTM();if(!m)return false;
+  const p=new DOMPoint(x,y).matrixTransform(m.inverse()),[cx,cy]=P(c.i,c.j);return Math.hypot(p.x-cx,p.y-(cy-22))<30;
+}
+// 피버 타임: 가게를 빠르게 누르면 게이지가 차고(가만히 두면 줄어듦), 가득 차면 10초 동안 누를 때마다 ×3
+let fv=0,fvT=0;const fvM=()=>fvT>0?3+cl('f3')+T('fvM'):1;
+function feverOn(pre){fv=0;fvT=fvD();S.fev++;toast(`${pre}피버 타임! ${fvD()}초 동안 누를 때마다 ×${fvM()}`);SFX.win()}
+$('tap').addEventListener('click',e=>{
+  lastTap=performance.now();const v=tapVal()*evM('tap')*fvM();earn(v);S.taps++;
+  const r=$('tap').getBoundingClientRect(),kb=!e.detail,x=kb?r.left+r.width/2:e.clientX,y=kb?r.top+r.height/2:e.clientY;
+  const g=cust.find(c=>c.gold&&hitGold(c,x,y,kb)),vp=!g&&cust.find(c=>c.vip&&hitGold(c,x,y,kb)),gf=!g&&!vp&&cust.find(c=>c.gift&&hitGold(c,x,y,kb));
+  if(g){const b=goldB(50);g.gold=false;g.fl.removeAttribute('filter');const cr=g.el.querySelector('.crown');if(cr)cr.remove();
+    earn(b);S.gold++;burst(x,y,b,true);toast(`황금 손님 보너스 +${fmt(b)}원!`);SFX.gold();if(BX('goldFever')&&!fvT)feverOn('황금 피버! ')}
+  else if(vp)catchVip(vp,x,y);
+  else if(gf)catchGift(gf,x,y);
+  else{if(!n('staff')&&queue[0]&&queue[0].w>0)serve();burst(x,y,v);SFX.tap();
+    if(!fvT&&(fv+=.07*(1+.25*cl('f1')+T('fvF')+BX('fvF')))>=1)feverOn('')}
+  draw();save();
+});
+function buyItem(i){
+  const it=ITEMS[i],q=bulk(it);if(S.money<q.tot)return false;
+  const k0=n(it.id),add=gainOf(it,q.cnt);S.money-=q.tot;S.own[it.id]=k0+q.cnt;S.buys+=q.cnt;const k=n(it.id);
+  const key=it.id==='staff'?'':it.id==='shelf'?(k0<1?'shelf':k0<3&&k>=3?'shelf3':''):it.id==='parcel'?'parcel':k0===0?it.id:'';
+  toast(bonus(k)>bonus(k0)?`${it.name} ${k}개 달성! 수입 ×${r2(bonus(k)/bonus(k0))}`:`${it.name} Lv.${k}! 초당 +${fmtRate(add)}원`);
+  SFX.buy();rebuild(key);draw();save();return true;
+}
+// 꾹 누르면 0.4초 뒤부터 점점 빠르게 연달아 산다(돈이 모자라거나 손을 떼면 멈춤)
+let holdT=0,held=false;
+const stopHold=()=>{clearTimeout(holdT);holdT=0};
+$('shop').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.buy');held=false;stopHold();if(!b||e.button)return;
+  const i=+b.dataset.i;let gap=200;
+  const go=()=>{if(!buyItem(i))return stopHold();held=true;holdT=setTimeout(go,gap=Math.max(50,gap*.85))};
+  holdT=setTimeout(go,400);b.addEventListener('pointerleave',stopHold,{once:true});
+});
+for(const t of['pointerup','pointercancel','blur'])addEventListener(t,stopHold);
+$('shop').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b)return;if(held&&e.detail){held=false;return}buyItem(+b.dataset.i)});
+$('shop').addEventListener('contextmenu',e=>{if(e.target.closest('.buy'))e.preventDefault()});
+$('deco').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const [k,id]=b.dataset.d.split(':'),o=DECO[k]&&DECO[k].list.find(x=>x.id===id);
+  if(!DECO[k]||(id&&!o))return;
+  if(id&&!S.dOwn[id]){if(o.ev||S.money<o.c)return;S.money-=o.c;S.dOwn[id]=true;toast(`${jo(o.name,'을','를')} 샀어요!`)}
+  S.deco[k]=id;SFX.buy();rebuild();draw();save();
+});
+$('exp').addEventListener('click',e=>{
+  if(e.target.closest('#reb')){if(newStars()>0)openRb();return}
+  const nx=STAGES[S.stage+1],nc=nx?stC(S.stage+1):0;if(!e.target.closest('#up')||!nx||S.money<nc)return;
+  S.money-=nc;S.stage++;S.top=Math.max(S.top,S.stage);toast(`${jo(nx.name,'으로','로')} 커졌어요!`);chCheck();SFX.win();build();rebuild();draw();save(true);
+});
+// 새 출발 창: 보통 또는 도전 3가지 중 고른다
+function openRb(){
+  const ns=newStars(),g=Math.max(4,S.top);
+  $('rbP').textContent=`돈·업그레이드·단계·이번 판 카드는 처음으로. 대신 별 ★${fmt(ns)} → 모든 수입 ×${fmtX(1+.1*S.stars)} → ×${fmtX(1+.1*(S.stars+ns))} (영원히)`;
+  $('rbL').innerHTML=`<button class="rbo" type="button" data-r=""><b>보통 새 출발</b><span>지금 규칙 그대로</span></button>`+RULES.map(r=>`<button class="rbo" type="button" data-r="${r.id}"><b>도전: ${r.name}${S.ch[r.id]?' <i class="ok">완료 ✓</i>':''}</b><span>${r.ds}</span><span>별 ×1.25${S.ch[r.id]?'':` · ${g+1}단계 가면 수입 +25% 영원히·보석 20·간판`}</span></button>`).join('');
+  $('rbD').hidden=false;$('rbNo').focus();
+}
+$('rbL').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('rbD').hidden=true;rebirth(b.dataset.r)});
+$('rbNo').onclick=()=>{$('rbD').hidden=true};
+$('rbD').addEventListener('click',e=>{if(e.target===$('rbD'))$('rbD').hidden=true});
+// 도전 완료: 도전을 고를 때의 최고 단계(5단계 이상)까지 오면
+function chCheck(){
+  const R=ruleOf();if(!R||S.ch[R.id]||S.stage<S.rgoal)return;
+  S.ch[R.id]=true;S.dOwn['ch'+R.id]=true;S.gem+=20;buildDeco();toast(`도전 완료! ${R.name} · 모든 수입 +25% 영원히 · 보석 +20 · 간판 선물`);
+}
+function rebirth(rule){
+  const ns=newStars();if(S.stage<4||ns<1)return;
+  S.stars+=ns;S.reb++;S.money=START[T('start')];S.run=0;S.own={};S.stage=0;S.cards={};S.pk=-T('kStart');S.offer=[];S.rr=0;S.rule=RULES.some(r=>r.id===rule)?rule:'';S.rgoal=Math.max(4,S.top);for(const c of cust)c.el.remove();cust=[];queue=[];ordC=null;$('order').hidden=true;
+  build();rebuild();draw();save(true);pushScore(true);SFX.win();toast(`새 출발! 별 +${fmt(ns)}개 · 모든 수입 ×${fmtX(1+.1*S.stars)}${S.rule?` · 도전: ${ruleOf().name}`:''}`);
+}
+$('dm').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,q=b.getBoundingClientRect();
+  if(m==='A'){if(S.dm.all||!S.dm.got.every(Boolean))return;S.dm.all=true;S.stars++;toast(`오늘의 미션 완료! 별 1개 · 모든 수입 ×${fmtX(1+.1*S.stars)}`);SFX.win();build();draw();save(true);return}
+  const k=+m,o=todayMiss()[k];if(!o||S.dm.got[k]||S[o.m.k]-S.dm.base[o.m.k]<o.goal)return;
+  const r=dmReward();S.dm.got[k]=true;earn(r);S.gem+=3;burst(q.left+q.width/2,q.top,r,true);toast(`미션 보상 +${fmt(r)}원 · 보석 +3`);SFX.win();draw();save(true);
+});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b||!ordC)return;const q=b.getBoundingClientRect();closeOrder(b.dataset.o===ordC.ord,q.left+q.width/2,q.top)});
+$('qty').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;qty=+b.dataset.q;for(const x of $('qty').children)x.setAttribute('aria-pressed',x===b);draw()});
+$('share').onclick=async()=>{
+  const t=shareText();
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('자랑 문구를 복사했어요! 친구에게 붙여 넣어 보세요');return}catch(e){}
+  $('shareT').value=t;$('shareD').hidden=false;$('shareT').focus();$('shareT').select();
+};
+$('shareOk').onclick=()=>{$('shareD').hidden=true;$('share').focus()};
+$('nightB').onclick=()=>{const nx=NIGHT[S.nightLv+1];if(!nx||S.money<nx.c)return;S.money-=nx.c;S.nightLv++;toast(`무인 운영! 자리 비운 동안 최대 ${nx.h}시간까지 벌어요`);SFX.buy();draw();save(true)};
+$('shopOk').onclick=()=>{S.shop=cleanShop($('shopNm').value);$('shopNm').value=S.shop;rebuild();SFX.buy();toast(S.shop?`간판을 ${jo(`'${S.shop}'`,'으로','로')} 바꿨어요`:'간판을 단계 이름으로 되돌렸어요');save(true)};
+$('shopNm').addEventListener('keydown',e=>{if(e.key==='Enter')$('shopOk').click()});
+$('code').onclick=()=>{$('codeT').value=toCode();$('codeD').hidden=false;$('codeT').focus();$('codeT').select()};
+$('codeCp').onclick=async()=>{try{await navigator.clipboard.writeText($('codeT').value);toast('저장 코드를 복사했어요. 메모장 등에 붙여 두세요')}catch(e){$('codeT').select();toast('글을 꾹 눌러 복사해 주세요')}};
+$('codeIn').onclick=()=>{
+  const d=fromCode($('codeT').value);if(!d)return toast('저장 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 봐 주세요');
+  $('codeD').hidden=true;
+  ask('이 저장 코드로 바꿀까요?','지금 기록 대신 저장 코드 속 기록으로 이어해요. 지금 기록은 사라져요.','바꾸기',()=>{
+    for(const c of cust)c.el.remove();cust=[];queue=[];ordC=null;$('order').hidden=true;adopt(d);save(true);pushScore(true);toast('저장 코드로 불러왔어요!')});
+};
+$('codeOk').onclick=()=>{$('codeD').hidden=true;$('code').focus()};
+$('goals').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=ACH[+b.dataset.a];if(S.ach[a.id]||!achDone(a))return;
+  const r=achReward(a);S.ach[a.id]=true;earn(r);S.gem+=5;SFX.win();const q=b.getBoundingClientRect();burst(q.left+q.width/2,q.top,r,true);toast(`목표 달성 보상 +${fmt(r)}원 · 보석 +5`);draw();save(true);
+});
+if('scrollRestoration'in history)history.scrollRestoration='manual';
+const HUD=document.querySelector('.hud'),TABS=document.querySelector('.tabs');
+const setHud=()=>document.documentElement.style.setProperty('--hudH',HUD.offsetHeight+'px');setHud();addEventListener('resize',setHud);
+TABS.addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;
+  for(const t of TABS.querySelectorAll('[data-t]')){const on=t===b;t.setAttribute('aria-selected',on);$('p-'+t.dataset.t).hidden=!on}
+  if(b.dataset.t==='rank'&&lastDocs)renderRank(lastDocs);
+  // 아래로 내려 둔 채 탭을 바꾸면 새 탭의 맨 위로 올려 준다
+  const fx=getComputedStyle(TABS).position==='fixed',y=$('p-'+b.dataset.t).getBoundingClientRect().top+scrollY-HUD.offsetHeight-(fx?0:TABS.offsetHeight)-12;
+  if(scrollY>y||(fx&&y-scrollY>innerHeight*.45))scrollTo({top:y,behavior:RM?'auto':'smooth'});
+});
+// 가게가 화면 밖일 때(폰에서 아래로 내렸을 때) 황금·특별 손님이나 이벤트가 오면 '가게로' 버튼을 띄운다
+let storeSeen=true;new IntersectionObserver(es=>{storeSeen=es[0].isIntersecting},{threshold:.2}).observe($('tap'));
+function drawToStore(){
+  const why=cust.some(c=>c.gold)?'황금 손님':cust.some(c=>c.vip)?'특별 손님':ev?ev.name:fvT>0?'피버 타임':'';
+  const b=$('toStore'),show=!!why&&!storeSeen&&$('order').hidden,t=why+' · 가게로 ↑';b.hidden=!show;if(show&&b.textContent!==t)b.textContent=t;
+}
+// PC: 스페이스바로도 계산(꾹 눌러 반복은 무시). 단추·글 칸에 포커스가 있거나 창이 떠 있으면 원래대로
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t!==document.body&&t!==document.documentElement)return;
+  if([...document.querySelectorAll('.dlg')].some(d=>!d.hidden))return;e.preventDefault();$('tap').click()});
+$('toStore').onclick=()=>$('tap').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+$('nickOk').onclick=()=>{S.nick=cleanNick($('nick').value);$('nick').value=S.nick;toast(S.nick?`이름을 ${jo(`'${S.nick}'`,'으로','로')} 정했어요`:'이름을 비웠어요');save(true);pushScore(true)};
+$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickOk').click()});
+$('awayOk').onclick=()=>{$('away').hidden=true;SFX.buy();$('tap').focus();if(!$('awayD').hidden&&S.day!==ymd(0)){$('awayD').hidden=true;$('dayOk').click()}else checkDaily()};
+$('dayOk').onclick=()=>{const st=S.day===ymd(-1)?S.streak+1:1,b=dailyBonus(st);earn(b);S.gem+=2;SFX.win();S.day=ymd(0);S.streak=st;$('daily').hidden=true;toast(`출석 ${st}일째 보너스 +${fmt(b)}원 · 보석 +2`);$('tap').focus();draw();save(true)};
+let askFn=null;
+function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;$('ask').hidden=false;$('askNo').focus()}
+$('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
+$('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f()};
+$('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',()=>{for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD'])$(id).hidden=true});
+// 화면을 떠날 때 바로 저장하고, 돌아오면 다른 기기에서 한 기록이 있는지 본다
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true);else if(ref)writing=writing.then(pull).catch(()=>{})});
+addEventListener('pagehide',()=>save(true));
+let last=performance.now(),acc=1,spawnT=0,goldT=35+Math.random()*30;
+// 비·눈 오는 날: 가게 바깥 하늘에 비나 눈이 내리고 하늘이 흐려진다(움직임 줄이기 설정이면 하늘만)
+function wx(k){
+  const L=$('wxL'),t=$('tap');L.textContent='';if(k)t.dataset.wx=k;else delete t.dataset.wx;
+  if(!k||RM)return;let s='';
+  for(let q=0;q<40;q++){const x=Math.round(Math.random()*470-10),y=Math.round(-Math.random()*60-10),d=(k==='snow'?3+Math.random()*3:.6+Math.random()*.4).toFixed(2),st=`style="animation-duration:${d}s;animation-delay:-${(Math.random()*6).toFixed(2)}s"`;
+    s+=k==='snow'?`<circle cx="${x}" cy="${y}" r="${(1.2+Math.random()*1.4).toFixed(1)}" fill="#fff" ${st}/>`:`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+9}" stroke="#e3efff" stroke-width="1.3" stroke-linecap="round" ${st}/>`}
+  L.innerHTML=s;
+}
+function frame(now){
+  // 1분 넘게 화면이 멈춰 있었으면(다른 앱·화면 꺼짐) 자리 비움으로 계산한다(최대 무인 운영 시간)
+  const gap=Math.max(0,(now-last)/1000),back=gap>60,raw=back?0:gap,dt=Math.min(raw,.1);last=now;
+  if(back){welcome(gap);save()}
+  const g=perSec()*evM('auto')*raw*(fvT>0?1+BX('fvAuto'):1);if(g>0)earn(g);
+  const bus=ev&&ev.on==='auto';
+  spawnT-=dt;if(spawnT<=0&&cust.length<Math.min(7,1+Math.floor(Math.log2(1+perSec())))+(bus?4:0)){addCust(false);spawnT=bus?.5:1.5}
+  if(S.taps>=10&&(goldT-=dt)<=0&&!cust.some(c=>c.gold)){addCust(true);goldT=(60+Math.random()*60)/(1+.25*cl('g2')+T('goldF')+BX('goldF'));toast('황금 손님이 왔어요! 왕관 쓴 손님을 눌러 보세요');SFX.ev()}
+  // 손님 이벤트: 첫 번째는 1.5~2.5분 뒤, 그다음은 3~5분마다
+  if(ev){ev.left-=gap;if(ev.left<=0){ev=null;$('evb').hidden=true;wx('')}else $('evb').textContent=`${ev.name}! ${ev.ds} · ${Math.ceil(ev.left)}초`}
+  else if(S.taps>=10&&(evT-=dt)<=0){ev=Object.assign({},pick(EVENTS.filter(e=>e.k!=='wx'||S.stage<7)));ev.left=ev.sec*(1+.3*cl('e2')+T('evT'));if(ev.k==='wx'){const w=new Date().getMonth(),sn=w===11||w<2;ev.name=sn?'눈 오는 날':'비 오는 날';wx(sn?'snow':'rain')}S.evs++;evT=(180+Math.random()*120)/tx('evF')/(1+BX('evF'));$('evb').hidden=false;toast(`${ev.name} 이벤트! ${ev.ds}`);SFX.ev();save()}
+  if(evOn()){const e=eps();if(e)evAdd(e*raw)}
+  if(S.taps>=10&&(ordT-=dt)<=0&&!cust.some(c=>c.ord)&&cust.length<9){addCust(false);cust[cust.length-1].ord=pick(PROD).id;ordT=45+Math.random()*30}
+  if(S.taps>=10&&(vipT-=dt)<=0&&!cust.some(c=>c.vip)&&cust.length<9){const pool=VIP.filter(v=>!S.vip[v.id]);addCust(false,pool.length&&Math.random()<.75?pick(pool):pick(VIP));vipT=(120+Math.random()*120)/(1+.5*cl('v3')+T('vipF'));toast('특별한 손님이 왔어요! 머리 위 ! 표시 손님을 눌러 보세요');SFX.ev()}
+  if(xmasOn()&&S.taps>=10&&(giftT-=dt)<=0&&!cust.some(c=>c.gift)&&cust.length<9){addCust(false,null,true);giftT=80+Math.random()*60;toast('선물 손님이 왔어요! 선물 상자 든 손님을 눌러 보세요');SFX.ev()}
+  if(fvT>0)fvT=Math.max(0,fvT-gap);else fv=Math.max(0,fv-.15*raw);
+  $('fvBar').style.width=((fvT>0?fvT/fvD():fv)*100).toFixed(1)+'%';$('fever').classList.toggle('on',fvT>0);$('fever').classList.toggle('idle',!fvT&&!fv);
+  if(ordC){ordLeft-=gap;if(ordLeft<=0)closeOrder(null);else $('ordBar').style.width=(ordLeft/6*100).toFixed(1)+'%'}
+  for(const c of cust.slice())stepCust(c,dt);
+  for(const s of staff)stepStaff(s,now);
+  render(now);
+  if((acc+=raw)>.1){acc=0;draw()}
+  requestAnimationFrame(frame);
+}
+let local=null,localV=0;try{const j=JSON.parse(localStorage.getItem(KEY));localV=j&&j.v||0;local=clean(j)}catch(e){}
+const localT=local?local.t:0;
+adopt(local||fresh());requestAnimationFrame(frame);
+// claude.ai 링크로 열었을 때만: 계정에 저장(폰·PC 이어하기)하고 순위를 보여 준다
+(async()=>{
+  const c=window.claude;if(!c||!c.use)return;
+  // 계정을 못 쓰는 화면(로그인 안 된 브라우저·카톡 안 브라우저 등): 이 브라우저에만 남으니 저장 코드를 안내
+  let canLocal=true;try{localStorage.setItem(KEY+'-chk','1')}catch(e){canLocal=false}
+  const noAcc=()=>{$('saveSt').textContent=canLocal?'로그인 안 된 화면이라 이 브라우저에만 저장돼요 · 저장 코드로 옮길 수 있어요':'이 화면은 기록이 저장되지 않아요 · claude.ai에 로그인한 브라우저로 열어 주세요'};
+  try{
+    const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return noAcc();
+    const id=await user.id();if(!id)return noAcc();
+    // 공개 링크로 온 바깥 사람은 보기 전용이라 계정(자기 칸 포함)에 쓸 수 없다 → 이 브라우저에만 저장
+    let can=null;try{can=await user.can('data.write')}catch(e){}
+    if(can===false)$('saveSt').textContent=canLocal?VIEW_ONLY:'이 화면은 기록이 저장되지 않아요';else{
+    const r=db.doc('data/users/'+id+'/save'),snap=await r.get(),raw=snap.exists?snap.data():null,remote=raw?clean(raw):null;
+    ref=r;syncW=raw&&typeof raw.w==='string'?raw.w:'';$('saveSt').textContent=ACC_OK;
+    if(remote&&remote.t>localT&&(raw.v>=VER||!(localV>=VER)))adopt(remote);
+    save(true);}
+    canRank=can!==false;scoreRef=db.doc('scores/'+id);myId=id;pushScore(true);
+    $('rankSt').textContent='순위를 불러오는 중이에요…';
+    const tm=setTimeout(()=>{$('rankSt').textContent='순위를 아직 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'},10000);
+    db.collection('scores').orderBy('we','desc').limit(50).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);renderRank(s.docs)},()=>{clearTimeout(tm);$('rankSt').textContent='순위를 불러올 수 없어요.'});
+  }catch(e){if(!ref)$('saveSt').textContent='계정에 연결하지 못했어요 · 이 기기에만 저장돼요 · 다시 열면 연결돼요'}
+})();
+}
+</script>
+</body>
+</html>
