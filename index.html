@@ -230,6 +230,62 @@ h3{font:18px/1.2 Jua,sans-serif;font-weight:400;margin:6px 4px 0}
 .sold ol{margin:0;padding-inline-start:22px;color:var(--soft);font-size:14px;line-height:1.6}
 .area{position:absolute;left:12px;bottom:26px;z-index:2;display:flex;align-items:center;padding:6px 11px;border-radius:999px;background:#141a3ad1;color:#fff;font:14px/1.2 Jua,sans-serif;pointer-events:none}
 .area[hidden],.evb:not([hidden])~.area{display:none}
+/* v27: 매니저(뽑기·도감·근무 4칸) */
+.mgtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#2f5bff,#7b5cff);color:#fff;margin:10px 0 16px}
+.mgtop .mini{display:grid;place-items:center;width:46px;height:60px;flex:none;border-radius:9px;background:linear-gradient(150deg,#ff5a3c,#ffc83d 45%,#2fd4a3 70%,#2f5bff);box-shadow:inset 0 0 0 2px #ffffff77;font:14px/1.1 Jua,sans-serif;text-align:center}
+.mgtop .mgb{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 200px}
+.mgtop .buy{min-height:44px}
+.mgtop small{flex-basis:100%;color:#eef0ff;font-size:13.5px}
+.mslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 18px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+@media(max-width:560px){.mslots,.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mc{--rc:#8f9bb8;--rt:light-dark(#5d6683,#aab3d9);display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:10px 8px;border:2px solid var(--rc);border-radius:16px;background:var(--sunk);text-align:center}
+.mc.r1{--rc:#4b8bff;--rt:light-dark(#1f5fd6,#8fb6ff)}.mc.r2{--rc:#a56bff;--rt:light-dark(#7a3fe0,#c6a3ff)}
+.mc.r3{--rc:#ffc83d;--rt:light-dark(#8a5f00,#ffd56b);background:radial-gradient(120% 60% at 50% 0%,#ffc83d40,transparent 70%),var(--sunk)}
+.mc svg{width:52px;height:76px}
+.mc .mr{font:13px/1 Jua,sans-serif;color:var(--rt)}
+.mc .mn{font:16px/1.2 Jua,sans-serif;font-weight:400}
+.mc .ms{color:#e0a800;letter-spacing:1px;font-size:14px}
+.mc .me{font-size:13px;line-height:1.35;color:var(--soft)}
+.mc small{font-size:12.5px;color:var(--soft)}
+.mc .buy{width:100%;min-height:42px;margin-top:6px}
+.mc.no{border-style:dashed;opacity:.7}
+.mc.empty{border-style:dashed;border-color:var(--line);align-content:center;min-height:150px;color:var(--soft)}
+#mgD .panel{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#1c2357,#0f1538);color:#f1f3ff;border-color:#ffffff24;text-align:center}
+#mgD h2{color:#fff}#mgD p{color:#aab3d9}
+.pack{position:relative;display:grid;place-items:center;width:160px;height:214px;margin:18px auto 8px;padding:0;border:0;border-radius:16px;cursor:pointer;overflow:hidden;color:#fff;font:26px/1.15 Jua,sans-serif;text-shadow:0 2px 0 #0004;background:linear-gradient(150deg,#ff5a3c,#ffc83d 45%,#2fd4a3 70%,#2f5bff);box-shadow:inset 0 0 0 3px #ffffff77,0 14px 30px -12px #000;animation:packIdle 2.4s ease-in-out infinite}
+.pack[hidden]{display:none}
+.pack small{display:block;font-size:15px}
+.pack::after{content:'';position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,#ffffff8c 50%,transparent 58%);animation:shine 2.2s linear infinite;pointer-events:none}
+.pack .lid{position:absolute;left:0;right:0;top:0;height:30px;background:repeating-linear-gradient(90deg,#ffffffcc 0 6px,#ffffff66 6px 12px);border-bottom:2px dashed #fff}
+.pack.g2{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #a56bff,0 0 40px 6px #a56bffaa}
+.pack.g3{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #ffc83d,0 0 50px 10px #ffc83dcc}
+.pack.tear{animation:shake .45s}
+.pack.tear .lid{animation:lidOff .5s .1s forwards}
+@keyframes packIdle{50%{transform:translateY(-4px) rotate(-1deg)}}
+@keyframes shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+@keyframes shake{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@keyframes lidOff{to{transform:translate(70px,-90px) rotate(30deg);opacity:0}}
+.pull{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.pull.one{grid-template-columns:minmax(0,210px);justify-content:center}
+.pull[hidden]{display:none}
+.pc{--rc:#8f9bb8;position:relative;min-width:0;aspect-ratio:3/4;perspective:700px;container-type:size}
+.pc.big{aspect-ratio:auto;height:300px}
+.pc.r1{--rc:#4b8bff}.pc.r2{--rc:#a56bff}.pc.r3{--rc:#ffc83d}
+.pc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.pc.on .in{transform:rotateY(180deg)}
+.pc .bk,.pc .fr{position:absolute;inset:0;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pc .bk{background:radial-gradient(circle,#ffffff40 0 16%,transparent 17%),repeating-linear-gradient(45deg,#2f5bff 0 7px,#2448d8 7px 14px);box-shadow:inset 0 0 0 2px #ffffff55}
+.pc .fr{display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 4px;overflow:hidden;transform:rotateY(180deg);border:2px solid var(--rc);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc) 35%,transparent),transparent 65%),#121839;color:#fff}
+.pc.on.r2 .fr{box-shadow:0 0 16px #a56bffaa}.pc.on.r3 .fr{box-shadow:0 0 22px 4px #ffc83dcc}
+.pc .fr svg{width:auto;height:74cqh}
+.pull:not(.one) .nb{top:auto;bottom:3px;right:auto;left:50%;transform:translateX(-50%);padding:1px 5px;font-size:10px}
+.pc.big .fr svg{height:150px}
+.pc .pr{font:14px/1 Jua,sans-serif;color:var(--rc)}.pc .pn{font:21px/1.2 Jua,sans-serif;font-weight:400;padding:0 8px}.pc .pv{font-size:13.5px;line-height:1.4;color:#c9d0f0;padding:0 10px}
+.pc .nb{position:absolute;top:4px;right:4px;padding:2px 6px;border-radius:999px;background:#ff5a3c;color:#fff;font:11px/1.2 Jua,sans-serif;font-style:normal}
+.pc .nb.up{background:#ffc83d;color:#4a3300}
+.mgR{min-height:1.4em;margin:0 0 6px;color:#eef0ff!important;font-size:15px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.pack,.pack::after{animation:none}.pc .in{transition:none}}
 .gemrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .gemrow .buy{min-width:0;font-size:16px;gap:5px}
 .gemN{display:inline-flex;align-items:center;gap:7px;font:18px/1 Jua,sans-serif;padding:0 4px}
@@ -448,6 +504,9 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
   .tdet{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(max-width:359px){.tabs button{font-size:11.5px;letter-spacing:-.5px}.tabs svg{width:21px;height:21px}}
+/* v27: 탭이 6개라 PC 옆칸(약 480px)에서도 그림 위·글자 아래로 */
+@media(min-width:900px){.tabs button{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:4px;min-height:60px;padding:7px 0 6px;font-size:15px;letter-spacing:-.3px}.tabs .dot{top:6px;right:calc(50% - 22px)}}
+@media(min-width:900px) and (max-width:1099px){.tabs button{font-size:13px}}
 /* 순위·목표·꾸미기 */
 .rank li{border-radius:16px}
 .rank li:nth-child(1)>b{color:#ffc83d;text-shadow:0 0 12px #ffc83d80}
@@ -511,11 +570,13 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
     <section class="evc" id="xmc" aria-label="크리스마스 이벤트" hidden></section></div>
     <div class="tabs" role="tablist" aria-label="메뉴">
       <button type="button" role="tab" aria-selected="true" aria-controls="p-shop" data-t="shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></svg><span>업그레이드</span><i class="dot" id="shopDot" hidden></i></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-mgr" data-t="mgr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/><path d="M12 13.2l-1.4 2 1.4 4.3 1.4-4.3z"/></svg><span>매니저</span><i class="dot" id="mgrDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-lab" data-t="lab"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><span>스킬</span><i class="dot" id="labDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-goal" data-t="goal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11"/></svg><span>목표</span><i class="dot" id="goalDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-deco" data-t="deco"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.6-.7 1.6-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.6" cy="7.6" r=".9"/><circle cx="14.8" cy="7.6" r=".9"/></svg><span>꾸미기</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-rank" data-t="rank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z"/></svg><span>순위</span></button>
     </div>
+    <section class="panel" id="p-mgr" role="tabpanel" aria-label="매니저" hidden><div class="shophead"><span class="hd">매니저 <button class="info" type="button" data-info="mgr" aria-label="매니저 설명">i</button></span></div><div class="mgtop"><span class="mini" aria-hidden="true">매니저<br>팩</span><div class="mgb"><button class="buy" type="button" id="mgB1" data-d="1"></button><button class="buy" type="button" id="mgB10" data-d="10">10번 뽑기 · 보석 90</button></div><small id="mgPity"></small></div><h3>근무 중 <small id="mwN"></small></h3><div class="mslots" id="mSlots"></div><h3>매니저 도감 <small id="mgN"></small></h3><div class="mgrid" id="mGrid"></div></section>
     <section class="panel" id="p-shop" role="tabpanel" aria-label="업그레이드"><div class="shophead"><span class="hd">업그레이드 <button class="info" type="button" data-info="shop" aria-label="업그레이드 설명">i</button></span><div class="qty" id="qty" role="group" aria-label="한 번에 살 개수"><button type="button" data-q="1" aria-pressed="true">×1</button><button type="button" data-q="10" aria-pressed="false">×10</button><button type="button" data-q="0" aria-pressed="false">최대</button></div></div><div id="shop"></div>
       <div class="card" id="night" style="margin-top:10px"><div class="ico" style="background:#e3e6ff"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="38" cy="43" r="22" fill="#ffc83d"/><circle cx="50" cy="33" r="19" fill="#e3e6ff"/><circle cx="60" cy="58" r="2.6" fill="#8a5cff"/><circle cx="22" cy="20" r="2.2" fill="#8a5cff"/><circle cx="64" cy="18" r="1.8" fill="#8a5cff"/></svg></div><div><div class="nm">무인 운영 <button class="info" type="button" data-info="night" aria-label="무인 운영 설명">i</button></div><div class="ds" id="nightD"></div></div><button class="buy" type="button" id="nightB"></button></div></section>
     <section class="panel" id="p-lab" role="tabpanel" aria-label="스킬 트리" hidden><div class="labsum"><span class="labst" id="labSum"></span><button class="info" type="button" data-info="lab" aria-label="스킬 트리 설명">i</button><button class="link" id="tRe" type="button">되돌리기</button></div><div class="tboard"><svg id="tree" viewBox="0 0 340 690" aria-label="스킬 트리"></svg></div><div class="tdet"><div><div class="nm" id="tdN"></div><div class="ds" id="tdD"></div></div><button class="buy" type="button" id="tdB" hidden></button></div></section>
@@ -537,6 +598,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="dayT" style="margin-top:10px">출석 보너스 · <span id="dayN"></span></h2><p>매일 오면 보너스가 커져요(7일까지)<span class="big" id="dayP"></span><span class="ds" style="display:block;font-size:14px">보석 2개도 같이 받아요</span></p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
 <div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
 <div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">가게를 팔까요?</h2><p id="rbP"></p><p class="bidR" id="bidR" role="status" aria-live="polite"></p><div class="rbl" id="rbL"></div><details class="sold" id="soldW" hidden><summary id="soldS"></summary><ol id="soldL"></ol></details><div class="row"><button class="buy" id="rbBack" type="button" hidden>뒤로</button><button class="buy" id="rbNo" type="button">계속 키우기</button></div></div></div>
+<div class="dlg" id="mgD" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="panel"><h2 id="mgT">매니저 뽑기</h2><p id="mgP"></p><button class="pack" id="mgPack" type="button" aria-label="봉투 뜯기"><span class="lid"></span><span>매니저<br>팩<small id="mgPn"></small></span></button><div class="pull" id="mgL" hidden></div><p class="mgR" id="mgR" role="status" aria-live="polite"></p><div class="row"><button class="buy" id="mgAgain" type="button" hidden></button><button class="buy" id="mgX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="shareD" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel"><h2 id="shT">자랑 문구</h2><p>아래 글을 꾹 눌러 복사해서 친구에게 보내 주세요.</p><textarea id="shareT" readonly aria-label="자랑 문구"></textarea><div class="row"><button class="buy" id="shareOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="accD" hidden role="dialog" aria-modal="true" aria-labelledby="acT"><div class="panel"><h2 id="acT">로그인</h2><p id="acP"></p><form class="acf" id="acF" novalidate><label>아이디<input id="acId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="영어 소문자·숫자 4~12자"></label><label>비밀번호<input id="acPw" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="6자 이상"></label><label id="acNkL">닉네임<input id="acNk" maxlength="12" autocomplete="off" placeholder="순위에 보일 이름"></label><small id="acWarn">비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요</small><small id="acErr" role="alert"></small><button class="buy" id="acGo" type="submit">로그인</button></form><div class="acx" id="acHi" hidden><button class="buy" id="acHiUp" type="button">가입하기</button><button class="buy" id="acHiIn" type="button">아이디가 있어요 · 로그인</button></div><div class="acx" id="acPick" hidden><button class="buy" id="acR" type="button"></button><button class="buy" id="acL" type="button"></button></div><div class="acx" id="acIn" hidden><p class="acwho">아이디 <b id="acWho"></b></p><button class="buy" id="acOut" type="button">로그아웃</button></div><div class="row" id="acLinks"><button class="link" id="acMode" type="button">처음이에요 · 가입하기</button><button class="link" id="acCode" type="button">저장 코드로 옮기기</button><button class="link" id="acX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="codeD" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="panel"><h2 id="cdT">저장 코드</h2><p>복사해 두었다가 다른 기기의 '저장 코드'에 붙여 넣고 불러오기를 누르세요.</p><textarea id="codeT" aria-label="저장 코드" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="buy" id="codeCp" type="button">복사</button><button class="buy" id="codeIn" type="button">불러오기</button><button class="buy" id="codeOk" type="button">닫기</button></div></div></div>
@@ -564,7 +626,7 @@ const STAGES=[{name:'동네 편의점'},{name:'24시 편의점',c:15000},{name:'
 const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH')+(aIs('home')?4:0))*3600;
 const VER=16,KEY='cvs-tycoon-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
@@ -597,8 +659,34 @@ for(const o of TREE)o.req=o.row%1?[TREE.find(x=>x.br===o.br-.5&&x.row===o.row-.5
 const tl=o=>S.tree[o.id]||0,tOpen=o=>o.req.every(r=>tl(r)>0),tCost=o=>Math.ceil(o.b*1.35**tl(o)),tSpent=t=>TREE.reduce((s,o)=>{for(let l=0;l<(t[o.id]||0);l++)s+=Math.ceil(o.b*1.35**l);return s},0);
 const TI={tap:'👆',fvF:'🔥',fvD:'⏱️',tapAuto:'🎵',ord:'📋',fvM:'💥',tapX:'✋',auto:'🙋',away:'🌙',awayH:'🕰️',ms:'📦',autoX:'🏭',gold:'🪙',goldF:'✨',vipF:'🧲',evT:'⏳',evF:'🎉',daily:'📅',star:'⭐',goldX:'💰',cheap:'🏷️',start:'💵',stage:'🏗️',all:'📈',allX:'🏢',kRr:'🔄',kLuck:'🍀',kPow:'🃏',kStart:'🎴',kXp:'🚀',kOff:'🖐️',kLeg:'👑'};
 // 효과 합계는 자주 불리니 S.tree가 바뀔 때만 다시 센다(칸을 찍으면 TC=null)
+// v27 매니저: 뽑기로 모으고 근무 칸(4)에 세운 매니저의 효과가 스킬 트리 효과(T)에 더해진다. v = ★1 값, ★마다 STM배
+// k는 트리 효과 이름(EF 글을 같이 씀). look은 person() 그림, 넥타이 색 = 등급 색
+const MGP=[62,28,8,2],STM=[1,1.4,1.8,2.2,2.6],MSTAR=[1,2,4,7,11],MGG=[2,5,10,30],PITY=50,MRC=['#8f9bb8','#4b8bff','#a56bff','#ffc83d'];
+const MG=[
+  {id:'minsu',nm:'김밥 담당 민수',r:0,k:'tap',v:.3,look:{shirt:'#ffffff',hair:'#2b2b33',skin:'#ffd9b8',pants:'#3a3f5c'}},
+  {id:'jiho',nm:'야간 근무 지호',r:0,k:'away',v:.25,look:{shirt:'#3b3f7a',hair:'#5a3a22',skin:'#f1bf93',pants:'#2d3350'}},
+  {id:'sua',nm:'진열 정리 수아',r:0,k:'auto',v:.15,look:{shirt:'#ffe08a',hair:'#2b2b33',skin:'#ffe6d1',pants:'#5b6b8c',hs:1}},
+  {id:'haneul',nm:'친절왕 하늘',r:0,k:'gold',v:.4,look:{shirt:'#ff8fb1',hair:'#8a5a2b',skin:'#ffd9b8',pants:'#3a3f5c',hs:2}},
+  {id:'doyun',nm:'주문 척척 도윤',r:0,k:'ord',v:.5,look:{shirt:'#2fd4a3',hair:'#2b2b33',skin:'#dda472',pants:'#2d3350',acc:'glasses'}},
+  {id:'eunbi',nm:'알뜰 살림 은비',r:0,k:'cheap',v:.03,look:{shirt:'#c9e8ff',hair:'#5a3a22',skin:'#ffe6d1',pants:'#7a5a44',hs:1}},
+  {id:'junho',nm:'행사 담당 준호',r:0,k:'evT',v:.15,look:{shirt:'#ff7a45',hair:'#2b2b33',skin:'#f1bf93',pants:'#3a3f5c'}},
+  {id:'seoyeon',nm:'출석 도우미 서연',r:0,k:'daily',v:.3,look:{shirt:'#8a5cff',hair:'#2b2b33',skin:'#ffd9b8',pants:'#5b6b8c',hs:2}},
+  {id:'taeyang',nm:'피버 메이커 태양',r:1,k:'fvD',v:2,look:{shirt:'#ff5a3c',hair:'#d9a441',skin:'#ffd9b8',pants:'#2d3350'}},
+  {id:'yujin',nm:'단골 관리 유진',r:1,k:'goldF',v:.15,look:{shirt:'#4bb3ff',hair:'#2b2b33',skin:'#ffe6d1',pants:'#3a3f5c',hs:1,acc:'glasses'}},
+  {id:'hyunwoo',nm:'재고 달인 현우',r:1,k:'auto',v:.3,look:{shirt:'#5b6b8c',hair:'#5a3a22',skin:'#dda472',pants:'#2d3350'}},
+  {id:'jieun',nm:'계산대 에이스 지은',r:1,k:'tap',v:.6,look:{shirt:'#ffffff',hair:'#3b3f7a',skin:'#ffd9b8',pants:'#3a3f5c',hs:2}},
+  {id:'narae',nm:'협상가 나래',r:1,k:'star',v:.08,look:{shirt:'#1d2440',hair:'#8a5a2b',skin:'#f1bf93',pants:'#1d2440',hs:1}},
+  {id:'donghyun',nm:'밤샘 점장 동현',r:1,k:'awayH',v:2,look:{shirt:'#2d3350',hair:'#2b2b33',skin:'#ffd9b8',pants:'#2d3350',acc:'glasses'}},
+  {id:'kang',nm:'본사 출신 강 팀장',r:2,k:'all',v:.15,look:{shirt:'#2d3350',hair:'#2b2b33',skin:'#f1bf93',pants:'#2d3350',acc:'glasses'}},
+  {id:'luna',nm:'이벤트 기획자 루나',r:2,k:'evF',v:.2,look:{shirt:'#ff8fb1',hair:'#d9a441',skin:'#ffe6d1',pants:'#8a5cff',hs:1}},
+  {id:'park',nm:'마케팅 천재 박 과장',r:2,k:'vipF',v:.3,look:{shirt:'#4bb3ff',hair:'#5a3a22',skin:'#dda472',pants:'#2d3350'}},
+  {id:'oh',nm:'손님 맞이 장인 오 실장',r:2,k:'tapAuto',v:.1,look:{shirt:'#2fd4a3',hair:'#2b2b33',skin:'#ffd9b8',pants:'#3a3f5c',hs:2}},
+  {id:'grandma',nm:'편의점 장인 할머니',r:3,k:'allX',v:.25,look:{shirt:'#c94f7c',hair:'#d5d8e0',skin:'#ffe6d1',pants:'#5b6b8c',hs:2,acc:'glasses'}},
+  {id:'chair',nm:'전설의 회장님',r:3,k:'autoX',v:.5,look:{shirt:'#1d2440',hair:'#c9ccd6',skin:'#f1bf93',pants:'#1d2440'}}];
+const mStar=id=>MSTAR.filter(t=>(S.mg[id]||0)>=t).length,mVal=o=>r2(o.v*STM[Math.max(1,mStar(o.id))-1]),mEf=o=>EF[o.k](mVal(o));
+function mgFx(){const f={};for(const id of S.mw){const o=MG.find(x=>x.id===id);if(o&&S.mg[id])f[o.k]=(f[o.k]||0)+mVal(o)}return f}
 let TKo=null,TKc=null;
-const T=k=>{if(TKo!==S.tree){TKo=S.tree;TKc=null}if(!TKc){TKc={};for(const o of TREE)TKc[o.k]=(TKc[o.k]||0)+o.v*tl(o)}return TKc[k]||0},tx=k=>1+T(k);
+const T=k=>{if(TKo!==S.tree){TKo=S.tree;TKc=null}if(!TKc){TKc={};for(const o of TREE)TKc[o.k]=(TKc[o.k]||0)+o.v*tl(o);const f=mgFx();for(const q in f)TKc[q]=(TKc[q]||0)+f[q]}return TKc[k]||0},tx=k=>1+T(k);
 const pc=x=>Math.round(x*100)+'%',r2=x=>Math.round(x*100)/100;
 // 받침 따라 조사 고르기(을/를, 으로/로). 한글로 안 끝나면 둘 다 적는다
 const jo=(w,a,b)=>{const c=String(w).replace(/['\s]+$/,'').slice(-1).charCodeAt(0)-0xAC00;if(!(c>=0&&c<11172))return w+(b==='로'?'(으)로':a+'('+b+')');const j=c%28;return w+(j&&!(b==='로'&&j===8)?a:b)};
@@ -803,6 +891,9 @@ function clean(d){
   Object.assign(out,{area:isA(d.area)?d.area:'',ar:Object.fromEntries(AREAS.filter(a=>d.ar&&ok(d.ar[a.k])).map(a=>[a.k,Math.min(STAGES.length-1,Math.floor(d.ar[a.k]))])),
     sold:Array.isArray(d.sold)?d.sold.filter(x=>x&&ok(x.s)&&ok(x.n)&&ok(x.t)&&BUY.concat(BRK).some(b=>b.k===x.b)).slice(-30).map(x=>({s:Math.min(STAGES.length-1,Math.floor(x.s)),a:isA(x.a)?x.a:'',b:x.b,n:Math.min(1e6,Math.floor(x.n)),t:x.t})):[],
     bid:bo&&ba.length===3&&bo.every(x=>x&&ok(x.m))?{o:bo.map((x,i)=>({k:BUY[i].k,m:Math.min(2,Math.max(.5,x.m)),h:Math.min(3,iv(x.h)),x:x.x===true,r:i===1&&RULES.some(r=>r.id===x.r)?x.r:i===1?RULES[0].id:''})),a:ba}:null,lg:d.lg===1?1:0});
+  // v27 매니저: 가진 수(MSTAR 끝까지)·근무 칸(가진 매니저만 4명)·전설 확정 세기·무료 뽑은 날·뽑기권
+  const mg={};for(const o of MG){const v=d.mg&&d.mg[o.id];if(ok(v)&&v>=1)mg[o.id]=Math.min(MSTAR[4],Math.floor(v))}
+  Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk))});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -1010,7 +1101,7 @@ function person(o){
   return arm(-10.4,'B')
     +`<rect x="-5" y="-10" width="4.4" height="9" rx="2" fill="${o.pants}"/><rect x=".6" y="-10" width="4.4" height="9" rx="2" fill="${o.pants}"/>`
     +'<rect x="-5.6" y="-2.6" width="5.6" height="2.8" rx="1.4" fill="#2a2f45"/><rect x=".2" y="-2.6" width="5.6" height="2.8" rx="1.4" fill="#2a2f45"/>'
-    +`<rect x="-8.5" y="-25" width="17" height="17" rx="7" fill="${o.shirt}"/>`
+    +`<rect x="-8.5" y="-25" width="17" height="17" rx="7" fill="${o.shirt}"/>`+(o.tie?`<path d="M-2.6 -24.6h5.2l-2.6 2.6z" fill="#fff"/><path d="M0 -23.2l-1.8 1.9 1.8 7.2 1.8-7.2z" fill="${o.tie}"/>`:'')
     +(o.staff?'<rect x="-6" y="-21.5" width="12" height="13.5" rx="3" fill="#ff5a3c"/><rect x="-2.4" y="-19" width="4.8" height="3" rx="1" fill="#fff"/>':'')
     +(hs===1?`<path d="M-9.4 -36v12.6q0 2.4 2.4 2.4h6v-15z" fill="${o.hair}"/>`:hs===2?`<circle cx="-9.8" cy="-33.4" r="3.5" fill="${o.hair}"/><circle cx="-7.4" cy="-33.6" r="1.3" fill="#ff8fb1"/>`:'')
     +`<circle cy="-33" r="8.5" fill="${o.skin}"/>`
@@ -1066,6 +1157,9 @@ function stepCust(c,dt){
 function mkStaff(){
   for(const s of staff)s.el.remove();staff=[];
   const pos=[[6.45,1.95],[3.4,1.95],[3.4,5.0]];
+  // 근무 중인 매니저는 가게 안 빈자리에 서 있다(넥타이 = 등급 색)
+  const mp=[[5.75,3.15],[1.75,3.55],[6.35,4.35],[4.05,3.2]];
+  S.mw.forEach((id,q)=>{const o=MG.find(m=>m.id===id);if(o&&mp[q])staff.push(Object.assign(mkChar(Object.assign({tie:MRC[o.r]},o.look)),{i:mp[q][0],j:mp[q][1],hi:mp[q][0],role:0,face:q%2?1:-1}))});
   for(let q=0;q<Math.min(3,n('staff'));q++)staff.push(Object.assign(mkChar({shirt:'#fff',hair:HAIR[q+1],skin:SKIN[q],pants:'#3a3f5c',staff:1,capC:TC[tier(n('staff'))]}),{i:pos[q][0],j:pos[q][1],hi:pos[q][0],role:q,face:-1}));
 }
 function stepStaff(s,now){
@@ -1119,7 +1213,7 @@ function buildGoals(){
   gSt='';$('goalsDone').innerHTML='';$('goals').innerHTML=ACH.map((a,k)=>`<div class="goal" id="g${k}"><div class="nm">${a.name}</div><button class="buy sm" type="button" data-a="${k}" id="gb${k}"></button><div class="ds">${a.ds} · <span id="gt${k}"></span></div><div class="bar"><i id="gp${k}"></i></div></div>`).join('');
 }
 function draw(){
-  dmCheck();$('money').textContent=fmt(S.money);$('ps').textContent=`초당 ${fmtRate(perSec()*evM('auto'))}원`;$('tapv').textContent='+'+fmt(tapVal()*evM('tap')*fvM())+'원'+(fvT>0?` (피버 ×${fvM()})`:'');drawToStore();
+  dmCheck();drawMgBtns();$('money').textContent=fmt(S.money);$('ps').textContent=`초당 ${fmtRate(perSec()*evM('auto'))}원`;$('tapv').textContent='+'+fmt(tapVal()*evM('tap')*fvM())+'원'+(fvT>0?` (피버 ×${fvM()})`:'');drawToStore();
   let best=-1,be=0;
   ITEMS.forEach((it,i)=>{const b=$('buy'+i);if(!b)return;const c=cost(it),k=n(it.id),e=gainOf(it)/c,q=bulk(it);if(e>be){be=e;best=i}
     $('bq'+i).textContent=q.cnt>1?`×${q.cnt}`:'';$('pr'+i).textContent=fmt(q.tot);b.disabled=S.money<q.tot;b.style.setProperty('--p',Math.min(100,S.money/q.tot*100).toFixed(1)+'%');
@@ -1188,6 +1282,75 @@ function buildVip(){
   const k=Object.keys(S.vip).length;$('vipSum').textContent=`${k}/${VIP.length}명 · 모든 수입 +${k*5}%`;
   $('vip').innerHTML=VIP.map(v=>{const got=S.vip[v.id];return`<div class="vcard${got?'':' no'}"><svg viewBox="-15 -54 30 58" aria-hidden="true">${person(v.look)}</svg>${got?v.name:'???'}<small>${got?v.ds:'아직 못 만났어요'}</small></div>`}).join('');
 }
+
+/* ---------- 매니저(v27) ---------- */
+const port=o=>`<svg viewBox="-13 -46 26 38" aria-hidden="true">${person(Object.assign({tie:MRC[o.r]},o.look))}</svg>`;
+const SIL={shirt:'#b9c2d6',hair:'#a9b3c9',skin:'#cfd6e4',pants:'#a9b3c9'};
+function buildMg(){
+  const own=MG.filter(o=>S.mg[o.id]).length;
+  $('mgN').textContent=`${own}/${MG.length}명`;$('mwN').textContent=`${S.mw.length}/4`;
+  $('mSlots').innerHTML=[0,1,2,3].map(i=>{const o=MG.find(m=>m.id===S.mw[i]);
+    return o?`<div class="mc r${o.r}">${port(o)}<b class="mn">${o.nm}</b><span class="ms" aria-label="별 ${mStar(o.id)}개">${'★'.repeat(mStar(o.id))}</span><span class="me">${mEf(o)}</span><button class="buy sm" type="button" data-mo="${o.id}" aria-label="${o.nm} 쉬게 하기">쉬게 하기</button></div>`
+      :`<div class="mc empty"><b class="mn">빈 자리</b><small>${own?'아래 도감에서 근무를 눌러요':'매니저를 뽑으면 여기서 일해요'}</small></div>`}).join('');
+  $('mGrid').innerHTML=MG.map(o=>{const c=S.mg[o.id]||0,st=mStar(o.id),w=S.mw.includes(o.id);
+    return c?`<div class="mc r${o.r}">${port(o)}<span class="mr">${RAR[o.r]}</span><b class="mn">${o.nm}</b><span class="ms" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span><span class="me">${mEf(o)}</span><small>${st<5?`같은 매니저 ${MSTAR[st]-c}명 더 → ★${st+1}`:'별 최고'}</small><button class="buy sm" type="button" data-mi="${o.id}" aria-label="${o.nm} ${w?'근무 중':'근무시키기'}"${w||S.mw.length>=4?' disabled':''}>${w?'근무 중':S.mw.length>=4?'자리 없음':'근무'}</button></div>`
+      :`<div class="mc r${o.r} no"><svg viewBox="-13 -46 26 38" aria-hidden="true">${person(SIL)}</svg><span class="mr">${RAR[o.r]}</span><b class="mn">???</b><small>아직 못 만났어요</small></div>`}).join('');
+  drawMgBtns();
+}
+const mgCan=n=>n===1?S.mf!==ymd(0)||S.mk>0||S.gem>=10:S.gem>=90;
+function drawMgBtns(){
+  const fr=S.mf!==ymd(0),a=$('mgB1'),t=fr?'오늘의 무료 뽑기':S.mk>0?`뽑기권으로 뽑기 · ${S.mk}장`:'1번 뽑기 · 보석 10';
+  if(a.textContent!==t)a.textContent=t;a.disabled=!mgCan(1);$('mgB10').disabled=!mgCan(10);
+  const p=`보석 ${fmt(S.gem)} · 전설 확정까지 ${PITY-S.mp}번 · 하루 한 번 무료`;if($('mgPity').textContent!==p)$('mgPity').textContent=p;
+  $('mgrDot').hidden=!(fr||S.mk>0);
+}
+// 1명 뽑기: 등급(62·28·8·2, 50번째는 전설) → 그 등급에서 한 명. ★5 다음부터는 보석으로 바꿔 준다. 처음 만난 매니저는 빈 근무 칸에 바로 들어간다
+function mgOne(min){
+  S.mp++;const x=Math.random()*100;let r=S.mp>=PITY?3:x<MGP[3]?3:x<MGP[3]+MGP[2]?2:x<MGP[3]+MGP[2]+MGP[1]?1:0;r=Math.max(r,min);if(r===3)S.mp=0;
+  const o=pick(MG.filter(m=>m.r===r)),was=mStar(o.id);let gem=0;
+  if(was>=5){gem=MGG[r];S.gem+=gem}else S.mg[o.id]=(S.mg[o.id]||0)+1;
+  const now=mStar(o.id);if(!was&&S.mw.length<4)S.mw.push(o.id);
+  return{id:o.id,r,nw:!was,up:was&&now>was?now:0,gem};
+}
+let mgRes=[],mgN=1;
+function mgDraw(n){
+  if(!mgCan(n))return toast('보석이 모자라요');
+  if(n===1){if(S.mf!==ymd(0))S.mf=ymd(0);else if(S.mk>0)S.mk--;else S.gem-=10}else S.gem-=90;
+  mgRes=[];for(let i=0;i<n;i++)mgRes.push(mgOne(n===10&&i===9&&!mgRes.some(x=>x.r>=1)?1:0));
+  mgN=n;TKc=null;save(true);buildMg();rebuild();draw();mgShow();
+}
+function mgShow(){
+  const best=Math.max(...mgRes.map(x=>x.r)),pk=$('mgPack');
+  $('mgT').textContent=mgN===10?'매니저 10번 뽑기':'매니저 뽑기';$('mgP').textContent=RM?'':'봉투를 눌러 뜯어 보세요';
+  pk.className='pack'+(best>=2?' g'+best:'');pk.hidden=RM;$('mgPn').textContent=mgN===10?'10장':'1장';
+  $('mgL').className='pull'+(mgN===1?' one':'');
+  $('mgL').innerHTML=mgRes.map(x=>{const o=MG.find(m=>m.id===x.id);return`<div class="pc r${x.r}${mgN===1?' big':''}"><div class="in"><div class="bk"></div><div class="fr">${port(o)}${mgN===1?`<span class="pr">${RAR[x.r]}</span><b class="pn">${o.nm}</b><span class="pv">${mEf(o)}</span>`:''}${x.nw?'<i class="nb">NEW</i>':x.up?`<i class="nb up">★${x.up}</i>`:x.gem?`<i class="nb up">보석 ${x.gem}</i>`:''}</div></div></div>`}).join('');
+  $('mgL').hidden=true;$('mgR').textContent='';$('mgAgain').hidden=true;$('mgD').hidden=false;
+  if(RM)mgFlip();else pk.focus();
+}
+function mgReveal(){const pk=$('mgPack');if(pk.classList.contains('tear'))return;pk.classList.add('tear');SFX.buy();setTimeout(mgFlip,560)}
+function mgFlip(){
+  $('mgPack').hidden=true;$('mgP').textContent='';const L=$('mgL'),cs=[...L.children],w=RM?0:120;L.hidden=false;
+  cs.forEach((c,i)=>RM?c.classList.add('on'):setTimeout(()=>c.classList.add('on'),60+i*w));
+  setTimeout(()=>{
+    const nm=x=>MG.find(m=>m.id===x.id).nm,nw=mgRes.filter(x=>x.nw),up=mgRes.filter(x=>x.up),g=mgRes.reduce((a,x)=>a+x.gem,0),best=Math.max(...mgRes.map(x=>x.r));
+    $('mgR').textContent=mgN===1?`${RAR[mgRes[0].r]} · ${nm(mgRes[0])}${mgRes[0].nw?(S.mw.includes(mgRes[0].id)?' · 근무 칸에 들어갔어요':' · 도감에 들어갔어요'):mgRes[0].up?` · ★${mgRes[0].up}로 올랐어요`:g?` · 별이 최고라 보석 +${g}`:''}`
+      :[nw.length?`새 매니저 ${nw.length}명: ${nw.map(nm).join(', ')}`:'새 매니저는 없어요',up.length?`별 오름: ${up.map(x=>nm(x)+' ★'+x.up).join(', ')}`:'',g?`보석 +${g}`:''].filter(Boolean).join(' · ');
+    const A=$('mgAgain');A.hidden=!mgCan(mgN);A.textContent=mgN===10?'10번 더 · 보석 90':S.mf!==ymd(0)?'한 번 더 · 무료':S.mk>0?'한 번 더 · 뽑기권':'한 번 더 · 보석 10';
+    (A.hidden?$('mgX'):A).focus();if(best>=2)SFX.gold();else SFX.win();
+  },RM?0:150+cs.length*w);
+}
+$('mgPack').onclick=mgReveal;
+$('mgX').onclick=()=>{$('mgD').hidden=true;$('p-mgr').querySelector('#mgB1').focus({preventScroll:true})};
+$('mgAgain').onclick=()=>mgDraw(mgN);
+$('p-mgr').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d],[data-mi],[data-mo]');if(!b||b.disabled)return;
+  if(b.dataset.d){mgDraw(+b.dataset.d);return}
+  const id=b.dataset.mi||b.dataset.mo;
+  if(b.dataset.mi){if(S.mw.length>=4||S.mw.includes(id)||!S.mg[id])return;S.mw.push(id)}else S.mw=S.mw.filter(x=>x!==id);
+  TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);
+  ($('p-mgr').querySelector(b.dataset.mi?`[data-mo="${id}"]`:`[data-mi="${id}"]`)||$('mgB1')).focus({preventScroll:true});
+});
 // 선물·복주머니 손님: 누르면 하나 모이고 자동 수입 20초치(작은 가게는 기본 보너스)
 function catchGift(c,x,y){c.gift=false;const mk=c.el.querySelector('.gmark');if(mk)mk.remove();xmSync();const s=xmOn();if(!s)return;
   const m=xmMul(),b=Math.floor(Math.max(20*STAGES[S.stage].m,perSec()*20)),o=S[s.k];earn(b);o.g+=m;burst(x,y,b,true);
@@ -1408,7 +1571,7 @@ function welcome(sec){
 }
 function adopt(d){
   const m=d.mig;delete d.mig;lastLv=0;S=d;welcome((Date.now()-S.t)/1000);S.t=Date.now();$('nick').value=S.nick;$('shopNm').value=S.shop;
-  dmCheck();{const cm=cmbCheck();if(cm)toast(cm)}build();buildGoals();buildDm();buildVip();buildDeco();buildLab();rebuild();draw();checkDaily();if(m)migNote(m);
+  dmCheck();{const cm=cmbCheck();if(cm)toast(cm)}build();buildGoals();buildDm();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();checkDaily();if(m)migNote(m);
 }
 
 /* ---------- 설명 창(ⓘ): 화면 글은 줄이고 자세한 건 여기서 ---------- */
@@ -1416,7 +1579,8 @@ const INFO={
   tap:['돈 버는 법',()=>`<li>가게를 누르면 돈을 벌어요. 빠르게 누르면 <b>피버 타임</b>(${fvD()}초 동안 ×${3+cl('f3')+T('fvM')})</li><li>왕관 쓴 <b>황금 손님</b>, 머리 위 ! <b>특별 손님</b>을 누르면 큰 보너스</li><li><b>주문 손님</b>이 오면 찾는 물건을 6초 안에 골라요</li><li>가끔 오는 <b>손님 이벤트</b> 동안 수입이 커져요</li><li>PC에선 <b>스페이스바</b>로도 계산돼요</li>`],
   shop:['업그레이드',()=>`<li>사면 자동 수입이 늘어요. 사기 버튼을 꾹 누르면 연달아 사요</li><li>×1·×10·최대: 한 번에 살 개수</li><li>같은 것을 25·50·100개 모으면 수입 ×2와 배지</li><li>'가성비 최고'는 값에 비해 수입이 가장 많이 느는 것</li>`],
   night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 가게를 팔아도 남아요</li>`],
-  reb:['가게 팔기',()=>`<li>5단계부터 가게를 팔 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>기본 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>사겠다는 사람 3명이 값을 불러요. <b>대기업</b>은 보석 +10, <b>투자 회사</b>는 별을 많이 주는 대신 다음 가게에 도전 규칙, <b>동네 사장님</b>은 별이 적은 대신 다음 가게에서 전설 카드</li><li>값 올려 달라기: 성공하면 별 배율 +0.1, 실패하면 그 사람은 떠나요(성공 70% → 50% → 30%). 다 떠나면 중개인이 싸게 사 가요</li><li>판 뒤에는 새 가게를 열 동네를 골라요. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% (영원히)</li><li>남는 것: 별·스킬·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li>`],
+  reb:['가게 팔기',()=>`<li>5단계부터 가게를 팔 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>기본 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>사겠다는 사람 3명이 값을 불러요. <b>대기업</b>은 보석 +10, <b>투자 회사</b>는 별을 많이 주는 대신 다음 가게에 도전 규칙, <b>동네 사장님</b>은 별이 적은 대신 다음 가게에서 전설 카드</li><li>값 올려 달라기: 성공하면 별 배율 +0.1, 실패하면 그 사람은 떠나요(성공 70% → 50% → 30%). 다 떠나면 중개인이 싸게 사 가요</li><li>팔 때마다 매니저 뽑기권 1장</li><li>판 뒤에는 새 가게를 열 동네를 골라요. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% (영원히)</li><li>남는 것: 별·스킬·매니저·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li>`],
+  mgr:['매니저',()=>`<li>보석으로 매니저를 뽑아요. <b>하루 한 번은 무료</b>, 가게를 팔면 뽑기권 1장</li><li>1번 보석 10 · 10번 보석 90 (10번 뽑기는 희귀 이상 1명이 꼭 나와요)</li><li>나올 확률: 일반 ${MGP[0]}% · 희귀 ${MGP[1]}% · 영웅 ${MGP[2]}% · 전설 ${MGP[3]}%. 같은 등급 안에서는 똑같이 나와요</li><li>전설이 안 나오면 ${PITY}번째에는 꼭 전설</li><li>같은 매니저가 또 나오면 별이 올라 효과가 커져요(★2는 1명 더, ★3 2명, ★4 3명, ★5 4명 더). ★5 다음부터는 보석으로 바꿔 줘요</li><li>근무 칸 4개에 세운 매니저만 효과가 있어요. 처음 만난 매니저는 빈 칸에 바로 들어가요</li><li>가게를 팔아도 매니저는 남아요</li>`],
   lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 가게를 팔아도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
   set:['세트·조합',()=>{BX('');return`<li>카드마다 계열이 있어요. 같은 계열 카드 레벨을 합쳐 3·6·9가 되면 세트 효과가 켜져요(이번 판만)</li><li>스킬 트리 갈래 끝 ★을 찍으면 그 계열에 2를 더해 줘요</li>`
     +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
@@ -1683,9 +1847,9 @@ function sell(i,ak){
   const ns=bS(o),nm=bNm(i);
   S.sold.push({s:S.stage,a:S.area,b:o.k,n:ns,t:Date.now()});if(S.sold.length>30)S.sold.shift();
   S.stars+=ns;S.reb++;S.money=START[T('start')];S.run=0;S.own={};S.stage=0;S.cards={};S.pk=-T('kStart')-(o.k==='loc'?1:0);S.lg=o.k==='loc'?1:0;S.offer=[];S.rr=0;
-  S.rule=o.k==='inv'?o.r:'';S.rgoal=Math.max(4,S.top);if(o.k==='big')S.gem+=10;S.area=S.bid.a.includes(ak)?ak:S.bid.a[0];S.bid=null;
+  S.rule=o.k==='inv'?o.r:'';S.rgoal=Math.max(4,S.top);if(o.k==='big')S.gem+=10;S.mk=Math.min(999,S.mk+1);S.area=S.bid.a.includes(ak)?ak:S.bid.a[0];S.bid=null;
   for(const c of cust)c.el.remove();cust=[];queue=[];ordC=null;$('order').hidden=true;if(S.pk<0)cardAuto=true;
-  build();rebuild();draw();save(true);pushScore(true);SFX.win();toast(`${nm}에게 팔았어요! 별 +${fmt(ns)}개 · 새 가게: ${aOf().nm}${S.rule?` · 도전: ${ruleOf().name}`:''}`);
+  build();rebuild();draw();save(true);pushScore(true);SFX.win();toast(`${nm}에게 팔았어요! 별 +${fmt(ns)}개 · 뽑기권 +1 · 새 가게: ${aOf().nm}${S.rule?` · 도전: ${ruleOf().name}`:''}`);
 }
 $('dm').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,q=b.getBoundingClientRect();
@@ -1747,9 +1911,9 @@ let askFn=null;
 function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;$('ask').hidden=false;$('askNo').focus()}
 $('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
 $('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f()};
-function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
+function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
 $('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',newGame);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD','mgD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
 // 화면을 떠날 때 바로 저장하고, 돌아오면 다른 기기에서 한 기록이 있는지 본다
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save(true);cloud(true)}else if(ref)writing=writing.then(pull).catch(()=>{})});
 addEventListener('pagehide',()=>{save(true);cloud(true)});
