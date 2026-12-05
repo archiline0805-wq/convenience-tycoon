@@ -212,6 +212,24 @@ h3{font:18px/1.2 Jua,sans-serif;font-weight:400;margin:6px 4px 0}
 .rbo .ok{font-style:normal;color:#139b78}
 .chNow{margin-top:10px;padding:8px 10px;border-radius:12px;background:light-dark(#efe9ff,#2c2560);color:var(--ink)}
 .exReb{margin-top:12px;padding-top:12px;border-top:2px dashed light-dark(#e6c35a,#6a5418)}
+/* v26: 가게 팔기(사는 사람·흥정·판 가게 기록)·동네 */
+.bid{cursor:default}
+.bid:hover{border-color:var(--line)}
+.bidB{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bidB .buy{min-height:44px;padding-inline:12px;font-size:15px;min-width:64px}
+.bidB .buy.hg{background:transparent;color:light-dark(#1f45d6,#a9bcff);box-shadow:inset 0 0 0 2px currentColor}
+.bid.gone{opacity:.55}
+.bid.up{animation:bidUp .9s}
+@keyframes bidUp{25%{border-color:#2fd4a3;background:light-dark(#e3fbf2,#123d31)}}
+@media(prefers-reduced-motion:reduce){.bid.up{animation:none;border-color:#2fd4a3}}
+.bidR{min-height:1.4em;margin:-6px 0 12px;font-weight:600}
+.bidR:empty{min-height:0;margin:0}
+.adot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:1px;font-style:normal}
+.sold{margin:0 0 14px;text-align:start}
+.sold summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.sold ol{margin:0;padding-inline-start:22px;color:var(--soft);font-size:14px;line-height:1.6}
+.area{position:absolute;left:12px;bottom:26px;z-index:2;display:flex;align-items:center;padding:6px 11px;border-radius:999px;background:#141a3ad1;color:#fff;font:14px/1.2 Jua,sans-serif;pointer-events:none}
+.area[hidden],.evb:not([hidden])~.area{display:none}
 .gemrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .gemrow .buy{min-width:0;font-size:16px;gap:5px}
 .gemN{display:inline-flex;align-items:center;gap:7px;font:18px/1 Jua,sans-serif;padding:0 4px}
@@ -482,7 +500,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 </header>
 <main class="main">
   <section class="stagebox" aria-label="내 편의점">
-    <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button>
+    <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="area" id="areaP" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button>
     <div class="gemrow"><div class="stk"><div class="tip"><span>누를 때 <b id="tapv">+1원</b></span><button class="info" type="button" data-info="tap" aria-label="돈 버는 법">i</button></div><span class="gemN"><span class="gem" aria-hidden="true"></span><span class="gl">보석 </span><b id="gemN">0</b><button class="info" type="button" data-info="gem" aria-label="보석 설명">i</button></span></div><div class="gbtn"><button class="buy sm" id="boostB" type="button"></button><button class="buy sm" id="skipB" type="button"></button></div></div>
     <div class="order" id="order" role="group" aria-label="손님 주문" hidden><b>손님이 찾는 물건을 골라 주세요!</b><div class="opts" id="opts"></div><div class="bar"><i id="ordBar"></i></div></div>
   </section>
@@ -518,7 +536,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div class="dlg" id="away" hidden role="dialog" aria-modal="true" aria-labelledby="awayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="awayT" style="margin-top:10px">어서 오세요, 사장님!</h2><p><span id="awayH">자리 비운 동안</span> 가게가 벌었어요<span class="big" id="awayP"></span><span class="ds" id="awayX" style="display:block;font-size:14px"></span><span class="awayD" id="awayD" hidden></span></p><div class="row"><button class="buy" id="awayOk" type="button">받기</button></div></div></div>
 <div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="dayT" style="margin-top:10px">출석 보너스 · <span id="dayN"></span></h2><p>매일 오면 보너스가 커져요(7일까지)<span class="big" id="dayP"></span><span class="ds" style="display:block;font-size:14px">보석 2개도 같이 받아요</span></p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
 <div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
-<div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">새 출발할까요?</h2><p id="rbP"></p><div class="rbl" id="rbL"></div><div class="row"><button class="buy" id="rbNo" type="button">계속하기</button></div></div></div>
+<div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">가게를 팔까요?</h2><p id="rbP"></p><p class="bidR" id="bidR" role="status" aria-live="polite"></p><div class="rbl" id="rbL"></div><details class="sold" id="soldW" hidden><summary id="soldS"></summary><ol id="soldL"></ol></details><div class="row"><button class="buy" id="rbBack" type="button" hidden>뒤로</button><button class="buy" id="rbNo" type="button">계속 키우기</button></div></div></div>
 <div class="dlg" id="shareD" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel"><h2 id="shT">자랑 문구</h2><p>아래 글을 꾹 눌러 복사해서 친구에게 보내 주세요.</p><textarea id="shareT" readonly aria-label="자랑 문구"></textarea><div class="row"><button class="buy" id="shareOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="accD" hidden role="dialog" aria-modal="true" aria-labelledby="acT"><div class="panel"><h2 id="acT">로그인</h2><p id="acP"></p><form class="acf" id="acF" novalidate><label>아이디<input id="acId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="영어 소문자·숫자 4~12자"></label><label>비밀번호<input id="acPw" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="6자 이상"></label><label id="acNkL">닉네임<input id="acNk" maxlength="12" autocomplete="off" placeholder="순위에 보일 이름"></label><small id="acWarn">비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요</small><small id="acErr" role="alert"></small><button class="buy" id="acGo" type="submit">로그인</button></form><div class="acx" id="acHi" hidden><button class="buy" id="acHiUp" type="button">가입하기</button><button class="buy" id="acHiIn" type="button">아이디가 있어요 · 로그인</button></div><div class="acx" id="acPick" hidden><button class="buy" id="acR" type="button"></button><button class="buy" id="acL" type="button"></button></div><div class="acx" id="acIn" hidden><p class="acwho">아이디 <b id="acWho"></b></p><button class="buy" id="acOut" type="button">로그아웃</button></div><div class="row" id="acLinks"><button class="link" id="acMode" type="button">처음이에요 · 가입하기</button><button class="link" id="acCode" type="button">저장 코드로 옮기기</button><button class="link" id="acX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="codeD" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="panel"><h2 id="cdT">저장 코드</h2><p>복사해 두었다가 다른 기기의 '저장 코드'에 붙여 넣고 불러오기를 누르세요.</p><textarea id="codeT" aria-label="저장 코드" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="buy" id="codeCp" type="button">복사</button><button class="buy" id="codeIn" type="button">불러오기</button><button class="buy" id="codeOk" type="button">닫기</button></div></div></div>
@@ -543,18 +561,24 @@ const ITEMS=[
 // v13: 단계마다 수입 ×1.25(예전 ×2). v14: 단계 값 ×3, 카드는 판당 약 20장 — 시뮬 sim14.js(실제 공식) 빌드·누르는 정도 18가지에서 10단계 첫 도착 8~16일
 const STAGES=[{name:'동네 편의점'},{name:'24시 편의점',c:15000},{name:'편의점 체인',c:3e6},{name:'편의점 본사',c:3e9},{name:'해외 진출',c:3e11},{name:'세계 1등 편의점',c:6e12},{name:'바다 위 편의점',c:1.2e14},{name:'달 편의점',c:2.4e15},{name:'화성 편의점',c:6e16},{name:'은하 편의점',c:1.5e18}].map((o,i)=>Object.assign(o,{m:1.25**i}));
 // 무인 운영: 자리 비운 동안 모이는 최대 시간(한 번 사면 새 출발해도 남음)
-const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH'))*3600;
+const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH')+(aIs('home')?4:0))*3600;
 const VER=16,KEY='cvs-tycoon-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
 // 도감 손님 1명마다 모든 수입 +5%(별과 곱해진다)
-// 새 출발 도전(판마다 다른 규칙): 도전 중엔 끝나고 받는 별 ×1.25, 고를 때의 최고 단계까지 가면 완료 → 1개마다 모든 수입 +25%가 영원히
+// 도전(판마다 다른 규칙): 투자 회사에 가게를 팔면 다음 가게에 붙는다. 팔 때의 최고 단계까지 가면 완료 → 1개마다 모든 수입 +25%가 영원히
 const RULES=[{id:'hand',name:'손님 응대왕',ds:'자동 수입 ×0.25 · 누르기 ×4'},{id:'price',name:'물가 상승',ds:'업그레이드 값 ×10'},{id:'day',name:'낮 장사',ds:'자리 비운 동안 수입 없음'}];
 const chN=()=>Object.keys(S.ch).length,ruleOf=()=>RULES.find(r=>r.id===S.rule);
-const permM=()=>(1+.1*S.stars)*(1+.05*Object.keys(S.vip).length)*(1+.25*chN())*tx('all')*tx('allX'),newStars=(st=S.stage)=>Math.floor(SB[st]*(S.rule?1.25:1)*(1+.2*cl('s3')+T('star')+BX('star')));
+// v26 가게 팔기: 사는 사람 3명이 조건을 걸고 값(별 배율)을 부른다. 값 올려 달라기는 성공하면 +0.1, 실패하면 그 사람은 떠난다. 다 떠나면 중개인(×0.7)
+const BUY=[{k:'big',nm:'대기업 편의점 회사',m:[.95,1.1]},{k:'inv',nm:'투자 회사',m:[1.2,1.4]},{k:'loc',nm:'동네 사장님',m:[.75,.9]}],BRK={k:'brk',nm:'부동산 중개인',m:.7},HG=[.7,.5,.3];
+// 동네: 판 뒤에 새 가게를 열 곳. c = 가게 띠 색. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% 영원히(sim: area)
+const AREAS=[{k:'uni',nm:'대학가',ds:'누를 때 수입 ×2 · 자동 수입 ×0.8',c:['#7b5cff','#ffc83d']},{k:'office',nm:'오피스 거리',ds:'주문 손님 2배 자주 · 주문 보상 ×2 · 자리 비운 동안 수입 ×0.8',c:['#2f5bff','#4bb3ff']},
+  {k:'tour',nm:'관광지',ds:'황금·특별 손님 2배 자주 · 업그레이드 값 ×1.2',c:['#ff8a3c','#19b5a5']},{k:'home',nm:'주택가',ds:'자리 비운 동안 수입 ×1.5 · 무인 운영 +4시간 · 누를 때 수입 ×0.8',c:['#19a974','#ffe08a']}];
+const aOf=()=>AREAS.find(a=>a.k===S.area),aIs=k=>S.area===k,arN=()=>AREAS.filter(a=>(S.ar[a.k]||0)>=4).length;
+const permM=()=>(1+.1*S.stars)*(1+.05*Object.keys(S.vip).length)*(1+.25*chN())*(1+.05*arN())*tx('all')*tx('allX'),starB=(st=S.stage)=>SB[st]*(1+.2*cl('s3')+T('star')+BX('star')),newStars=(st=S.stage)=>Math.floor(starB(st));
 // v13: 별은 이번 판에 간 단계로 정해진다(예전엔 번 돈의 제곱근이라 끝없이 커졌음). CAP: 옛 기록을 옮길 때 가 본 단계별 별 최대
 const SB=[0,0,0,0,5,8,12,18,26,36],CAP=[10,10,10,10,25,40,60,90,130,200];
 const kinds=()=>ITEMS.filter(it=>n(it.id)).length;
@@ -580,12 +604,12 @@ const pc=x=>Math.round(x*100)+'%',r2=x=>Math.round(x*100)/100;
 const jo=(w,a,b)=>{const c=String(w).replace(/['\s]+$/,'').slice(-1).charCodeAt(0)-0xAC00;if(!(c>=0&&c<11172))return w+(b==='로'?'(으)로':a+'('+b+')');const j=c%28;return w+(j&&!(b==='로'&&j===8)?a:b)};
 const EF={tap:x=>`누를 때 수입 +${pc(x)}`,fvF:x=>`피버 게이지가 ${pc(x)} 빨리 차요`,fvD:x=>`피버 타임 +${x}초`,tapAuto:x=>`누를 때마다 자동 수입 ${r2(x)}초만큼 더`,ord:x=>`주문 맞히기 보너스 +${pc(x)}`,fvM:x=>`피버 타임 배율 +${x}`,tapX:x=>`누를 때 수입 ×${1+x}`,
   auto:x=>`자동 수입 +${pc(x)}`,away:x=>`자리 비운 동안 수입 +${pc(x)}`,awayH:x=>`무인 운영 시간 +${x}시간`,ms:x=>`25·50·100개 모으면 수입 ×${r2(2+x)}`,autoX:x=>`자동 수입 ×${1+x}`,
-  gold:x=>`황금·특별 손님 보너스 +${pc(x)}`,goldF:x=>`황금 손님이 ${pc(x)} 더 자주 와요`,vipF:x=>`특별 손님이 ${pc(x)} 더 자주 와요`,evT:x=>`손님 이벤트 시간 +${pc(x)}`,evF:x=>`손님 이벤트가 ${pc(x)} 더 자주 열려요`,daily:x=>`출석 보너스 +${pc(x)}`,star:x=>`새 출발 별 +${pc(x)}`,goldX:x=>`황금·특별 손님 보너스 ×${1+x}`,
-  cheap:x=>`업그레이드 값 -${pc(x)}`,start:x=>`새 출발할 때 ${fmt(START[x])}원 들고 시작`,stage:x=>`다음 단계 값 -${pc(x)}`,all:x=>`모든 수입 +${pc(x)}`,allX:x=>`모든 수입 ×${1+x}`,
-  kRr:x=>`카드 무료 다시 뽑기 +${x}번`,kLuck:x=>`좋은 등급 카드가 더 자주 (${x}단계)`,kPow:x=>`카드 효과 +${pc(x)}`,kStart:x=>`새 출발하면 카드 ${x}장 바로 고르기`,kXp:x=>`레벨이 더 빨리 올라요(필요한 돈 ×6 → ×${r2(6-.2*x)})`,kOff:()=>'카드 1장 더 보여 줘요',kLeg:()=>'판마다 전설 카드 1장은 꼭 나와요'};
-const freeStars=()=>S.stars-S.used,cheapM=()=>Math.max(.4,1-T('cheap'))*(1-BX('cheapS'))*.92**cl('c1')*(S.rule==='price'?10:1);
+  gold:x=>`황금·특별 손님 보너스 +${pc(x)}`,goldF:x=>`황금 손님이 ${pc(x)} 더 자주 와요`,vipF:x=>`특별 손님이 ${pc(x)} 더 자주 와요`,evT:x=>`손님 이벤트 시간 +${pc(x)}`,evF:x=>`손님 이벤트가 ${pc(x)} 더 자주 열려요`,daily:x=>`출석 보너스 +${pc(x)}`,star:x=>`가게 팔 때 별 +${pc(x)}`,goldX:x=>`황금·특별 손님 보너스 ×${1+x}`,
+  cheap:x=>`업그레이드 값 -${pc(x)}`,start:x=>`새 가게를 열 때 ${fmt(START[x])}원 들고 시작`,stage:x=>`다음 단계 값 -${pc(x)}`,all:x=>`모든 수입 +${pc(x)}`,allX:x=>`모든 수입 ×${1+x}`,
+  kRr:x=>`카드 무료 다시 뽑기 +${x}번`,kLuck:x=>`좋은 등급 카드가 더 자주 (${x}단계)`,kPow:x=>`카드 효과 +${pc(x)}`,kStart:x=>`새 가게를 열면 카드 ${x}장 바로 고르기`,kXp:x=>`레벨이 더 빨리 올라요(필요한 돈 ×6 → ×${r2(6-.2*x)})`,kOff:()=>'카드 1장 더 보여 줘요',kLeg:()=>'판마다 전설 카드 1장은 꼭 나와요'};
+const freeStars=()=>S.stars-S.used,cheapM=()=>Math.max(.4,1-T('cheap'))*(1-BX('cheapS'))*.92**cl('c1')*(S.rule==='price'?10:1)*(aIs('tour')?1.2:1);
 // 보석으로 켜는 2배 부스트(실제 시각 기준이라 자리 비운 동안에도 남은 시간만큼 2배)
-const bM=()=>Date.now()<S.boost?2:1,autoM=()=>tx('auto')*(1+BX('auto'))*tx('autoX')*bM()*(S.rule==='hand'?.25:1)*cAuto()*cAll();
+const bM=()=>Date.now()<S.boost?2:1,autoM=()=>tx('auto')*(1+BX('auto'))*tx('autoX')*bM()*(S.rule==='hand'?.25:1)*(aIs('uni')?.8:1)*cAuto()*cAll();
 // 사장님 레벨: 이번 판에 번 돈 200원이면 Lv.2, 그 뒤 2.5배마다 1레벨. 레벨마다 카드 1장(이번 판만, 새 출발하면 사라짐)
 // 사장님 레벨: 이번 판에 1,000원 벌면 Lv2, 그 뒤 6배마다(트리 '빠른 승진'이 줄여 줌)
 const XB=()=>6-.2*T('kXp'),plv=()=>S.run<1e3?1:2+Math.floor(Math.log(S.run/1e3)/Math.log(XB())),pend=()=>Math.max(0,plv()-1-S.pk);
@@ -612,7 +636,7 @@ const CARDS=[
   {id:'f3',r:2,name:'피버 폭발',max:3,t:l=>`피버 타임에 누르면 수입 ×${3+l}`},
   {id:'t3',r:2,name:'손맛',max:4,k:'tap',t:l=>`누를 때마다 자동 수입 ${r2(l*.2)}초만큼 더`},
   {id:'v3',r:2,name:'특별 손님 자석',max:3,t:l=>`특별 손님이 ${l*50}% 더 자주 와요`},
-  {id:'s3',r:2,name:'별 수집가',max:3,t:l=>`새 출발 별 +${l*20}%`},
+  {id:'s3',r:2,name:'별 수집가',max:3,t:l=>`가게 팔 때 별 +${l*20}%`},
   {id:'x4',r:3,name:'24시 풀가동',max:3,k:'ps',t:l=>`모든 수입 +${l*50}%`},
   {id:'q4',r:3,name:'선택의 달인',max:1,t:()=>'카드 4장 중에서 골라요'},
   {id:'g4',r:3,name:'황금 소나기',max:3,k:'gold',t:l=>`황금·특별 손님 보너스 +${l*200}%`},
@@ -624,10 +648,10 @@ const FAMS={r:{n:'응대',c:'#ff6a4d',br:0},a:{n:'자동',c:'#5b84ff',br:1},l:{n
 const SETT=[3,6,9],SETS={r:[['fvF',1,'피버 게이지가 2배 빨리 차요'],['fvD',5,'피버 타임 +5초'],['fvAuto',2,'피버 타임에 자동 수입도 ×3']],
   a:[['auto',.2,'자동 수입 +20%'],['away',.5,'자리 비운 동안 수입 +50%'],['ms',.5,'25·50·100개 모으면 수입 ×2 → ×2.5']],
   l:[['goldF',1,'황금 손님이 2배 자주 와요'],['goldAway',.1,'자리 비운 동안에도 황금 손님이 조금 와요'],['goldX2',1.5,'황금·특별 손님 보너스 ×2.5']],
-  m:[['cheapS',.1,'업그레이드 값 -10%'],['stageS',.2,'다음 단계 값 -20%'],['star',.3,'새 출발 별 +30%']]};
+  m:[['cheapS',.1,'업그레이드 값 -10%'],['stageS',.2,'다음 단계 값 -20%'],['star',.3,'가게 팔 때 별 +30%']]};
 const COMBOS=[{id:'ra',a:'r',b:'a',n:'손님 행렬',k:'tapAuto',v:.2,d:'누를 때마다 자동 수입 0.2초만큼 더'},{id:'rl',a:'r',b:'l',n:'황금 피버',k:'goldFever',v:1,d:'황금 손님을 누르면 피버 시작'},
   {id:'rm',a:'r',b:'m',n:'친절 경영',k:'ordX',v:2,d:'주문 맞히기 보너스 ×3'},{id:'al',a:'a',b:'l',n:'무인 대박',k:'awayH',v:4,d:'무인 운영 시간 +4시간'},
-  {id:'am',a:'a',b:'m',n:'대량 매입',k:'cheapS',v:.15,d:'업그레이드 값 -15%'},{id:'lm',a:'l',b:'m',n:'투자 귀재',k:'star',v:.2,d:'새 출발 별 +20%'}];
+  {id:'am',a:'a',b:'m',n:'대량 매입',k:'cheapS',v:.15,d:'업그레이드 값 -15%'},{id:'lm',a:'l',b:'m',n:'투자 귀재',k:'star',v:.2,d:'가게 팔 때 별 +20%'}];
 const famN=f=>CARDS.reduce((s,c)=>s+(c.f===f?cl(c.id):0),0)+(S.tree[FAMS[f].br+'-9']?2:0),comboOn=o=>BXl[o.a]>=2&&BXl[o.b]>=2;
 // 세트·조합 효과 합계: 카드를 고르거나 트리 칸을 찍으면 BXc=null(새 판·되돌리기는 객체가 바뀌어 저절로)
 let BXo=null,BXt=null,BXc=null,BXl={};
@@ -664,7 +688,7 @@ const TC=['','#e0915a','#b8c4da','#ffc83d'],TD=['','#a8592a','#6f7d99','#d99400'
 const cost=it=>Math.round(it.c*1.15**n(it.id)*cheapM());
 const perSec=()=>ITEMS.reduce((s,it)=>s+n(it.id)*it.ps*bonus(n(it.id))*cItem(it.id),0)*STAGES[S.stage].m*permM()*autoM();
 const gainOf=(it,q=1)=>{const k=n(it.id);return((k+q)*bonus(k+q)-k*bonus(k))*it.ps*cItem(it.id)*STAGES[S.stage].m*permM()*autoM()};
-const tapVal=()=>Math.floor((STAGES[S.stage].m*permM()*bM()*cAll()+perSec()*(.05+.2*cl('t3')+T('tapAuto')+BX('tapAuto')))*tx('tap')*tx('tapX')*cTap()*(S.rule==='hand'?4:1));
+const tapVal=()=>Math.floor((STAGES[S.stage].m*permM()*bM()*cAll()+perSec()*(.05+.2*cl('t3')+T('tapAuto')+BX('tapAuto')))*tx('tap')*tx('tapX')*cTap()*(S.rule==='hand'?4:1)*(aIs('uni')?2:aIs('home')?.8:1));
 const unlocked=i=>i===0||n(ITEMS[i].id)>0||S.earned>=ITEMS[i].c*.4;
 const ACH=[
   {id:'tap10',name:'첫 손님 맞이',ds:'계산 10번 하기',r:20,p:()=>[S.taps,10]},
@@ -686,12 +710,12 @@ const ACH=[
   {id:'kind8',name:'없는 게 없는 가게',ds:`업그레이드 ${ITEMS.length}종류 모두 갖추기`,r:1e7,p:()=>[kinds(),ITEMS.length]},
   {id:'st4',name:'회장님 소리 듣는 날',ds:'편의점 본사 되기',r:1e9,p:()=>[S.stage+1,4]},
   {id:'st5',name:'세계의 편의점',ds:'해외 진출하기',r:2e10,p:()=>[S.stage+1,5]},
-  {id:'reb1',name:'두 번째 가게 인생',ds:'새 출발 1번 하기',r:1e6,p:()=>[S.reb,1]},
+  {id:'reb1',name:'두 번째 가게 인생',ds:'가게 1번 팔기',r:1e6,p:()=>[S.reb,1]},
   {id:'lab1',name:'첫 스킬',ds:'스킬 트리에서 1칸 찍기',r:1e6,p:()=>[Object.values(S.tree).reduce((a,b)=>a+b,0),1]},
   {id:'evt1',name:'주말 장사꾼',ds:'주말 이벤트 가게에서 100개 만들기',r:1e5,p:()=>[S.evt?S.evt.tot:0,100]},
   {id:'st6',name:'세계 1등',ds:'세계 1등 편의점 되기',r:5e11,p:()=>[S.stage+1,6]},
   {id:'st8',name:'달에 간 편의점',ds:'달 편의점 되기',r:1e14,p:()=>[S.stage+1,8]},
-  {id:'st10',name:'은하 정복',ds:'은하 편의점 되기',r:1e17,p:()=>[S.stage+1,10]},{id:'ch3',name:'도전왕',ds:'새 출발 도전 3가지 모두 완료하기',r:1e13,p:()=>[chN(),3]}];
+  {id:'st10',name:'은하 정복',ds:'은하 편의점 되기',r:1e17,p:()=>[S.stage+1,10]},{id:'ch3',name:'도전왕',ds:'도전 3가지 모두 완료하기',r:1e13,p:()=>[chN(),3]}];
 const achDone=a=>{const [c,g]=a.p();return c>=g};
 const achReward=a=>Math.floor(Math.max(a.r,perSec()*120));
 // 꾸미기: 한 번 사면 계속 쓴다(새 출발해도 남음). v=색
@@ -773,7 +797,12 @@ function clean(d){
     rule:RULES.some(r=>r.id===d.rule)?d.rule:'',rgoal:Math.min(STAGES.length-1,Math.max(4,iv(d.rgoal))),top,ch};
   const cards={};for(const c of CARDS){const v=d.cards&&d.cards[c.id];if(ok(v)&&v>=1)cards[c.id]=Math.min(c.max,Math.floor(v))}
   const sv=x=>x&&Number.isInteger(x.y)&&ok(x.g)?{y:x.y,g:Math.min(1e6,Math.floor(x.g)),got:XR.map((_,i)=>Array.isArray(x.got)&&x.got[i]===true)}:null;
-  Object.assign(out,{v:VER,cards,pw:d.pw&&typeof d.pw.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.pw.k)&&ok(d.pw.e)&&d.pw.e>=0?{k:d.pw.k,e:d.pw.e}:null,wr:typeof d.wr==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wr)?d.wr:'',xm:sv(d.xm),ny:sv(d.ny),tps:ok(d.tps)?Math.min(20,d.tps):1.5,wk:d.wk&&typeof d.wk.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wk.k)&&ok(d.wk.b)&&d.wk.b>=0?{k:d.wk.k,b:Math.min(d.wk.b,out.earned)}:null,cmb:Object.fromEntries(COMBOS.filter(o=>d.cmb&&d.cmb[o.id]===true).map(o=>[o.id,true])),pk:typeof d.pk==='number'&&isFinite(d.pk)?Math.max(-3,Math.floor(d.pk)):0,offer:Array.isArray(d.offer)?[...new Set(d.offer.filter(x=>CARDS.some(c=>c.id===x)))].slice(0,6):[],rr:Math.min(99,iv(d.rr))});
+  Object.assign(out,{v:VER,cards,pw:d.pw&&typeof d.pw.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.pw.k)&&ok(d.pw.e)&&d.pw.e>=0?{k:d.pw.k,e:d.pw.e}:null,wr:typeof d.wr==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wr)?d.wr:'',xm:sv(d.xm),ny:sv(d.ny),tps:ok(d.tps)?Math.min(20,d.tps):1.5,wk:d.wk&&typeof d.wk.k==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.wk.k)&&ok(d.wk.b)&&d.wk.b>=0?{k:d.wk.k,b:Math.min(d.wk.b,out.earned)}:null,cmb:Object.fromEntries(COMBOS.filter(o=>d.cmb&&d.cmb[o.id]===true).map(o=>[o.id,true])),pk:typeof d.pk==='number'&&isFinite(d.pk)?Math.max(-5,Math.floor(d.pk)):0,offer:Array.isArray(d.offer)?[...new Set(d.offer.filter(x=>CARDS.some(c=>c.id===x)))].slice(0,6):[],rr:Math.min(99,iv(d.rr))});
+  // v26 동네·판 가게 기록·사는 사람(흥정 중인 값)
+  const isA=k=>AREAS.some(a=>a.k===k),bd=d.bid&&typeof d.bid==='object'?d.bid:null,bo=bd&&Array.isArray(bd.o)&&bd.o.length===3?bd.o:null,ba=bd&&Array.isArray(bd.a)?[...new Set(bd.a.filter(isA))].slice(0,3):[];
+  Object.assign(out,{area:isA(d.area)?d.area:'',ar:Object.fromEntries(AREAS.filter(a=>d.ar&&ok(d.ar[a.k])).map(a=>[a.k,Math.min(STAGES.length-1,Math.floor(d.ar[a.k]))])),
+    sold:Array.isArray(d.sold)?d.sold.filter(x=>x&&ok(x.s)&&ok(x.n)&&ok(x.t)&&BUY.concat(BRK).some(b=>b.k===x.b)).slice(-30).map(x=>({s:Math.min(STAGES.length-1,Math.floor(x.s)),a:isA(x.a)?x.a:'',b:x.b,n:Math.min(1e6,Math.floor(x.n)),t:x.t})):[],
+    bid:bo&&ba.length===3&&bo.every(x=>x&&ok(x.m))?{o:bo.map((x,i)=>({k:BUY[i].k,m:Math.min(2,Math.max(.5,x.m)),h:Math.min(3,iv(x.h)),x:x.x===true,r:i===1&&RULES.some(r=>r.id===x.r)?x.r:i===1?RULES[0].id:''})),a:ba}:null,lg:d.lg===1?1:0});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -889,7 +918,7 @@ function room(){
   const wl=(decoOf('wall')||{}).v||['#fbf0dd','#fff8ec'];s+=fI(0,6,0,0,W,wl[0])+fJ(0,8,0,0,W,wl[1]);
   s+=fI(0,6,0,0,6,'#dccfb6')+fJ(0,8,0,0,6,'#e6dac3');
   if(st>=2){const wc=['','','#e3ebff','#ebe3fa','#dcf3e8','#fff0c2','#d4f1ff','#e3e4ee','#ffd9c8','#e6dcff'][st];s+=fI(0,6,0,6,30,wc)+fJ(0,8,0,6,30,wc)}
-  s+=fI(0,6,0,W-15,W-7,'#ff5a3c')+fJ(0,8,0,W-15,W-7,'#ff5a3c')+fI(0,6,0,W-19,W-16,'#2f5bff')+fJ(0,8,0,W-19,W-16,'#2f5bff');
+  {const [c1,c2]=(aOf()||{}).c||['#ff5a3c','#2f5bff'];s+=fI(0,6,0,W-15,W-7,c1)+fJ(0,8,0,W-15,W-7,c1)+fI(0,6,0,W-19,W-16,c2)+fJ(0,8,0,W-19,W-16,c2)}
   s+=pg([P(0,0,W),P(8,0,W),P(8,-.22,W),P(-.22,-.22,W)],'#eadfca')+pg([P(0,0,W),P(0,6,W),P(-.22,6,W),P(-.22,-.22,W)],'#ddd1bb');
   s+=fI(-.22,0,8,0,W,'#d8ccb4')+fJ(-.22,0,6,0,W,'#e4d9c4');
   // 왼쪽 벽 창문: 밝은 화면은 낮 하늘, 어두운 화면은 밤 거리
@@ -1074,8 +1103,10 @@ function build(){
   const nx=STAGES[S.stage+1];
   const R=ruleOf(),chx=(R?`<div class="ds chNow">도전 중 · <b>${R.name}</b> ${R.ds} · ${S.ch[R.id]?'완료 ✓':`${S.rgoal+1}단계까지`}</div>`:'')+(chN()?`<div class="ds">도전 완료 ${chN()}/${RULES.length} · 수입 +${chN()*25}%</div>`:'');
   const sx=S.stars?`<div class="ds">별 ★${fmt(S.stars)} · 모든 수입 ×${fmtX(1+.1*S.stars)}</div>`:'',nS=S.stage>=4&&nx?newStars(S.stage+1):0;
+  const A=aOf(),ax=(A?`<div class="ds">동네 · <b>${A.nm}</b> ${A.ds}</div>`:'')+(arN()?`<div class="ds">동네 도감 ${arN()}/${AREAS.length} · 수입 +${arN()*5}%</div>`:'');
+  $('areaP').hidden=!A;if(A)$('areaP').innerHTML=`<i class="adot" style="background:${A.c[0]}"></i>${A.nm}`;
   $('exp').innerHTML=(nx?`<div class="exTop"><div><small class="exS">다음 단계 · 수입 ×1.25</small><div class="exT">${nx.name}</div></div><button class="buy" type="button" id="up"><span class="coin"></span>${fmt(stC(S.stage+1))}원</button></div><div class="bar"><i id="expBar"></i></div>`:'')
-    +(S.stage>=4?`<div class="exTop${nx?' exReb':''}"><div><small class="exS">새 출발 <button class="info" type="button" data-info="reb" aria-label="새 출발 설명">i</button></small><div class="exT">별 +<span id="rebN"></span>개 받기</div></div><button class="buy" type="button" id="reb">새 출발</button></div>${nS?`<div class="ds">${S.stage+2}단계에서 하면 ★${nS}</div>`:''}`:'')+sx+chx;
+    +(S.stage>=4?`<div class="exTop${nx?' exReb':''}"><div><small class="exS">가게 팔기 <button class="info" type="button" data-info="reb" aria-label="가게 팔기 설명">i</button></small><div class="exT">별 ★<span id="rebN"></span>개쯤</div></div><button class="buy" type="button" id="reb">팔러 가기</button></div>${nS?`<div class="ds">${S.stage+2}단계에서 팔면 ★${nS}개쯤</div>`:''}`:'')+sx+ax+chx;
   $('stName').textContent=STAGES[S.stage].name;$('stNum').textContent=S.stage+1;$('tap').toggleAttribute('data-space',S.stage>=7);
 }
 // 목표 줄 세우기: 0 받을 수 있음 → 1 하는 중 → 2 받음(접어 둔 칸). 상태가 바뀔 때만 옮긴다
@@ -1149,7 +1180,7 @@ function openOrder(c){
 }
 function closeOrder(okv,x,y){
   const c=ordC;if(!c)return;ordC=null;$('order').hidden=true;
-  if(okv){const b=Math.floor(Math.max(30*STAGES[S.stage].m,perSec()*30)*(1+.5*cl('o1')+T('ord'))*(1+BX('ordX')));earn(b);S.orders++;burst(x,y,b,true);toast(`주문 성공! +${fmt(b)}원`);SFX.gold()}
+  if(okv){const b=Math.floor(Math.max(30*STAGES[S.stage].m,perSec()*30)*(1+.5*cl('o1')+T('ord'))*(1+BX('ordX'))*(aIs('office')?2:1));earn(b);S.orders++;burst(x,y,b,true);toast(`주문 성공! +${fmt(b)}원`);SFX.gold()}
   else toast(okv===false?'앗, 다른 물건이에요':'손님이 기다리다 그냥 갔어요');
   if(queue[0]===c)serve();draw();save();
 }
@@ -1187,7 +1218,7 @@ function drawDeco(){
   for(const k in DECO)for(const o of [DEF].concat(DECO[k].list)){
     const b=$(`db-${k}-${o.id}`);if(!b)continue;const own=!o.id||S.dOwn[o.id],on=S.deco[k]===o.id;b.disabled=on||(!own&&(o.ev||S.money<o.c));
     const h=on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).it+' 보상':o.cb?'조합 보상':o.ch?'도전 보상':o.ev?'이벤트 보상':`<span class="coin"></span>${fmt(o.c)}원`;
-    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.setAttribute('aria-label',`${DECO[k].name} ${o.name} ${on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).nm+' '+seaOf(o.xm).it+' 보상':o.cb?'조합 도감 보상':o.ch?'새 출발 도전 보상':o.ev?'주말 이벤트 보상':fmt(o.c)+'원에 사기'}`);$(`dc-${k}-${o.id}`).classList.toggle('on',on)}}
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.setAttribute('aria-label',`${DECO[k].name} ${o.name} ${on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).nm+' '+seaOf(o.xm).it+' 보상':o.cb?'조합 도감 보상':o.ch?'도전 보상':o.ev?'주말 이벤트 보상':fmt(o.c)+'원에 사기'}`);$(`dc-${k}-${o.id}`).classList.toggle('on',on)}}
 }
 function drawNight(){
   const h=NIGHT[S.nightLv].h,nx=NIGHT[S.nightLv+1],b=$('nightB');
@@ -1222,7 +1253,7 @@ function buildLab(){
   $('tree').innerHTML=BR.map((b,i)=>`<text class="tbr" x="${TX(i)}" y="20" fill="${b.c}">${b.n}</text>`).join('')+e+`<g class="troot" transform="translate(170 58)"><circle r="21"/><text y="4">개업</text></g>`+nd;
 }
 function drawLab(){
-  const f=freeStars(),t=S.stars?`쓸 수 있는 별 <b>★${fmt(f)}</b>`:'5단계부터 새 출발하면 별을 받아요';
+  const f=freeStars(),t=S.stars?`쓸 수 있는 별 <b>★${fmt(f)}</b>`:'5단계부터 가게를 팔면 별을 받아요';
   if($('labSum').innerHTML!==t)$('labSum').innerHTML=t;
   let can=false;const vis=!$('p-lab').hidden;
   for(const o of TREE){const l=tl(o),op=tOpen(o),mx=l>=o.m,cb=op&&!mx&&f>=tCost(o);can=can||cb;if(!vis)continue;
@@ -1362,10 +1393,10 @@ const dailyBonus=st=>Math.floor(Math.max(100,perSec()*300)*(1+.1*(Math.min(st,7)
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return[h&&h+'시간',(m||!h)&&m+'분'].filter(Boolean).join(' ')};
 // 자리 비운 시간만큼 번다(최대 무인 운영 시간까지). 앱을 닫았다 열 때도, 켜 둔 채 다른 앱에 다녀올 때도 똑같이
 // 행운 세트 2단계: 자리 비운 동안 황금 손님 몫(평균 90초에 1번)의 10% (sim14 pI: .5는 너무 셈)
-function goldAway(a){return BX('goldAway')?goldB(50)*(1+.25*cl('g2')+T('goldF')+BX('goldF'))/90*a*BX('goldAway'):0}
+function goldAway(a){return BX('goldAway')?goldB(50)*(1+.25*cl('g2')+T('goldF')+BX('goldF'))*(aIs('tour')?2:1)/90*a*BX('goldAway'):0}
 function welcome(sec){
   // 야간 매니저 연구만큼 더 벌고, 2배 부스트가 켜져 있던 시간만큼은 2배
-  const cap=awayCap(),a=Math.min(cap,Math.max(0,sec)),now=Date.now(),ov=Math.max(0,Math.min(S.boost,now)-(now-a*1000))/1000,got=S.rule==='day'?0:perSec()/bM()*(a+ov)*(tx('away')+.25*cl('w1')+BX('away'))+goldAway(a),L0=plv();earn(got);if(plv()>L0)cardAuto=true;
+  const cap=awayCap(),a=Math.min(cap,Math.max(0,sec)),now=Date.now(),ov=Math.max(0,Math.min(S.boost,now)-(now-a*1000))/1000,got=S.rule==='day'?0:perSec()/bM()*(a+ov)*(tx('away')+.25*cl('w1')+BX('away'))*(aIs('home')?1.5:aIs('office')?.8:1)+goldAway(a),L0=plv();earn(got);if(plv()>L0)cardAuto=true;
   evSync();if(evOn()){const e=eps();if(e)evAdd(e*Math.max(0,Math.min(a,(now-(EV.end-2592e5))/1000)))}
   if(a>60&&S.rule==='day')toast('낮 장사 도전 중이라 자리 비운 동안은 못 벌었어요');
   if(a<=60||got<1)return;
@@ -1384,16 +1415,16 @@ function adopt(d){
 const INFO={
   tap:['돈 버는 법',()=>`<li>가게를 누르면 돈을 벌어요. 빠르게 누르면 <b>피버 타임</b>(${fvD()}초 동안 ×${3+cl('f3')+T('fvM')})</li><li>왕관 쓴 <b>황금 손님</b>, 머리 위 ! <b>특별 손님</b>을 누르면 큰 보너스</li><li><b>주문 손님</b>이 오면 찾는 물건을 6초 안에 골라요</li><li>가끔 오는 <b>손님 이벤트</b> 동안 수입이 커져요</li><li>PC에선 <b>스페이스바</b>로도 계산돼요</li>`],
   shop:['업그레이드',()=>`<li>사면 자동 수입이 늘어요. 사기 버튼을 꾹 누르면 연달아 사요</li><li>×1·×10·최대: 한 번에 살 개수</li><li>같은 것을 25·50·100개 모으면 수입 ×2와 배지</li><li>'가성비 최고'는 값에 비해 수입이 가장 많이 느는 것</li>`],
-  night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 새 출발해도 남아요</li>`],
-  reb:['새 출발',()=>`<li>5단계부터 할 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>받는 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>남는 것: 별·스킬·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li><li>도전을 고르면 별 ×1.25, 목표 단계까지 가면 수입 +25% 영원히</li>`],
-  lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 새 출발해도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
+  night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 가게를 팔아도 남아요</li>`],
+  reb:['가게 팔기',()=>`<li>5단계부터 가게를 팔 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>기본 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>사겠다는 사람 3명이 값을 불러요. <b>대기업</b>은 보석 +10, <b>투자 회사</b>는 별을 많이 주는 대신 다음 가게에 도전 규칙, <b>동네 사장님</b>은 별이 적은 대신 다음 가게에서 전설 카드</li><li>값 올려 달라기: 성공하면 별 배율 +0.1, 실패하면 그 사람은 떠나요(성공 70% → 50% → 30%). 다 떠나면 중개인이 싸게 사 가요</li><li>판 뒤에는 새 가게를 열 동네를 골라요. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% (영원히)</li><li>남는 것: 별·스킬·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li>`],
+  lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 가게를 팔아도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
   set:['세트·조합',()=>{BX('');return`<li>카드마다 계열이 있어요. 같은 계열 카드 레벨을 합쳐 3·6·9가 되면 세트 효과가 켜져요(이번 판만)</li><li>스킬 트리 갈래 끝 ★을 찍으면 그 계열에 2를 더해 줘요</li>`
     +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
     +`<li><b>조합 도감 ${Object.keys(S.cmb).length}/6</b> 두 계열이 모두 6 이상이면 켜져요. 처음 켤 때마다 보석 10, 6개 다 모으면 조합 마스터 간판</li>`+COMBOS.map(o=>S.cmb[o.id]?`<li>${comboOn(o)?'✓ ':''}「${o.n}」 ${FAMS[o.a].n}+${FAMS[o.b].n} · ${o.d}</li>`:`<li>「???」 ${FAMS[o.a].n}+${FAMS[o.b].n} · 켜 보면 알 수 있어요</li>`).join('')}],
-  card:['사장님 레벨·카드',()=>`<li>이번 판에 번 돈으로 레벨이 올라요(1,000원, 그 뒤 ${r2(XB())}배마다)</li><li>레벨마다 카드 ${3+cl('q4')+T('kOff')}장 중 1장을 골라요. 같은 카드를 또 고르면 Lv이 올라요</li><li>카드는 <b>이번 판에만</b> 힘이 있어요(새 출발하면 사라짐)</li><li>같은 계열 카드를 모으면 세트·조합 효과가 켜져요</li><li>나올 확률: ${RAR.map((n,i)=>`${n} ${r2(RWN()[i])}%`).join(' · ')}</li><li>다시 뽑기는 판마다 ${FR()}번 무료, 그 뒤 보석 5개</li>`],
+  card:['사장님 레벨·카드',()=>`<li>이번 판에 번 돈으로 레벨이 올라요(1,000원, 그 뒤 ${r2(XB())}배마다)</li><li>레벨마다 카드 ${3+cl('q4')+T('kOff')}장 중 1장을 골라요. 같은 카드를 또 고르면 Lv이 올라요</li><li>카드는 <b>이번 판에만</b> 힘이 있어요(가게를 팔면 사라짐)</li><li>같은 계열 카드를 모으면 세트·조합 효과가 켜져요</li><li>나올 확률: ${RAR.map((n,i)=>`${n} ${r2(RWN()[i])}%`).join(' · ')}</li><li>다시 뽑기는 판마다 ${FR()}번 무료, 그 뒤 보석 5개</li>`],
   gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 2 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
   vip:['손님 도감',()=>`<li>머리 위 ! 표시 손님을 눌러 모아요</li><li>1명마다 모든 수입 +5% (영원히)</li>`],
-  deco:['꾸미기',()=>`<li>한 번 사면 새 출발해도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
+  deco:['꾸미기',()=>`<li>한 번 사면 가게를 팔아도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
   rank:['순위',()=>`<li>같은 링크로 연 사람끼리 겨뤄요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
 let infoFrom=null;
 function showInfo(t,h,from){$('infoT').textContent=t;$('infoB').innerHTML=`<ul>${h}</ul>`;infoFrom=from||null;$('infoD').hidden=false;$('infoOk').focus()}
@@ -1408,7 +1439,7 @@ function migNote(m){if(m.tree!==undefined)return showInfo('연구가 스킬 트�
 function roll(){
   const w=RWN(),pool=CARDS.filter(c=>cl(c.id)<c.max&&(!c.it||n(c.it)>0)),out=[];
   // 트리 끝 '카드 마스터': 이번 판에 전설 카드가 없으면 첫 장은 전설
-  const leg=T('kLeg')&&!CARDS.some(c=>c.r===3&&cl(c.id))&&pool.some(c=>c.r===3);
+  const leg=(T('kLeg')||S.lg)&&!CARDS.some(c=>c.r===3&&cl(c.id))&&pool.some(c=>c.r===3);
   while(out.length<3+cl('q4')+T('kOff')&&pool.length){
     const rs=(leg&&!out.length?[3]:[0,1,2,3]).filter(r=>pool.some(c=>c.r===r));let x=Math.random()*rs.reduce((a,r)=>a+w[r],0),r=rs[rs.length-1];
     for(const k of rs)if((x-=w[k])<0){r=k;break}
@@ -1587,16 +1618,52 @@ $('deco').addEventListener('click',e=>{
 $('exp').addEventListener('click',e=>{
   if(e.target.closest('#reb')){if(newStars()>0)openRb();return}
   const nx=STAGES[S.stage+1],nc=nx?stC(S.stage+1):0;if(!e.target.closest('#up')||!nx||S.money<nc)return;
-  S.money-=nc;S.stage++;S.top=Math.max(S.top,S.stage);toast(`${jo(nx.name,'으로','로')} 커졌어요!`);chCheck();SFX.win();build();rebuild();draw();save(true);
+  S.money-=nc;S.stage++;S.top=Math.max(S.top,S.stage);toast(`${jo(nx.name,'으로','로')} 커졌어요!`);chCheck();arCheck();SFX.win();build();rebuild();draw();save(true);
 });
-// 새 출발 창: 보통 또는 도전 3가지 중 고른다
-function openRb(){
-  const ns=newStars(),g=Math.max(4,S.top);
-  $('rbP').textContent=`돈·업그레이드·단계·이번 판 카드는 처음으로. 대신 별 ★${fmt(ns)} → 모든 수입 ×${fmtX(1+.1*S.stars)} → ×${fmtX(1+.1*(S.stars+ns))} (영원히)`;
-  $('rbL').innerHTML=`<button class="rbo" type="button" data-r=""><b>보통 새 출발</b><span>지금 규칙 그대로</span></button>`+RULES.map(r=>`<button class="rbo" type="button" data-r="${r.id}"><b>도전: ${r.name}${S.ch[r.id]?' <i class="ok">완료 ✓</i>':''}</b><span>${r.ds}</span><span>별 ×1.25${S.ch[r.id]?'':` · ${g+1}단계 가면 수입 +25% 영원히·보석 20·간판`}</span></button>`).join('');
-  $('rbD').hidden=false;$('rbNo').focus();
+// 가게 팔기 창: ① 사는 사람 3명(값 올려 달라기 가능) → ② 새 가게 동네 고르기. 사는 사람과 흥정한 값은 판마다 한 번 정해져 저장된다
+let rbI=-1;
+const bS=o=>Math.max(1,Math.round(starB()*o.m)),bNm=i=>i===3?BRK.nm:BUY[i].nm;
+function mkBid(){
+  const r=([a,b])=>Math.round((a+Math.random()*(b-a))*20)/20,left=RULES.filter(x=>!S.ch[x.id]),rl=pick(left.length?left:RULES).id;
+  S.bid={o:BUY.map(b=>({k:b.k,m:r(b.m),h:0,x:false,r:b.k==='inv'?rl:''})),a:AREAS.filter(a=>a.k!==S.area).sort(()=>Math.random()-.5).slice(0,3).map(a=>a.k)};save(true);
 }
-$('rbL').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('rbD').hidden=true;rebirth(b.dataset.r)});
+function bidTxt(o){
+  if(o.k==='big')return'보석 +10도 줘요';
+  if(o.k==='loc')return'다음 가게에서 전설 카드 1장을 바로 골라요';
+  if(o.k==='brk')return'조건 없이 싸게 사 가요';
+  const R=RULES.find(r=>r.id===o.r);return`조건: 다음 가게는 도전 '${R.name}' (${R.ds})${S.ch[R.id]?' · 이미 완료한 도전':` · ${Math.max(4,S.top)+1}단계 가면 수입 +25% 영원히·보석 20·간판`}`;
+}
+function soldDraw(){
+  $('soldW').hidden=!S.reb;$('soldS').textContent=`내가 판 가게 ${fmt(S.reb)}곳`;
+  $('soldL').innerHTML=S.sold.slice().reverse().map(x=>{const d=new Date(x.t),a=AREAS.find(q=>q.k===x.a);return`<li>${d.getMonth()+1}월 ${d.getDate()}일 · ${a?a.nm+' ':''}${STAGES[x.s].name} → ${(BUY.find(b=>b.k===x.b)||BRK).nm}에게 ★${fmt(x.n)}</li>`}).join('')+(S.reb>S.sold.length?'<li>그 전 기록은 남아 있지 않아요</li>':'');
+}
+function rbStep(k,f){
+  if(k===1){rbI=-1;
+    $('rbT').textContent='가게를 팔까요?';
+    $('rbP').textContent=`이 가게는 지금까지 ${fmt(S.run)}원을 벌었어요. 팔면 돈·업그레이드·단계·이번 판 카드는 처음으로 돌아가고, 받은 별은 영원히 남아요(별 1개 = 모든 수입 +10%)`;
+    const all=S.bid.o.every(o=>o.x);
+    $('rbL').innerHTML=S.bid.o.map((o,i)=>o.x?`<div class="rbo bid gone"><b>${BUY[i].nm}</b><span>기분이 상해서 떠났어요</span></div>`
+      :`<div class="rbo bid" id="bid${i}"><b>${BUY[i].nm} · ★${fmt(bS(o))}</b><span>${bidTxt(o)}</span><div class="bidB"><button class="buy sm" type="button" data-s="${i}" aria-label="${BUY[i].nm}에게 팔기">팔기</button>${o.h<3?`<button class="buy sm hg" type="button" data-h="${i}" aria-label="${BUY[i].nm}에게 값 올려 달라기, 성공 확률 ${HG[o.h]*100}%">값 올려 달라기 · 성공 ${HG[o.h]*100}%</button>`:''}</div></div>`).join('')
+      +(all?`<div class="rbo bid"><b>${BRK.nm} · ★${fmt(bS(BRK))}</b><span>${bidTxt(BRK)}</span><div class="bidB"><button class="buy sm" type="button" data-s="3" aria-label="${BRK.nm}에게 팔기">팔기</button></div></div>`:'');
+    soldDraw();$('rbBack').hidden=true;
+  }else{rbI=f;const o=f===3?BRK:S.bid.o[f];$('bidR').textContent='';
+    $('rbT').textContent='새 가게는 어디에 열까요?';
+    $('rbP').textContent=`${bNm(f)}에게 ★${fmt(bS(o))}에 팔아요. 동네마다 장사 방식이 달라요. 동네마다 5단계까지 가면 보석 10과 모든 수입 +5%를 영원히 받아요`;
+    $('rbL').innerHTML=S.bid.a.map(k=>{const a=AREAS.find(x=>x.k===k);return`<button class="rbo" type="button" data-ar="${k}"><b><i class="adot" style="background:${a.c[0]}"></i>${a.nm}${(S.ar[k]||0)>=4?' <i class="ok">5단계 ✓</i>':''}</b><span>${a.ds}</span></button>`}).join('');
+    $('soldW').hidden=true;$('rbBack').hidden=false;
+  }
+}
+function openRb(){if(!S.bid)mkBid();$('bidR').textContent='';rbStep(1);$('rbD').hidden=false;($('rbL').querySelector('button')||$('rbNo')).focus()}
+$('rbL').addEventListener('click',e=>{
+  const h=e.target.closest('[data-h]'),sb=e.target.closest('[data-s]'),ab=e.target.closest('[data-ar]');
+  if(h){const i=+h.dataset.h,o=S.bid.o[i];if(o.x||o.h>=3)return;const won=Math.random()<HG[o.h];o.h++;
+    if(won){o.m=Math.round((o.m+.1)*100)/100;$('bidR').textContent=`${BUY[i].nm}: 좋아요, 조금 더 드리죠! ★${fmt(bS(o))}`;SFX.gold()}
+    else{o.x=true;$('bidR').textContent=`${BUY[i].nm}: 그럼 없던 일로 하죠…`;SFX.tap()}
+    save(true);rbStep(1);const c=$('bid'+i);if(c){if(!RM)c.classList.add('up');(c.querySelector('[data-h]')||c.querySelector('[data-s]')).focus()}else($('rbL').querySelector('button')||$('rbNo')).focus();return}
+  if(sb){rbStep(2,+sb.dataset.s);$('rbL').querySelector('button').focus();return}
+  if(ab&&rbI>=0){$('rbD').hidden=true;sell(rbI,ab.dataset.ar)}
+});
+$('rbBack').onclick=()=>{rbStep(1);($('rbL').querySelector('button')||$('rbNo')).focus()};
 $('rbNo').onclick=()=>{$('rbD').hidden=true};
 $('rbD').addEventListener('click',e=>{if(e.target===$('rbD'))$('rbD').hidden=true});
 // 도전 완료: 도전을 고를 때의 최고 단계(5단계 이상)까지 오면
@@ -1604,10 +1671,21 @@ function chCheck(){
   const R=ruleOf();if(!R||S.ch[R.id]||S.stage<S.rgoal)return;
   S.ch[R.id]=true;S.dOwn['ch'+R.id]=true;S.gem+=20;buildDeco();toast(`도전 완료! ${R.name} · 모든 수입 +25% 영원히 · 보석 +20 · 간판 선물`);
 }
-function rebirth(rule){
-  const ns=newStars();if(S.stage<4||ns<1)return;
-  S.stars+=ns;S.reb++;S.money=START[T('start')];S.run=0;S.own={};S.stage=0;S.cards={};S.pk=-T('kStart');S.offer=[];S.rr=0;S.rule=RULES.some(r=>r.id===rule)?rule:'';S.rgoal=Math.max(4,S.top);for(const c of cust)c.el.remove();cust=[];queue=[];ordC=null;$('order').hidden=true;
-  build();rebuild();draw();save(true);pushScore(true);SFX.win();toast(`새 출발! 별 +${fmt(ns)}개 · 모든 수입 ×${fmtX(1+.1*S.stars)}${S.rule?` · 도전: ${ruleOf().name}`:''}`);
+// 동네 도감: 지금 동네에서 간 최고 단계를 적고, 처음 5단계에 가면 보석 10(모든 수입 +5%는 permM의 arN)
+function arCheck(){
+  const A=aOf();if(!A)return;const was=S.ar[A.k]||0;S.ar[A.k]=Math.max(was,S.stage);
+  if(was<4&&S.stage>=4){S.gem+=10;toast(`동네 도감: ${A.nm} 5단계! 보석 +10 · 모든 수입 +5% 영원히`)}
+}
+// 가게 팔기: i = 사는 사람(3 = 중개인), ak = 새 가게 동네
+function sell(i,ak){
+  if(S.stage<4||!S.bid||newStars()<1)return;
+  const o=i===3?(S.bid.o.every(x=>x.x)?BRK:null):S.bid.o[i];if(!o||o.x)return;
+  const ns=bS(o),nm=bNm(i);
+  S.sold.push({s:S.stage,a:S.area,b:o.k,n:ns,t:Date.now()});if(S.sold.length>30)S.sold.shift();
+  S.stars+=ns;S.reb++;S.money=START[T('start')];S.run=0;S.own={};S.stage=0;S.cards={};S.pk=-T('kStart')-(o.k==='loc'?1:0);S.lg=o.k==='loc'?1:0;S.offer=[];S.rr=0;
+  S.rule=o.k==='inv'?o.r:'';S.rgoal=Math.max(4,S.top);if(o.k==='big')S.gem+=10;S.area=S.bid.a.includes(ak)?ak:S.bid.a[0];S.bid=null;
+  for(const c of cust)c.el.remove();cust=[];queue=[];ordC=null;$('order').hidden=true;if(S.pk<0)cardAuto=true;
+  build();rebuild();draw();save(true);pushScore(true);SFX.win();toast(`${nm}에게 팔았어요! 별 +${fmt(ns)}개 · 새 가게: ${aOf().nm}${S.rule?` · 도전: ${ruleOf().name}`:''}`);
 }
 $('dm').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,q=b.getBoundingClientRect();
@@ -1693,13 +1771,13 @@ function frame(now){
   const g=perSec()*evM('auto')*raw*(fvT>0?1+BX('fvAuto'):1);if(g>0)earn(g);
   const bus=ev&&ev.on==='auto';
   spawnT-=dt;if(spawnT<=0&&cust.length<Math.min(7,1+Math.floor(Math.log2(1+perSec())))+(bus?4:0)){addCust(false);spawnT=bus?.5:1.5}
-  if(S.taps>=10&&(goldT-=dt)<=0&&!cust.some(c=>c.gold)){addCust(true);goldT=(60+Math.random()*60)/(1+.25*cl('g2')+T('goldF')+BX('goldF'));toast('황금 손님이 왔어요! 왕관 쓴 손님을 눌러 보세요');SFX.ev()}
+  if(S.taps>=10&&(goldT-=dt)<=0&&!cust.some(c=>c.gold)){addCust(true);goldT=(60+Math.random()*60)/(1+.25*cl('g2')+T('goldF')+BX('goldF'))/(aIs('tour')?2:1);toast('황금 손님이 왔어요! 왕관 쓴 손님을 눌러 보세요');SFX.ev()}
   // 손님 이벤트: 첫 번째는 1.5~2.5분 뒤, 그다음은 3~5분마다
   if(ev){ev.left-=gap;if(ev.left<=0){ev=null;$('evb').hidden=true;wx('')}else $('evb').textContent=`${ev.name}! ${ev.ds} · ${Math.ceil(ev.left)}초`}
   else if(S.taps>=10&&(evT-=dt)<=0){ev=Object.assign({},pick(EVENTS.filter(e=>e.k!=='wx'||S.stage<7)));ev.left=ev.sec*(1+.3*cl('e2')+T('evT'));if(ev.k==='wx'){const w=new Date().getMonth(),sn=w===11||w<2;ev.name=sn?'눈 오는 날':'비 오는 날';wx(sn?'snow':'rain')}S.evs++;evT=(180+Math.random()*120)/tx('evF')/(1+BX('evF'));$('evb').hidden=false;toast(`${ev.name} 이벤트! ${ev.ds}`);SFX.ev();save()}
   if(evOn()){const e=eps();if(e)evAdd(e*raw)}
-  if(S.taps>=10&&(ordT-=dt)<=0&&!cust.some(c=>c.ord)&&cust.length<9){addCust(false);cust[cust.length-1].ord=pick(PROD).id;ordT=45+Math.random()*30}
-  if(S.taps>=10&&(vipT-=dt)<=0&&!cust.some(c=>c.vip)&&cust.length<9){const pool=VIP.filter(v=>!S.vip[v.id]);addCust(false,pool.length&&Math.random()<.75?pick(pool):pick(VIP));vipT=(120+Math.random()*120)/(1+.5*cl('v3')+T('vipF'));toast('특별한 손님이 왔어요! 머리 위 ! 표시 손님을 눌러 보세요');SFX.ev()}
+  if(S.taps>=10&&(ordT-=dt)<=0&&!cust.some(c=>c.ord)&&cust.length<9){addCust(false);cust[cust.length-1].ord=pick(PROD).id;ordT=(45+Math.random()*30)/(aIs('office')?2:1)}
+  if(S.taps>=10&&(vipT-=dt)<=0&&!cust.some(c=>c.vip)&&cust.length<9){const pool=VIP.filter(v=>!S.vip[v.id]);addCust(false,pool.length&&Math.random()<.75?pick(pool):pick(VIP));vipT=(120+Math.random()*120)/(1+.5*cl('v3')+T('vipF'))/(aIs('tour')?2:1);toast('특별한 손님이 왔어요! 머리 위 ! 표시 손님을 눌러 보세요');SFX.ev()}
   if(sea()&&S.taps>=10&&(giftT-=dt)<=0&&!cust.some(c=>c.gift)&&cust.length<9){addCust(false,null,true);giftT=80+Math.random()*60;toast(sea().come);SFX.ev()}
   if(fvT>0)fvT=Math.max(0,fvT-gap);else fv=Math.max(0,fv-.15*raw);
   $('fvBar').style.width=((fvT>0?fvT/fvD():fv)*100).toFixed(1)+'%';$('fever').classList.toggle('on',fvT>0);$('fever').classList.toggle('idle',!fvT&&!fv);
