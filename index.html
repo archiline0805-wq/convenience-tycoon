@@ -449,6 +449,17 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
 .a2h[hidden]{display:none}
 .a2h div{flex:1;min-width:0}.a2h b{display:block;font:17px/1.25 Jua,sans-serif}.a2h small{display:block;margin-top:2px;font-size:13px;line-height:1.35;opacity:.75}
 .a2h .x{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;opacity:.7;cursor:pointer}
+/* v22 손맛: 연타할 때 글씨가 잡히거나(선택) 두 번 톡에 화면이 커지지 않게. 두 손가락으로 벌리는 확대는 그대로 둔다 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* 머리줄: '원'이 숫자 아래로 떨어지지 않게 하고, 자리가 모자라면 단계 이름을 두 줄로 */
+.cash{flex:none}.cash>div{white-space:nowrap}.sn{white-space:normal}
+/* 보석 줄: 숫자가 길어 자리가 모자라면 단추 두 개를 아랫줄로 내린다 */
+.gemrow{flex-wrap:wrap}
+.gbtn{flex:1 0 auto;display:flex;justify-content:flex-end;gap:8px}
+.gbtn .buy{flex:1 1 auto;max-width:150px}
 </style>
 </head>
 <body>
@@ -459,7 +470,7 @@ html{scroll-padding-top:calc(var(--hudH,80px) + 12px)}
 <main class="main">
   <section class="stagebox" aria-label="내 편의점">
     <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button>
-    <div class="gemrow"><div class="stk"><div class="tip"><span>누를 때 <b id="tapv">+1원</b></span><button class="info" type="button" data-info="tap" aria-label="돈 버는 법">i</button></div><span class="gemN"><span class="gem" aria-hidden="true"></span><span class="gl">보석 </span><b id="gemN">0</b><button class="info" type="button" data-info="gem" aria-label="보석 설명">i</button></span></div><button class="buy sm" id="boostB" type="button"></button><button class="buy sm" id="skipB" type="button"></button></div>
+    <div class="gemrow"><div class="stk"><div class="tip"><span>누를 때 <b id="tapv">+1원</b></span><button class="info" type="button" data-info="tap" aria-label="돈 버는 법">i</button></div><span class="gemN"><span class="gem" aria-hidden="true"></span><span class="gl">보석 </span><b id="gemN">0</b><button class="info" type="button" data-info="gem" aria-label="보석 설명">i</button></span></div><div class="gbtn"><button class="buy sm" id="boostB" type="button"></button><button class="buy sm" id="skipB" type="button"></button></div></div>
     <div class="order" id="order" role="group" aria-label="손님 주문" hidden><b>손님이 찾는 물건을 골라 주세요!</b><div class="opts" id="opts"></div><div class="bar"><i id="ordBar"></i></div></div>
   </section>
   <div>
@@ -1490,9 +1501,15 @@ function hitGold(c,x,y,kb){
 // 피버 타임: 가게를 빠르게 누르면 게이지가 차고(가만히 두면 줄어듦), 가득 차면 10초 동안 누를 때마다 ×3
 let fv=0,fvT=0;const fvM=()=>fvT>0?3+cl('f3')+T('fvM'):1;
 function feverOn(pre){fv=0;fvT=fvD();S.fev++;toast(`${pre}피버 타임! ${fvD()}초 동안 누를 때마다 ×${fvM()}`);SFX.win()}
+// 손가락이 닿는 순간 바로 센다(연타 중 손가락이 살짝 밀려 click이 사라지는 걸 막음). 뒤따르는 click은 건너뛰고, 키보드·화면 낭독기 click만 따로 받는다
+let lastPD=-1e4;
+$('tap').addEventListener('pointerdown',e=>{if(e.button)return;lastPD=performance.now();tapAt(e.clientX,e.clientY,false)});
 $('tap').addEventListener('click',e=>{
+  // 소리는 터치 시작만으로는 못 켜는 폰이 있어 click에서 깨운다
+  if(e.detail&&performance.now()-lastPD<1000){if(AC&&AC.state==='suspended')AC.resume();return}
+  const r=$('tap').getBoundingClientRect(),kb=!e.detail;tapAt(kb?r.left+r.width/2:e.clientX,kb?r.top+r.height/2:e.clientY,kb)});
+function tapAt(x,y,kb){
   lastTap=performance.now();const v=tapVal()*evM('tap')*fvM();earn(v);S.taps++;
-  const r=$('tap').getBoundingClientRect(),kb=!e.detail,x=kb?r.left+r.width/2:e.clientX,y=kb?r.top+r.height/2:e.clientY;
   const g=cust.find(c=>c.gold&&hitGold(c,x,y,kb)),vp=!g&&cust.find(c=>c.vip&&hitGold(c,x,y,kb)),gf=!g&&!vp&&cust.find(c=>c.gift&&hitGold(c,x,y,kb));
   if(g){const b=goldB(50);g.gold=false;g.fl.removeAttribute('filter');const cr=g.el.querySelector('.crown');if(cr)cr.remove();
     earn(b);S.gold++;burst(x,y,b,true);toast(`황금 손님 보너스 +${fmt(b)}원!`);SFX.gold();if(BX('goldFever')&&!fvT)feverOn('황금 피버! ')}
@@ -1501,7 +1518,7 @@ $('tap').addEventListener('click',e=>{
   else{if(!n('staff')&&queue[0]&&queue[0].w>0)serve();burst(x,y,v);SFX.tap();
     if(!fvT&&(fv+=.07*(1+.25*cl('f1')+T('fvF')+BX('fvF')))>=1)feverOn('')}
   draw();save();
-});
+}
 function buyItem(i){
   const it=ITEMS[i],q=bulk(it);if(S.money<q.tot)return false;
   const k0=n(it.id),add=gainOf(it,q.cnt);S.money-=q.tot;S.own[it.id]=k0+q.cnt;S.buys+=q.cnt;const k=n(it.id);
