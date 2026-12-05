@@ -460,6 +460,19 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .gemrow{flex-wrap:wrap}
 .gbtn{flex:1 0 auto;display:flex;justify-content:flex-end;gap:8px}
 .gbtn .buy{flex:1 1 auto;max-width:150px}
+/* v23 아이디 로그인 창 */
+#accD [hidden],#accRow[hidden]{display:none}
+#accD .panel{max-height:calc(100dvh - 32px);overflow:auto}
+#accRow{justify-content:space-between}#accTx{color:var(--soft);font-size:14px}
+.acf{display:grid;gap:10px;text-align:start}
+.acf label{display:grid;gap:4px;font:15px Jua,sans-serif}
+.acf input{width:100%;min-width:0;min-height:46px;font:16px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--sunk);color:var(--ink)}
+.acf small{color:var(--soft);font-size:13px;line-height:1.35}
+#acErr{color:var(--red)}#acErr:empty{display:none}
+.acf .buy,.acx .buy{width:100%}
+.acx{display:grid;gap:10px}.acx .buy{white-space:normal;line-height:1.3;padding:10px 12px}
+.acwho{margin:0 0 4px!important}
+#acLinks{margin-top:12px;gap:2px}
 </style>
 </head>
 <body>
@@ -491,12 +504,13 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
     <section class="panel" id="p-deco" role="tabpanel" aria-label="꾸미기" hidden><div class="nickrow"><label for="shopNm">간판 이름</label><button class="info" type="button" data-info="deco" aria-label="꾸미기 설명">i</button><input id="shopNm" maxlength="8" placeholder="비우면 단계 이름" autocomplete="off"><button class="buy sm" id="shopOk" type="button">바꾸기</button></div><div id="deco"></div></section>
     <section class="panel" id="p-goal" role="tabpanel" aria-label="목표" hidden><h3>오늘의 미션</h3><div id="dm" style="margin:8px 0 14px"></div><h3>도전 목표</h3><div id="goals" style="margin-top:8px"></div><details class="gdone" id="gDoneW" hidden><summary id="gDoneS"></summary><div id="goalsDone"></div></details><h3 style="margin-top:18px">손님 도감 <button class="info" type="button" data-info="vip" aria-label="손님 도감 설명">i</button></h3><p class="ds" id="vipSum" style="margin:2px 4px 0"></p><div class="vgrid" id="vip"></div></section>
     <section class="panel" id="p-rank" role="tabpanel" aria-label="순위" hidden>
+      <div class="nickrow" id="accRow" hidden><span id="accTx"></span><button class="buy sm" id="accGo" type="button">로그인</button></div>
       <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
       <p class="ds"><span id="rankSt">순위를 불러오는 중이에요…</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
       <p class="ds rprev" id="rankPrev" hidden></p><ol class="rank" id="rankL"></ol>
       <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div>
     </section>
-    <div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div>
+    <div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="acc" type="button" hidden>로그인</button><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div>
   </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -506,6 +520,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
 <div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">새 출발할까요?</h2><p id="rbP"></p><div class="rbl" id="rbL"></div><div class="row"><button class="buy" id="rbNo" type="button">계속하기</button></div></div></div>
 <div class="dlg" id="shareD" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel"><h2 id="shT">자랑 문구</h2><p>아래 글을 꾹 눌러 복사해서 친구에게 보내 주세요.</p><textarea id="shareT" readonly aria-label="자랑 문구"></textarea><div class="row"><button class="buy" id="shareOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="accD" hidden role="dialog" aria-modal="true" aria-labelledby="acT"><div class="panel"><h2 id="acT">로그인</h2><p id="acP"></p><form class="acf" id="acF" novalidate><label>아이디<input id="acId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="영어 소문자·숫자 4~12자"></label><label>비밀번호<input id="acPw" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="6자 이상"></label><label id="acNkL">닉네임<input id="acNk" maxlength="12" autocomplete="off" placeholder="순위에 보일 이름"></label><small id="acWarn">비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요</small><small id="acErr" role="alert"></small><button class="buy" id="acGo" type="submit">로그인</button></form><div class="acx" id="acPick" hidden><button class="buy" id="acR" type="button"></button><button class="buy" id="acL" type="button"></button></div><div class="acx" id="acIn" hidden><p class="acwho">아이디 <b id="acWho"></b></p><button class="buy" id="acOut" type="button">로그아웃</button></div><div class="row" id="acLinks"><button class="link" id="acMode" type="button">처음이에요 · 가입하기</button><button class="link" id="acCode" type="button">저장 코드로 옮기기</button><button class="link" id="acX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="codeD" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="panel"><h2 id="cdT">저장 코드</h2><p>복사해 두었다가 다른 기기의 '저장 코드'에 붙여 넣고 불러오기를 누르세요.</p><textarea id="codeT" aria-label="저장 코드" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="buy" id="codeCp" type="button">복사</button><button class="buy" id="codeIn" type="button">불러오기</button><button class="buy" id="codeOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="kdD" hidden role="dialog" aria-modal="true" aria-labelledby="kdT"><div class="panel"><h2 id="kdT">사장님 레벨</h2><p class="ds"><span id="kdP"></span><button class="info" type="button" data-info="card" aria-label="카드 설명">i</button></p><div class="ksets" id="kdS"></div><div class="kgrid" id="kdL"></div><div class="row"><button class="buy ghost" id="kdR" type="button"></button><button class="buy ghost" id="kdNo" type="button">나중에 고르기</button></div><div id="kdO"></div></div></div>
 <div class="dlg" id="infoD" hidden role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="panel"><h2 id="infoT"></h2><div class="itx" id="infoB"></div><div class="row"><button class="buy" id="infoOk" type="button">알겠어요</button></div></div></div>
@@ -1452,13 +1467,23 @@ async function pull(){
 }
 function save(now){
   S.t=Date.now();dirty=true;clearTimeout(saveTimer);
-  const go=()=>{keepLocal();
-    if(ref&&dirty){dirty=false;writing=writing.then(async()=>{
+  const go=()=>{keepLocal();cloud(false);pushScore(false);if(a2hOn)a2hUrl()};
+  now?go():saveTimer=setTimeout(go,2000);
+}
+// 계정에 쓰기. 깃허브 링크(Firebase)는 무료 한도를 아끼려고 1분에 한 번까지만 쓰고, 화면을 떠날 때·로그인할 때는 바로 쓴다
+let cloudGap=0,cloudAt=0,cloudT=0;
+function cloud(force){
+  if(!ref||!dirty)return writing;
+  const wait=cloudGap-(Date.now()-cloudAt);
+  if(!force&&wait>0){if(!cloudT)cloudT=setTimeout(()=>{cloudT=0;cloud(false)},wait);return writing}
+  clearTimeout(cloudT);cloudT=0;cloudAt=Date.now();
+  {
+    if(ref&&dirty){dirty=false;return writing=writing.then(async()=>{
       if(await pull())return;
       const w=Math.random().toString(36).slice(2,10);await ref.set(Object.assign(JSON.parse(JSON.stringify(S)),{w}));syncW=w;$('saveSt').textContent=ACC_OK;
     }).catch(e=>{if(e&&e.code==='invalid_argument'){ref=null;$('saveSt').textContent=VIEW_ONLY}else $('saveSt').textContent='계정 저장이 잠시 안 돼요 · 이 기기에는 저장돼요'})}
-    pushScore(false);if(a2hOn)a2hUrl()};
-  now?go():saveTimer=setTimeout(go,2000);
+  }
+  return writing;
 }
 // 순위 기록은 15초(깃허브 링크는 60초)에 한 번까지만(이름을 바꿨을 때는 바로)
 function pushScore(force){
@@ -1629,11 +1654,12 @@ let askFn=null;
 function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;$('ask').hidden=false;$('askNo').focus()}
 $('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
 $('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f()};
-$('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',()=>{for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD'])$(id).hidden=true});
+function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
+$('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',newGame);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
 // 화면을 떠날 때 바로 저장하고, 돌아오면 다른 기기에서 한 기록이 있는지 본다
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(true);else if(ref)writing=writing.then(pull).catch(()=>{})});
-addEventListener('pagehide',()=>save(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save(true);cloud(true)}else if(ref)writing=writing.then(pull).catch(()=>{})});
+addEventListener('pagehide',()=>{save(true);cloud(true)});
 let last=performance.now(),acc=1,spawnT=0,goldT=35+Math.random()*30;
 // 비·눈 오는 날: 가게 바깥 하늘에 비나 눈이 내리고 하늘이 흐려진다(움직임 줄이기 설정이면 하늘만)
 function wx(k){
@@ -1701,23 +1727,109 @@ $('a2hX').onclick=()=>{$('a2h').hidden=true;try{localStorage.setItem(KEY+'-a2h',
     db.collection('scores').orderBy('we','desc').limit(50).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);renderRank(s.docs)},()=>{clearTimeout(tm);$('rankSt').textContent='순위를 불러올 수 없어요.'});
   }catch(e){if(!ref)$('saveSt').textContent='계정에 연결하지 못했어요 · 이 기기에만 저장돼요 · 다시 열면 연결돼요'}
 })();
-// 깃허브 링크(claude.ai 밖)에선 구글 Firebase로 순위: 익명 로그인 → scores/{내 id}에 내 기록. 무료 한도를 아끼려고 실시간 구독 대신 순위 탭을 볼 때만 1분마다 다시 읽는다
-// apiKey는 비밀번호가 아니라 이 프로젝트 이름표(누구나 볼 수 있음). 쓰기 권한은 Firebase 보안 규칙이 막는다
+// 깃허브 링크(claude.ai 밖)에선 구글 Firebase: 처음엔 익명 로그인으로 순위(scores/{내 id})만, 아이디로 가입·로그인하면 기록도 계정(saves/{내 id})에 저장해 폰·PC에서 이어 한다
+// apiKey는 비밀번호가 아니라 이 프로젝트 이름표(누구나 볼 수 있음). 읽고 쓰는 권한은 Firebase 보안 규칙이 막는다
 const FB={apiKey:'AIzaSyDh4xXNN0-eFwFd2ckhWkA-yA1SVi2NVPQ',authDomain:'convenience-tycoon.firebaseapp.com',projectId:'convenience-tycoon',appId:'1:827082007418:web:5215b575fda69ae376ecc3'};
+// 아이디는 이 프로젝트 주소의 메일 모양으로 바꿔 Firebase 비밀번호 로그인에 쓴다. 비밀번호는 Firebase가 보관하고 이 게임엔 남지 않는다
+const ID_RE=/^[a-z0-9]{4,12}$/,idMail=id=>id+'@convenience-tycoon.firebaseapp.com',tiny=d=>d.stage<1&&!d.stars&&d.earned<1e6;
+let fbA=null,fbDb=null,accId='',accMode='in',rankLoad=()=>Promise.resolve();
+// 계정 기록은 글 한 줄(d)로 통째로 넣는다(Firestore는 배열 속 배열을 못 받음). w=쓴 표시, v=판 번호, t=시각
+const fbSave=doc=>({
+  get:async()=>{const s=await doc.get(),x=s.exists?s.data():null;let o=null;try{o=x&&Object.assign(JSON.parse(x.d),{w:x.w})}catch(e){}return{exists:!!o,data:()=>o}},
+  set:o=>{const{w,...r}=o;return doc.set({d:JSON.stringify(r),w,v:r.v|0,t:Math.floor(r.t||0)})}});
+const recTx=d=>`${d.stage+1}단계 · 별 ${d.stars} · ${fmt(d.money)}원`;
+const accErr=e=>{const c=e&&e.code||'';return /already-in-use/.test(c)?'이미 있는 아이디예요. 다른 아이디를 쓰거나 로그인해 주세요'
+  :/invalid-credential|invalid-login|wrong-password|user-not-found/.test(c)?'아이디나 비밀번호가 맞지 않아요'
+  :/weak-password|password-does-not-meet/.test(c)?'비밀번호는 6자 이상으로 해 주세요'
+  :/too-many-requests/.test(c)?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요'
+  :/network/.test(c)?'인터넷 연결을 확인해 주세요':'지금은 안 돼요. 조금 뒤 다시 해 주세요'};
+function accUi(){
+  const on=!!accId;$('acc').textContent=on?'내 계정':'로그인';$('accGo').textContent=on?'내 계정':'로그인';
+  $('accTx').textContent=on?`로그인 중 · 아이디 ${accId}`:'로그인하면 폰·PC에서 이어서 해요';
+  if(!on)$('saveSt').textContent='이 기기에만 저장돼요 · 로그인하면 폰·PC에서 이어서 해요';
+}
+function accSet(m){
+  accMode=m;const f=m==='in'||m==='up';
+  $('acT').textContent={in:'로그인',up:'가입하기',pick:'어느 기록으로 할까요?',me:'내 계정'}[m];
+  $('acP').textContent={in:'아이디로 로그인하면 폰·PC 어디서든 이어서 해요',up:'지금 하던 기록이 그대로 계정에 저장돼요',pick:'이 아이디에 저장된 기록이 있어요. 고르지 않은 기록은 사라져요',me:'기록이 계정에 저장돼요. 다른 기기에서 이 아이디로 로그인하면 이어서 해요'}[m];
+  $('acF').hidden=!f;$('acPick').hidden=m!=='pick';$('acIn').hidden=m!=='me';$('acLinks').hidden=m==='pick';$('acMode').hidden=!f;
+  $('acNkL').hidden=$('acWarn').hidden=m!=='up';
+  $('acGo').textContent=m==='up'?'가입하기':'로그인';$('acPw').autocomplete=m==='up'?'new-password':'current-password';
+  $('acMode').textContent=m==='up'?'아이디가 있어요 · 로그인':'처음이에요 · 가입하기';
+  if(m==='up'&&!$('acNk').value)$('acNk').value=S.nick;
+  $('acWho').textContent=accId;$('acErr').textContent='';
+}
+function accOpen(){accSet(accId?'me':accMode==='up'?'up':'in');$('accD').hidden=false;(accId?$('acOut'):$('acId')).focus()}
+function scoreTo(uid){scoreRef=fbDb.doc('scores/'+uid);myId=uid;canRank=true;lastScore='';pushScore(true);return rankLoad()}
+// 계정 기록과 이 기기 기록 맞추기. pick: 방금 로그인했을 때(둘 다 기록이 있으면 고르게 한다). 아니면 더 나중 것을 쓴다
+async function useAcc(u,pick){
+  const r=fbSave(fbDb.doc('saves/'+u.uid)),snap=await r.get(),raw=snap.exists?snap.data():null,remote=raw?clean(raw):null;
+  accId=(u.email||'').split('@')[0];syncW=raw&&typeof raw.w==='string'?raw.w:'';
+  let useR=false;
+  if(remote&&!pick)useR=remote.t>localT&&(raw.v>=VER||!(localV>=VER));
+  else if(remote&&tiny(S))useR=true;
+  else if(remote){
+    accSet('pick');$('acR').textContent='계정 기록 · '+recTx(remote);$('acL').textContent='이 기기 기록 · '+recTx(S);$('accD').hidden=false;$('acR').focus();
+    useR=await new Promise(ok=>{$('acR').onclick=()=>ok(true);$('acL').onclick=()=>ok(false)});
+  }
+  if(useR){adopt(remote);keepLocal()}
+  ref=r;cloudGap=60000;save(true);cloud(true);$('saveSt').textContent=ACC_OK;accUi();
+}
 (async()=>{
   if(window.claude||!/github\.io$/.test(location.hostname)&&!/[?&]fb\b/.test(location.search))return;
   const V='https://www.gstatic.com/firebasejs/12.6.0/',ld=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=V+u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
   try{
     await ld('firebase-app-compat.js');await Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')]);
-    const app=firebase.initializeApp(FB),id=(await app.auth().signInAnonymously()).user.uid,db=app.firestore();
-    canRank=true;scoreGap=60000;scoreRef=db.doc('scores/'+id);myId=id;pushScore(true);
-    const q=db.collection('scores').orderBy('we','desc').limit(50);let lastQ=0;
-    const load=()=>{lastQ=Date.now();return q.get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
-    await load();
-    setInterval(()=>{if(!document.hidden&&!$('p-rank').hidden&&Date.now()-lastQ>55000)load()},5000);
-    TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=rank]')&&Date.now()-lastQ>20000)load()});
+    const app=firebase.initializeApp(FB);fbA=app.auth();fbDb=app.firestore();
+    let u=await new Promise(ok=>{const un=fbA.onAuthStateChanged(x=>{un();ok(x)})});
+    if(!u)u=(await fbA.signInAnonymously()).user;
+    $('code').hidden=true;$('acc').hidden=false;$('accRow').hidden=false;accUi();
+    if(!u.isAnonymous)await useAcc(u,false);
+    scoreGap=60000;
+    const q=fbDb.collection('scores').orderBy('we','desc').limit(50);let lastQ=0;
+    rankLoad=()=>{lastQ=Date.now();return q.get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
+    await scoreTo(u.uid);
+    setInterval(()=>{if(!document.hidden&&!$('p-rank').hidden&&Date.now()-lastQ>55000)rankLoad()},5000);
+    TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=rank]')&&Date.now()-lastQ>20000)rankLoad()});
   }catch(e){$('rankSt').textContent='순위에 연결하지 못했어요 · 다시 열면 연결돼요'}
 })();
+$('acc').onclick=$('accGo').onclick=accOpen;
+$('acX').onclick=()=>{$('accD').hidden=true};
+$('acCode').onclick=()=>{$('accD').hidden=true;$('code').click()};
+$('acMode').onclick=()=>{accSet(accMode==='up'?'in':'up');$('acId').focus()};
+$('acF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  // 바깥에서 들어오는 글이라 모양을 먼저 검사한다
+  const id=$('acId').value.trim().toLowerCase(),pw=$('acPw').value,up=accMode==='up',nk=cleanNick($('acNk').value),err=t=>{$('acErr').textContent=t};
+  if(!ID_RE.test(id))return err('아이디는 영어 소문자·숫자 4~12자로 해 주세요');
+  if(pw.length<6||pw.length>64)return err('비밀번호는 6자 이상으로 해 주세요');
+  if(up&&!nk)return err('순위에 보일 닉네임을 넣어 주세요');
+  if(!fbA)return err('아직 연결 중이에요. 잠시 뒤 다시 눌러 주세요');
+  const b=$('acGo');b.disabled=true;b.textContent='잠시만요…';err('');
+  try{
+    if(up){
+      // 지금 익명으로 쓰던 계정에 아이디를 붙인다 → 순위 줄과 기록이 그대로 이어진다
+      const cu=fbA.currentUser,c=firebase.auth.EmailAuthProvider.credential(idMail(id),pw);
+      const u=(cu&&cu.isAnonymous?await cu.linkWithCredential(c):await fbA.createUserWithEmailAndPassword(idMail(id),pw)).user;
+      S.nick=nk;$('nick').value=nk;await useAcc(u,false);$('accD').hidden=true;$('acPw').value='';await scoreTo(u.uid);toast(`가입했어요! 다른 기기에서 아이디 ${id}로 로그인하면 이어서 해요`);
+    }else{
+      // 익명으로 올라가 있던 이 기기의 순위 줄은 지운다(로그인하면 계정 줄 하나로). 로그인이 안 되면 다시 올린다
+      const cu=fbA.currentUser,old=cu&&cu.isAnonymous?scoreRef:null;canRank=false;
+      if(old)try{await old.delete()}catch(x){}
+      let u;try{u=(await fbA.signInWithEmailAndPassword(idMail(id),pw)).user}catch(x){canRank=true;lastScore='';pushScore(true);throw x}
+      await useAcc(u,true);$('accD').hidden=true;$('acPw').value='';await scoreTo(u.uid);toast('로그인했어요! 이제 계정에 저장돼요');
+    }
+  }catch(x){if(accMode==='pick')accSet('in');err(accErr(x))}
+  finally{b.disabled=false;b.textContent=accMode==='up'?'가입하기':'로그인'}
+});
+$('acOut').onclick=()=>{$('accD').hidden=true;ask('로그아웃할까요?','이 기기는 처음 화면으로 돌아가요. 계정 기록은 그대로라 다시 로그인하면 이어서 해요.','로그아웃',async()=>{
+  // 마지막 기록을 계정에 쓰고 나서 끊는다
+  try{dirty=true;await cloud(true)}catch(x){}
+  ref=null;scoreRef=null;canRank=false;accId='';syncW='';accMode='in';
+  try{await fbA.signOut()}catch(x){}
+  newGame();S.nick='';$('nick').value='';$('acNk').value='';save(true);accUi();toast('로그아웃했어요. 계정 기록은 그대로 있어요');
+  try{await scoreTo((await fbA.signInAnonymously()).user.uid)}catch(x){}
+})};
 }
 </script>
 </body>
