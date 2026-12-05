@@ -251,41 +251,77 @@ h3{font:18px/1.2 Jua,sans-serif;font-weight:400;margin:6px 4px 0}
 .mc .buy{width:100%;min-height:42px;margin-top:6px}
 .mc.no{border-style:dashed;opacity:.7}
 .mc.empty{border-style:dashed;border-color:var(--line);align-content:center;min-height:150px;color:var(--soft)}
-#mgD .panel{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#1c2357,#0f1538);color:#f1f3ff;border-color:#ffffff24;text-align:center}
-#mgD h2{color:#fff}#mgD p{color:#aab3d9}
-.pack{position:relative;display:grid;place-items:center;width:160px;height:214px;margin:18px auto 8px;padding:0;border:0;border-radius:16px;cursor:pointer;overflow:hidden;color:#fff;font:26px/1.15 Jua,sans-serif;text-shadow:0 2px 0 #0004;background:linear-gradient(150deg,#ff5a3c,#ffc83d 45%,#2fd4a3 70%,#2f5bff);box-shadow:inset 0 0 0 3px #ffffff77,0 14px 30px -12px #000;animation:packIdle 2.4s ease-in-out infinite}
+/* 매니저 뽑기 무대(v28): 봉투 흔들림 → 빛이 새어 나옴 → 찢기·빛 터짐 → 카드가 봉투에서 날아와 펼쳐짐 → 영웅·전설은 마지막에 떨다 뒤집힘. 움직임은 transform·opacity만 */
+#mgD .panel{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;overflow-x:hidden;background:radial-gradient(80% 50% at 50% 42%,#26348a,#141b4c 55%,#0a0e2c);color:#f1f3ff;border-color:#ffffff24;text-align:center}
+#mgD .panel{isolation:isolate}#mgD h2{color:#fff}#mgD p{color:#aab3d9}#mgP{min-height:1.5em}
+#mgD .panel::after{content:'';position:absolute;inset:0;background:#02040fd9;opacity:0;transition:opacity .4s;pointer-events:none;z-index:1}
+#mgD.dim .panel::after{opacity:1}
+#mgD .panel.qk{animation:qk .4s}
+@keyframes qk{20%{translate:-5px 2px}40%{translate:5px -2px}60%{translate:-3px 1px}80%{translate:2px 0}}
+.mgfx,.mgsp{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mgfx{--lc:#fff;z-index:-1}#mgD.dim .mgfx{z-index:2}.mgsp{z-index:4}
+.mgfx .rays{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:repeating-conic-gradient(var(--lc) 0 3deg,#0000 7deg 12deg);-webkit-mask:radial-gradient(closest-side,#000 12%,#0000);mask:radial-gradient(closest-side,#000 12%,#0000);opacity:0;transition:opacity .5s}
+.mgfx.ray .rays{opacity:.24;animation:spin 14s linear infinite}#mgD.dim .mgfx.ray .rays{opacity:.45}
+@keyframes spin{to{transform:rotate(1turn)}}
+.stg{position:relative;z-index:3;display:grid;align-content:center;min-height:250px}.stg.one{min-height:330px}
+.pack{--mx:30%;--my:25%;--rx:0deg;--ry:0deg;--lc:#fff;position:relative;display:block;width:156px;height:216px;margin:20px auto 14px;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out;animation:packIdle 3s ease-in-out infinite}
 .pack[hidden]{display:none}
-.pack small{display:block;font-size:15px}
-.pack::after{content:'';position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,#ffffff8c 50%,transparent 58%);animation:shine 2.2s linear infinite;pointer-events:none}
-.pack .lid{position:absolute;left:0;right:0;top:0;height:30px;background:repeating-linear-gradient(90deg,#ffffffcc 0 6px,#ffffff66 6px 12px);border-bottom:2px dashed #fff}
-.pack.g2{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #a56bff,0 0 40px 6px #a56bffaa}
-.pack.g3{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #ffc83d,0 0 50px 10px #ffc83dcc}
-.pack.tear{animation:shake .45s}
-.pack.tear .lid{animation:lidOff .5s .1s forwards}
-@keyframes packIdle{50%{transform:translateY(-4px) rotate(-1deg)}}
-@keyframes shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
-@keyframes shake{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
-@keyframes lidOff{to{transform:translate(70px,-90px) rotate(30deg);opacity:0}}
+.pk-b{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:18px 0 58px;border-radius:12px;overflow:hidden;background:radial-gradient(70% 45% at var(--mx) var(--my),#ffffff45,#fff0 70%),linear-gradient(#0000 76%,#ff5a3c 76% 78%,#ffc83d 78% 80%,#2f5bff 80% 82%,#0000 82%),linear-gradient(160deg,#2c3a96,#151c52 55%,#0b0f33);box-shadow:inset 0 0 0 2px #ffd36e,inset 0 0 0 6px #151c52,inset 0 0 0 7px #ffd36e80,0 26px 40px -20px #000,0 0 0 1px #0008}
+.pk-b::after{content:'';position:absolute;inset:-30% -70%;background:linear-gradient(110deg,#fff0 40%,#ff9be64d 46%,#9bf3ff66 50%,#fff2a14d 54%,#fff0 60%);mix-blend-mode:screen;pointer-events:none;animation:shine 3.2s ease-in-out infinite alternate}
+@keyframes shine{from{transform:translateX(-32%)}to{transform:translateX(32%)}}
+.pk-e{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf,#ffc83d 45%,#c98a00);box-shadow:0 0 0 3px #151c52,0 0 0 4px #ffd36e80,0 6px 14px -4px #000}
+.pk-e svg{width:34px;height:34px;fill:none;stroke:#3a2700;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pk-t{font:25px/1.1 Jua,sans-serif;font-weight:400;background:linear-gradient(#fff7d6,#ffd36e 55%,#e0a21a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0009)}
+.pack small{position:absolute;left:0;right:0;bottom:16px;font:14px/1 Jua,sans-serif;color:#cfd6ff}
+.pack::before{content:'';position:absolute;left:0;right:0;bottom:0;height:11px;border-radius:0 0 12px 12px;background:repeating-linear-gradient(90deg,#ffffff2e 0 2px,#fff0 2px 5px);pointer-events:none;z-index:1}
+.pack .lid{position:absolute;left:0;right:0;top:0;height:22px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,#ffffff3d 0 2px,#fff0 2px 5px),linear-gradient(#3a48a8,#1d2563);box-shadow:inset 0 0 0 2px #ffd36e;border-bottom:2px dashed #ffd36ea6}
+.pack .lid::after{content:'';position:absolute;left:6%;right:6%;bottom:-3px;height:3px;border-radius:3px;background:var(--lc);box-shadow:0 0 14px 5px var(--lc),0 0 44px 12px var(--lc);opacity:0}
+.pack.shk{animation:shake .5s ease-in-out}
+.pack.shk.long{animation:shake .5s ease-in-out 2}
+.pack.shk .lid::after{animation:leak .45s forwards}
+.pack.shk.long .lid::after{animation-duration:1s}
+.pack.open{animation:packOut .5s .25s ease-in forwards}
+.pack.open .lid{animation:lidOff .55s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes packIdle{50%{translate:0 -5px}}
+@keyframes shake{20%{rotate:-4deg}40%{rotate:4deg}60%{rotate:-3deg}80%{rotate:2deg}}
+@keyframes leak{to{opacity:1}}
+@keyframes lidOff{to{transform:translate(90px,-120px) rotate(35deg);opacity:0}}
+@keyframes packOut{to{translate:0 40px;scale:.85;opacity:0}}
+.fl{position:absolute;left:var(--x);top:var(--y);width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(closest-side,#fff,var(--c) 35%,#0000);opacity:0;animation:flash .75s ease-out forwards}
+@keyframes flash{from{transform:scale(.15)}25%{opacity:1}to{transform:scale(2.2);opacity:0}}
+.sp{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:sp var(--t) cubic-bezier(.12,.7,.3,1) forwards}
+.sp.o{clip-path:none;border-radius:50%}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) rotate(.5turn) scale(.2);opacity:0}}
 .pull{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
 .pull.one{grid-template-columns:minmax(0,210px);justify-content:center}
 .pull[hidden]{display:none}
-.pc{--rc:#8f9bb8;position:relative;min-width:0;aspect-ratio:3/4;perspective:700px;container-type:size}
-.pc.big{aspect-ratio:auto;height:300px}
-.pc.r1{--rc:#4b8bff}.pc.r2{--rc:#a56bff}.pc.r3{--rc:#ffc83d}
-.pc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.pc{--rc:#c3cbe3;--rc2:#7d88ad;position:relative;min-width:0;aspect-ratio:3/4;perspective:700px;container-type:size}
+.pc.big{aspect-ratio:auto;height:300px;transition:transform .15s ease-out}
+.pc.r1{--rc:#6aa6ff;--rc2:#2f5bff}.pc.r2{--rc:#c99bff;--rc2:#7b3dff}.pc.r3{--rc:#ffd86b;--rc2:#d98f00}
+.pc.deal{animation:deal .55s cubic-bezier(.2,.85,.3,1.12) both;animation-delay:calc(var(--i) * 55ms)}
+@keyframes deal{from{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(var(--rt));opacity:0}25%{opacity:1}}
+.pc::before{content:'';position:absolute;inset:-14%;border-radius:30%;background:radial-gradient(closest-side,var(--rc),#0000);opacity:0;z-index:-1;pointer-events:none;transition:opacity .4s}
+.pc.hold{animation:wob .4s ease-in-out infinite}
+.pc.hold::before{opacity:.9;animation:pglow .5s ease-in-out infinite alternate}
+.pc.on.r2::before,.pc.on.r3::before{opacity:.55}
+@keyframes wob{25%{rotate:-2.5deg}75%{rotate:2.5deg}}
+@keyframes pglow{from{opacity:.35}}
+.pc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.35,.5,1)}
 .pc.on .in{transform:rotateY(180deg)}
 .pc .bk,.pc .fr{position:absolute;inset:0;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.pc .bk{background:radial-gradient(circle,#ffffff40 0 16%,transparent 17%),repeating-linear-gradient(45deg,#2f5bff 0 7px,#2448d8 7px 14px);box-shadow:inset 0 0 0 2px #ffffff55}
-.pc .fr{display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 4px;overflow:hidden;transform:rotateY(180deg);border:2px solid var(--rc);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc) 35%,transparent),transparent 65%),#121839;color:#fff}
-.pc.on.r2 .fr{box-shadow:0 0 16px #a56bffaa}.pc.on.r3 .fr{box-shadow:0 0 22px 4px #ffc83dcc}
+.pc .bk{background:radial-gradient(circle,#ffe7a3 0 9%,#d9a32a 10% 13%,#0000 14%),radial-gradient(circle,#0000 0 20%,#ffd36e66 21% 22%,#0000 23%),repeating-linear-gradient(45deg,#ffd36e1c 0 1px,#0000 1px 8px),repeating-linear-gradient(-45deg,#ffd36e1c 0 1px,#0000 1px 8px),linear-gradient(160deg,#2c3a96,#0b0f33);box-shadow:inset 0 0 0 2px #ffd36ecc,inset 0 0 0 4px #0b0f33,inset 0 0 0 5px #ffd36e55}
+.pc .fr{display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 4px;overflow:hidden;transform:rotateY(180deg);border:2px solid #0000;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc) 38%,#0000),#0000 65%) padding-box,linear-gradient(#151b4b,#0b0f33) padding-box,linear-gradient(145deg,var(--rc),#fff 40%,var(--rc2) 70%,var(--rc)) border-box;color:#fff}
+.pc.r2 .fr::after,.pc.r3 .fr::after{content:'';position:absolute;inset:-40% -80%;background:linear-gradient(110deg,#fff0 38%,#ff9be6 45%,#9bf3ff 50%,#fff2a1 55%,#fff0 62%);mix-blend-mode:color-dodge;opacity:.28;pointer-events:none;animation:shine 3.4s ease-in-out infinite alternate}
+.pc.r3 .fr::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 0 .8px,#fff0 1.4px) 0 0/13px 13px,radial-gradient(circle,#ffe7a3 0 .8px,#fff0 1.4px) 6px 7px/17px 17px;opacity:.35;pointer-events:none;animation:twk 1.6s ease-in-out infinite alternate}
+@keyframes twk{to{opacity:.1}}
 .pc .fr svg{width:auto;height:74cqh}
 .pull:not(.one) .nb{top:auto;bottom:3px;right:auto;left:50%;transform:translateX(-50%);padding:1px 5px;font-size:10px}
 .pc.big .fr svg{height:150px}
 .pc .pr{font:14px/1 Jua,sans-serif;color:var(--rc)}.pc .pn{font:21px/1.2 Jua,sans-serif;font-weight:400;padding:0 8px}.pc .pv{font-size:13.5px;line-height:1.4;color:#c9d0f0;padding:0 10px}
-.pc .nb{position:absolute;top:4px;right:4px;padding:2px 6px;border-radius:999px;background:#ff5a3c;color:#fff;font:11px/1.2 Jua,sans-serif;font-style:normal}
+.pc .nb{position:absolute;top:4px;right:4px;z-index:1;padding:2px 6px;border-radius:999px;background:#ff5a3c;color:#fff;font:11px/1.2 Jua,sans-serif;font-style:normal}
 .pc .nb.up{background:#ffc83d;color:#4a3300}
 .mgR{min-height:1.4em;margin:0 0 6px;color:#eef0ff!important;font-size:15px;line-height:1.5}
-@media(prefers-reduced-motion:reduce){.pack,.pack::after{animation:none}.pc .in{transition:none}}
+@media(prefers-reduced-motion:reduce){.pack,.pk-b::after,.pc.r2 .fr::after,.pc.r3 .fr::before,.mgfx.ray .rays{animation:none}.pc .in,.pc.big{transition:none}}
 .gemrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .gemrow .buy{min-width:0;font-size:16px;gap:5px}
 .gemN{display:inline-flex;align-items:center;gap:7px;font:18px/1 Jua,sans-serif;padding:0 4px}
@@ -412,6 +448,11 @@ h3{font:18px/1.2 Jua,sans-serif;font-weight:400;margin:6px 4px 0}
 .kh{margin-top:4px;font:13px/1.35 Jua,sans-serif;color:#ffe08a}
 .fd{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:50%;background:var(--c)}
 @media(prefers-reduced-motion:reduce){.kc.in,.kc.r3.in::after,.plv.ready{animation:none}.kc:hover{transform:none}}
+/* v28: 레벨업 카드도 뽑기 카드와 같은 금속 테두리·홀로그램 */
+.kc{--rc2:#7d88ad;border-color:#0000;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc) 30%,#0000),#0000 65%) padding-box,linear-gradient(#151b4b,#0b0f33) padding-box,linear-gradient(145deg,var(--rc),#fff 40%,var(--rc2) 70%,var(--rc)) border-box}
+.kc.r1{--rc2:#2f5bff}.kc.r2{--rc2:#7b3dff}.kc.r3{--rc2:#d98f00}
+.kc.r2::before,.kc.r3::before{content:'';position:absolute;inset:-40% -80%;background:linear-gradient(110deg,#fff0 38%,#ff9be6 45%,#9bf3ff 50%,#fff2a1 55%,#fff0 62%);mix-blend-mode:color-dodge;opacity:.15;pointer-events:none;animation:shine 3.4s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.kc::before{animation:none}}
 @media(prefers-reduced-motion:reduce){.bulb{animation:none}}
 @media(prefers-reduced-motion:reduce){.hint,.exp.ready,.new,.pop,.evb,.buy.pulse,.hover,.steam path{animation:none}.steam path{opacity:.6}.pop{display:none}#tap:active{transform:none}}
 
@@ -598,7 +639,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="dayT" style="margin-top:10px">출석 보너스 · <span id="dayN"></span></h2><p>매일 오면 보너스가 커져요(7일까지)<span class="big" id="dayP"></span><span class="ds" style="display:block;font-size:14px">보석 2개도 같이 받아요</span></p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
 <div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
 <div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">가게를 팔까요?</h2><p id="rbP"></p><p class="bidR" id="bidR" role="status" aria-live="polite"></p><div class="rbl" id="rbL"></div><details class="sold" id="soldW" hidden><summary id="soldS"></summary><ol id="soldL"></ol></details><div class="row"><button class="buy" id="rbBack" type="button" hidden>뒤로</button><button class="buy" id="rbNo" type="button">계속 키우기</button></div></div></div>
-<div class="dlg" id="mgD" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="panel"><h2 id="mgT">매니저 뽑기</h2><p id="mgP"></p><button class="pack" id="mgPack" type="button" aria-label="봉투 뜯기"><span class="lid"></span><span>매니저<br>팩<small id="mgPn"></small></span></button><div class="pull" id="mgL" hidden></div><p class="mgR" id="mgR" role="status" aria-live="polite"></p><div class="row"><button class="buy" id="mgAgain" type="button" hidden></button><button class="buy" id="mgX" type="button">닫기</button></div></div></div>
+<div class="dlg" id="mgD" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="panel"><h2 id="mgT">매니저 뽑기</h2><p id="mgP"></p><div class="mgfx" id="mgF" aria-hidden="true"><i class="rays"></i></div><div class="mgsp" id="mgK" aria-hidden="true"></div><div class="stg" id="mgS"><button class="pack" id="mgPack" type="button" aria-label="봉투 뜯기"><span class="pk-b" aria-hidden="true"><span class="pk-e"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/><path d="M12 13.2l-1.4 2 1.4 4.3 1.4-4.3z"/></svg></span><b class="pk-t">매니저 팩</b><small id="mgPn"></small></span><span class="lid" aria-hidden="true"></span></button><div class="pull" id="mgL" hidden></div></div><p class="mgR" id="mgR" role="status" aria-live="polite"></p><div class="row"><button class="buy" id="mgAgain" type="button" hidden></button><button class="buy" id="mgX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="shareD" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel"><h2 id="shT">자랑 문구</h2><p>아래 글을 꾹 눌러 복사해서 친구에게 보내 주세요.</p><textarea id="shareT" readonly aria-label="자랑 문구"></textarea><div class="row"><button class="buy" id="shareOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="accD" hidden role="dialog" aria-modal="true" aria-labelledby="acT"><div class="panel"><h2 id="acT">로그인</h2><p id="acP"></p><form class="acf" id="acF" novalidate><label>아이디<input id="acId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="영어 소문자·숫자 4~12자"></label><label>비밀번호<input id="acPw" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="6자 이상"></label><label id="acNkL">닉네임<input id="acNk" maxlength="12" autocomplete="off" placeholder="순위에 보일 이름"></label><small id="acWarn">비밀번호를 잊으면 찾을 수 없어요. 꼭 기억해 두세요</small><small id="acErr" role="alert"></small><button class="buy" id="acGo" type="submit">로그인</button></form><div class="acx" id="acHi" hidden><button class="buy" id="acHiUp" type="button">가입하기</button><button class="buy" id="acHiIn" type="button">아이디가 있어요 · 로그인</button></div><div class="acx" id="acPick" hidden><button class="buy" id="acR" type="button"></button><button class="buy" id="acL" type="button"></button></div><div class="acx" id="acIn" hidden><p class="acwho">아이디 <b id="acWho"></b></p><button class="buy" id="acOut" type="button">로그아웃</button></div><div class="row" id="acLinks"><button class="link" id="acMode" type="button">처음이에요 · 가입하기</button><button class="link" id="acCode" type="button">저장 코드로 옮기기</button><button class="link" id="acX" type="button">닫기</button></div></div></div>
 <div class="dlg" id="codeD" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="panel"><h2 id="cdT">저장 코드</h2><p>복사해 두었다가 다른 기기의 '저장 코드'에 붙여 넣고 불러오기를 누르세요.</p><textarea id="codeT" aria-label="저장 코드" spellcheck="false" autocomplete="off"></textarea><div class="row"><button class="buy" id="codeCp" type="button">복사</button><button class="buy" id="codeIn" type="button">불러오기</button><button class="buy" id="codeOk" type="button">닫기</button></div></div></div>
@@ -1319,29 +1360,75 @@ function mgDraw(n){
   mgRes=[];for(let i=0;i<n;i++)mgRes.push(mgOne(n===10&&i===9&&!mgRes.some(x=>x.r>=1)?1:0));
   mgN=n;TKc=null;save(true);buildMg();rebuild();draw();mgShow();
 }
+// v28 뽑기 연출. 타이머는 mgTm에 모으고, 창이 닫혀 있으면 아무것도 안 한다(Esc로 닫아도 소리·포커스가 안 튐)
+const LC=['#d6e2ff','#7fb0ff','#c99bff','#ffd86b'];
+let mgTm=[],mgBusy=false;
+const mgAt=(f,ms)=>mgTm.push(setTimeout(()=>{if(!$('mgD').hidden)f()},ms)),mgStop=()=>{mgTm.forEach(clearTimeout);mgTm=[]},mgBest=()=>Math.max(...mgRes.map(x=>x.r));
+const mgXY=el=>{const b=el.getBoundingClientRect(),f=$('mgK').getBoundingClientRect();return[b.left+b.width/2-f.left,b.top+b.height/2-f.top]};
 function mgShow(){
-  const best=Math.max(...mgRes.map(x=>x.r)),pk=$('mgPack');
+  mgStop();const pk=$('mgPack'),L=$('mgL');
   $('mgT').textContent=mgN===10?'매니저 10번 뽑기':'매니저 뽑기';$('mgP').textContent=RM?'':'봉투를 눌러 뜯어 보세요';
-  pk.className='pack'+(best>=2?' g'+best:'');pk.hidden=RM;$('mgPn').textContent=mgN===10?'10장':'1장';
-  $('mgL').className='pull'+(mgN===1?' one':'');
-  $('mgL').innerHTML=mgRes.map(x=>{const o=MG.find(m=>m.id===x.id);return`<div class="pc r${x.r}${mgN===1?' big':''}"><div class="in"><div class="bk"></div><div class="fr">${port(o)}${mgN===1?`<span class="pr">${RAR[x.r]}</span><b class="pn">${o.nm}</b><span class="pv">${mEf(o)}</span>`:''}${x.nw?'<i class="nb">NEW</i>':x.up?`<i class="nb up">★${x.up}</i>`:x.gem?`<i class="nb up">보석 ${x.gem}</i>`:''}</div></div></div>`}).join('');
-  $('mgL').hidden=true;$('mgR').textContent='';$('mgAgain').hidden=true;$('mgD').hidden=false;
-  if(RM)mgFlip();else pk.focus();
+  pk.className='pack';pk.style.cssText='';pk.hidden=RM;$('mgPn').textContent=mgN===10?'10장':'1장';
+  $('mgD').classList.remove('dim');$('mgF').className='mgfx';$('mgS').className='stg'+(mgN===1?' one':'');
+  L.className='pull'+(mgN===1?' one':'');
+  L.innerHTML=mgRes.map((x,i)=>{const o=MG.find(m=>m.id===x.id);return`<div class="pc r${x.r}${mgN===1?' big':''}" data-r="${x.r}" style="--i:${i}"><div class="in"><div class="bk"></div><div class="fr">${port(o)}${mgN===1?`<span class="pr">${RAR[x.r]}</span><b class="pn">${o.nm}</b><span class="pv">${mEf(o)}</span>`:''}${x.nw?'<i class="nb">NEW</i>':x.up?`<i class="nb up">★${x.up}</i>`:x.gem?`<i class="nb up">보석 ${x.gem}</i>`:''}</div></div></div>`}).join('');
+  L.hidden=true;$('mgR').textContent='';$('mgAgain').hidden=true;$('mgD').hidden=false;
+  mgBusy=!RM;if(RM)mgEnd(true);else pk.focus();
 }
-function mgReveal(){const pk=$('mgPack');if(pk.classList.contains('tear'))return;pk.classList.add('tear');SFX.buy();setTimeout(mgFlip,560)}
-function mgFlip(){
-  $('mgPack').hidden=true;$('mgP').textContent='';const L=$('mgL'),cs=[...L.children],w=RM?0:120;L.hidden=false;
-  cs.forEach((c,i)=>RM?c.classList.add('on'):setTimeout(()=>c.classList.add('on'),60+i*w));
-  setTimeout(()=>{
-    const nm=x=>MG.find(m=>m.id===x.id).nm,nw=mgRes.filter(x=>x.nw),up=mgRes.filter(x=>x.up),g=mgRes.reduce((a,x)=>a+x.gem,0),best=Math.max(...mgRes.map(x=>x.r));
-    $('mgR').textContent=mgN===1?`${RAR[mgRes[0].r]} · ${nm(mgRes[0])}${mgRes[0].nw?(S.mw.includes(mgRes[0].id)?' · 근무 칸에 들어갔어요':' · 도감에 들어갔어요'):mgRes[0].up?` · ★${mgRes[0].up}로 올랐어요`:g?` · 별이 최고라 보석 +${g}`:''}`
-      :[nw.length?`새 매니저 ${nw.length}명: ${nw.map(nm).join(', ')}`:'새 매니저는 없어요',up.length?`별 오름: ${up.map(x=>nm(x)+' ★'+x.up).join(', ')}`:'',g?`보석 +${g}`:''].filter(Boolean).join(' · ');
-    const A=$('mgAgain');A.hidden=!mgCan(mgN);A.textContent=mgN===10?'10번 더 · 보석 90':S.mf!==ymd(0)?'한 번 더 · 무료':S.mk>0?'한 번 더 · 뽑기권':'한 번 더 · 보석 10';
-    (A.hidden?$('mgX'):A).focus();if(best>=2)SFX.gold();else SFX.win();
-  },RM?0:150+cs.length*w);
+// 빛 터짐 + 반짝이 n개. 1.3초 뒤 한 번에 지운다
+function mgFx(x,y,c,n){
+  const f=$('mgK'),els=[],fl=document.createElement('i');fl.className='fl';fl.style.cssText=`--x:${x}px;--y:${y}px;--c:${c}`;els.push(fl);
+  for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*6.283,d=50+Math.random()*120;e.className='sp'+(i%3?'':' o');
+    e.style.cssText=`--x:${x}px;--y:${y}px;--c:${i%4?c:'#fff'};--s:${5+Math.random()*9|0}px;--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px;--t:${(.6+Math.random()*.5).toFixed(2)}s`;els.push(e)}
+  f.append(...els);setTimeout(()=>els.forEach(e=>e.remove()),1300);
+}
+function mgReveal(){
+  const pk=$('mgPack');if(!mgBusy||pk.classList.contains('shk'))return;
+  const b=mgBest(),lg=b>=2;pk.style.setProperty('--lc',LC[b]);pk.classList.add('shk');if(lg)pk.classList.add('long');SFX.rip();buzz(15);$('mgP').textContent='';
+  if(b===3)mgAt(()=>{$('mgD').classList.add('dim');const f=$('mgF');f.style.setProperty('--lc',LC[3]);f.classList.add('ray')},350);
+  mgAt(()=>{pk.classList.add('open');const [x,y]=mgXY(pk);mgFx(x,y-80,LC[b],lg?26:12);SFX.buy()},lg?1000:500);
+  mgAt(mgDeal,lg?1450:900);
+}
+// 카드가 봉투 자리에서 날아와 펼쳐진다 → 일반·희귀는 차례로, 영웅·전설은 떨다가 맨 마지막에 하나씩 뒤집힌다
+function mgDeal(){
+  const pk=$('mgPack'),L=$('mgL'),b=pk.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  pk.hidden=true;L.hidden=false;const cs=[...L.children];
+  cs.forEach((c,i)=>{const r=c.getBoundingClientRect();c.style.setProperty('--dx',(cx-r.left-r.width/2|0)+'px');c.style.setProperty('--dy',(cy-r.top-r.height/2|0)+'px');c.style.setProperty('--rt',(i%5-2)*9+'deg');c.classList.add('deal')});
+  const lo=cs.filter((c,i)=>mgRes[i].r<2),hi=cs.filter((c,i)=>mgRes[i].r>=2);
+  let t=520+cs.length*60;
+  mgAt(()=>hi.forEach(c=>{c.classList.remove('deal');c.classList.add('hold')}),t);
+  for(const c of lo){mgAt(()=>mgOn(c),t);t+=100}
+  for(const c of hi){t+=700;mgAt(()=>mgOn(c,true),t)}
+  mgAt(()=>mgEnd(false),t+(hi.length?900:450));
+}
+function mgOn(c,big){
+  if(c.classList.contains('on'))return;c.classList.remove('hold');c.classList.add('on');
+  const r=+c.dataset.r;if(!big)return SFX.flip();
+  mgAt(()=>{const [x,y]=mgXY(c);mgFx(x,y,LC[r],r===3?34:20);if(r===3){SFX.leg();const p=$('mgD').querySelector('.panel');p.classList.remove('qk');void p.offsetWidth;p.classList.add('qk')}else SFX.gold()},230);
+}
+function mgEnd(skip){
+  mgStop();mgBusy=false;const L=$('mgL'),best=mgBest();
+  $('mgPack').hidden=true;$('mgP').textContent='';L.hidden=false;$('mgD').classList.remove('dim');
+  if(best===3&&!RM){const f=$('mgF');f.style.setProperty('--lc',LC[3]);f.classList.add('ray')}
+  for(const c of L.children){c.classList.remove('hold','deal');c.classList.add('on')}
+  if(skip||best<2)(best>=2?SFX.gold:SFX.win)();
+  const nm=x=>MG.find(m=>m.id===x.id).nm,nw=mgRes.filter(x=>x.nw),up=mgRes.filter(x=>x.up),g=mgRes.reduce((a,x)=>a+x.gem,0);
+  $('mgR').textContent=mgN===1?`${RAR[mgRes[0].r]} · ${nm(mgRes[0])}${mgRes[0].nw?(S.mw.includes(mgRes[0].id)?' · 근무 칸에 들어갔어요':' · 도감에 들어갔어요'):mgRes[0].up?` · ★${mgRes[0].up}로 올랐어요`:g?` · 별이 최고라 보석 +${g}`:''}`
+    :[nw.length?`새 매니저 ${nw.length}명: ${nw.map(nm).join(', ')}`:'새 매니저는 없어요',up.length?`별 오름: ${up.map(x=>nm(x)+' ★'+x.up).join(', ')}`:'',g?`보석 +${g}`:''].filter(Boolean).join(' · ');
+  const A=$('mgAgain');A.hidden=!mgCan(mgN);A.textContent=mgN===10?'10번 더 · 보석 90':S.mf!==ymd(0)?'한 번 더 · 무료':S.mk>0?'한 번 더 · 뽑기권':'한 번 더 · 보석 10';
+  (A.hidden?$('mgX'):A).focus({preventScroll:true});
 }
 $('mgPack').onclick=mgReveal;
-$('mgX').onclick=()=>{$('mgD').hidden=true;$('p-mgr').querySelector('#mgB1').focus({preventScroll:true})};
+// 봉투·큰 카드는 손가락(마우스)을 따라 살짝 기울고 반짝임이 움직인다
+$('mgPack').addEventListener('pointermove',e=>{const pk=e.currentTarget,b=pk.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+  pk.style.setProperty('--mx',(x*100|0)+'%');pk.style.setProperty('--my',(y*100|0)+'%');pk.style.setProperty('--ry',((x-.5)*18).toFixed(1)+'deg');pk.style.setProperty('--rx',((.5-y)*14).toFixed(1)+'deg')});
+$('mgPack').addEventListener('pointerleave',e=>{const s=e.currentTarget.style;s.setProperty('--rx','0deg');s.setProperty('--ry','0deg')});
+$('mgL').addEventListener('pointermove',e=>{const c=e.target.closest('.pc.big');if(!c||mgBusy||RM)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+  c.style.transform=`perspective(800px) rotateX(${(-y*16).toFixed(1)}deg) rotateY(${(x*20).toFixed(1)}deg)`});
+$('mgL').addEventListener('pointerleave',()=>{const c=$('mgL').querySelector('.pc.big');if(c)c.style.transform=''});
+// 연출 중 창 아무 데나 누르면: 봉투 전이면 뜯고, 뜯은 뒤면 바로 다 보여 준다
+$('mgD').addEventListener('click',e=>{if(!mgBusy||e.target.closest('#mgX,#mgPack'))return;const pk=$('mgPack');if(!pk.hidden&&!pk.classList.contains('shk'))mgReveal();else mgEnd(true)});
+$('mgX').onclick=()=>{mgStop();mgBusy=false;$('mgD').hidden=true;$('p-mgr').querySelector('#mgB1').focus({preventScroll:true})};
 $('mgAgain').onclick=()=>mgDraw(mgN);
 $('p-mgr').addEventListener('click',e=>{
   const b=e.target.closest('[data-d],[data-mi],[data-mo]');if(!b||b.disabled)return;
@@ -1543,6 +1630,8 @@ const buzz=p=>{const u=navigator.userActivation;if(!mute&&navigator.vibrate&&(!u
 const SFX={tap:()=>snd([[880+Math.random()*80,0,.07]],'sine',.05),buy:()=>{snd([[660,0,.08],[990,.06,.1]]);buzz(12)},
   gold:()=>{snd([[784,0,.1],[988,.08,.1],[1319,.16,.25]]);buzz([30,40,30])},win:()=>{snd([[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.3]]);buzz(40)},
   ev:()=>snd([[1047,0,.1],[1319,.1,.16]],'square',.035)};
+Object.assign(SFX,{flip:()=>snd([[1400+Math.random()*200,0,.05]],'sine',.035),rip:()=>snd([[420,0,.06],[300,.04,.08],[200,.09,.1]],'sawtooth',.025),
+  leg:()=>{snd([[523,0,.14],[659,.08,.14],[784,.16,.14],[1047,.24,.18],[1319,.34,.2],[1568,.44,.45]]);snd([[2093,.44,.6]],'sine',.04);buzz([40,50,90])}});
 const sndBtn=()=>{$('snd').textContent=mute?'소리 켜기':'소리 끄기'};sndBtn();
 $('snd').onclick=()=>{mute=!mute;try{localStorage.setItem(KEY+'-snd',mute?'off':'on')}catch(e){}sndBtn();SFX.buy()};
 // 가게 그림의 하늘은 실제 시각을 따른다(낮·노을·밤)
