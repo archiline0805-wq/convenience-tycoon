@@ -630,6 +630,18 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .pc.r4{--rc:#ff9be6;--rc2:#5ad1ff}
 .pc.r4 .fr{background:radial-gradient(120% 70% at 50% 0%,#ff9be659,#0000 65%) padding-box,linear-gradient(#1d1550,#0b0f33) padding-box,linear-gradient(145deg,#ff5a8a,#ffc83d,#2fd4a3,#4b8bff,#b07bff,#ff5a8a) border-box}
 .mgfx.myth .rays{background:repeating-conic-gradient(#ff7ab8 0 3deg,#0000 7deg 12deg,#ffd86b 12deg 15deg,#0000 19deg 24deg,#6fe3c1 24deg 27deg,#0000 31deg 36deg,#7fb0ff 36deg 39deg,#0000 43deg 48deg)}
+
+/* v30 아래 메뉴 정리: 꾸미기는 가게 위, 설정 탭(쿠폰·계정·순위) */
+.decoB{position:absolute;right:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px;border:1px solid #ffffff33;border-radius:14px;background:#0d1230eb;color:#fff;font:15px/1 Jua,sans-serif;cursor:pointer}
+.decoB svg{width:19px;height:19px;flex:none}
+.decoB[aria-pressed=true]{background:linear-gradient(180deg,#6687ff,#3d66ff);border-color:#ffffff66}
+.decoB:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.bst{top:62px}
+#p-set h3{margin-top:14px}#p-set h3:first-child{margin-top:4px}
+.cpSt{min-height:1.4em;margin:0 4px 6px}
+.setbox{margin:8px 0 6px;padding:10px 12px;border-radius:16px;background:var(--sunk)}
+.setbox .foot{margin:0;padding:0}
+.setbox .nickrow{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -639,7 +651,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 </header>
 <main class="main">
   <section class="stagebox" aria-label="내 편의점">
-    <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="area" id="areaP" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button>
+    <button id="tap" type="button" aria-label="계산하기"><svg id="scene" viewBox="0 0 424 336" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="wxL"></g><g id="roomL"></g><g id="objL"></g><g id="fxL"></g></svg><span class="hint" id="hint">가게를 눌러 계산하세요!</span><span class="evb" id="evb" hidden></span><span class="bst" id="bst" hidden></span><span class="area" id="areaP" hidden></span><span class="fever idle" id="fever" aria-hidden="true"><i id="fvBar"></i></span></button><button class="plv" id="plv" type="button" aria-label="사장님 레벨"><b>Lv.<span id="plvN">1</span></b><span class="pxb"><i id="pxBar"></i></span><span class="plvC" id="plvC" hidden></span></button><button class="decoB" id="decoB" type="button" aria-controls="p-deco" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.6-.7 1.6-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.6" cy="7.6" r=".9"/><circle cx="14.8" cy="7.6" r=".9"/></svg><span>꾸미기</span></button>
     <div class="gemrow"><div class="stk"><div class="tip"><span>누를 때 <b id="tapv">+1원</b></span><button class="info" type="button" data-info="tap" aria-label="돈 버는 법">i</button></div><span class="gemN"><span class="gem" aria-hidden="true"></span><span class="gl">보석 </span><b id="gemN">0</b><button class="info" type="button" data-info="gem" aria-label="보석 설명">i</button></span></div><div class="gbtn"><button class="buy sm" id="boostB" type="button"></button><button class="buy sm" id="skipB" type="button"></button></div></div>
     <div class="order" id="order" role="group" aria-label="손님 주문" hidden><b>손님이 찾는 물건을 골라 주세요!</b><div class="opts" id="opts"></div><div class="bar"><i id="ordBar"></i></div></div>
   </section>
@@ -653,23 +665,23 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
       <button type="button" role="tab" aria-selected="false" aria-controls="p-mgr" data-t="mgr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/><path d="M12 13.2l-1.4 2 1.4 4.3 1.4-4.3z"/></svg><span>매니저</span><i class="dot" id="mgrDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-lab" data-t="lab"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg><span>스킬</span><i class="dot" id="labDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-goal" data-t="goal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11"/></svg><span>목표</span><i class="dot" id="goalDot" hidden></i></button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="p-deco" data-t="deco"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.6-.7 1.6-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r=".9"/><circle cx="10.6" cy="7.6" r=".9"/><circle cx="14.8" cy="7.6" r=".9"/></svg><span>꾸미기</span></button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="p-rank" data-t="rank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z"/></svg><span>순위</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="p-set" data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>설정</span></button>
     </div>
     <section class="panel" id="p-mgr" role="tabpanel" aria-label="매니저" hidden><div class="shophead"><span class="hd">매니저 <button class="info" type="button" data-info="mgr" aria-label="매니저 설명">i</button></span></div><div class="mgtop"><span class="mini" aria-hidden="true">매니저<br>팩</span><div class="mgb"><button class="buy" type="button" id="mgB1" data-d="1"></button><button class="buy" type="button" id="mgB10" data-d="10">10번 뽑기 · 보석 90</button></div><small id="mgPity"></small></div><div class="mgh"><h3>근무 중 <small id="mwN"></small></h3><button class="buy sm" type="button" id="mgRec"></button></div><div class="mslots" id="mSlots"></div><h3>합성 <small>같은 등급 겹친 카드로 윗등급 1명</small></h3><div class="mfuse" id="mFuse"></div><h3>내 매니저 <small id="mgN"></small></h3><div class="mgrid" id="mGrid"></div></section>
     <section class="panel" id="p-shop" role="tabpanel" aria-label="업그레이드"><div class="shophead"><span class="hd">업그레이드 <button class="info" type="button" data-info="shop" aria-label="업그레이드 설명">i</button></span><div class="qty" id="qty" role="group" aria-label="한 번에 살 개수"><button type="button" data-q="1" aria-pressed="true">×1</button><button type="button" data-q="10" aria-pressed="false">×10</button><button type="button" data-q="0" aria-pressed="false">최대</button></div></div><div id="shop"></div>
       <div class="card" id="night" style="margin-top:10px"><div class="ico" style="background:#e3e6ff"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="38" cy="43" r="22" fill="#ffc83d"/><circle cx="50" cy="33" r="19" fill="#e3e6ff"/><circle cx="60" cy="58" r="2.6" fill="#8a5cff"/><circle cx="22" cy="20" r="2.2" fill="#8a5cff"/><circle cx="64" cy="18" r="1.8" fill="#8a5cff"/></svg></div><div><div class="nm">무인 운영 <button class="info" type="button" data-info="night" aria-label="무인 운영 설명">i</button></div><div class="ds" id="nightD"></div></div><button class="buy" type="button" id="nightB"></button></div></section>
     <section class="panel" id="p-lab" role="tabpanel" aria-label="스킬 트리" hidden><div class="labsum"><span class="labst" id="labSum"></span><button class="info" type="button" data-info="lab" aria-label="스킬 트리 설명">i</button><button class="link" id="tRe" type="button">되돌리기</button></div><div class="tboard"><svg id="tree" viewBox="0 0 340 690" aria-label="스킬 트리"></svg></div><div class="tdet"><div><div class="nm" id="tdN"></div><div class="ds" id="tdD"></div></div><button class="buy" type="button" id="tdB" hidden></button></div></section>
-    <section class="panel" id="p-deco" role="tabpanel" aria-label="꾸미기" hidden><div class="nickrow"><label for="shopNm">간판 이름</label><button class="info" type="button" data-info="deco" aria-label="꾸미기 설명">i</button><input id="shopNm" maxlength="8" placeholder="비우면 단계 이름" autocomplete="off"><button class="buy sm" id="shopOk" type="button">바꾸기</button></div><div id="deco"></div></section>
+    <section class="panel" id="p-deco" role="region" aria-label="꾸미기" hidden><div class="nickrow"><label for="shopNm">간판 이름</label><button class="info" type="button" data-info="deco" aria-label="꾸미기 설명">i</button><input id="shopNm" maxlength="8" placeholder="비우면 단계 이름" autocomplete="off"><button class="buy sm" id="shopOk" type="button">바꾸기</button></div><div id="deco"></div></section>
     <section class="panel" id="p-goal" role="tabpanel" aria-label="목표" hidden><h3>오늘의 미션</h3><div id="dm" style="margin:8px 0 14px"></div><h3>도전 목표</h3><div id="goals" style="margin-top:8px"></div><details class="gdone" id="gDoneW" hidden><summary id="gDoneS"></summary><div id="goalsDone"></div></details><h3 style="margin-top:18px">손님 도감 <button class="info" type="button" data-info="vip" aria-label="손님 도감 설명">i</button></h3><p class="ds" id="vipSum" style="margin:2px 4px 0"></p><div class="vgrid" id="vip"></div></section>
-    <section class="panel" id="p-rank" role="tabpanel" aria-label="순위" hidden>
-      <div class="nickrow" id="accRow" hidden><span id="accTx"></span><button class="buy sm" id="accGo" type="button">로그인</button></div>
+    <section class="panel" id="p-set" role="tabpanel" aria-label="설정" hidden>
+      <h3>쿠폰</h3><form class="nickrow" id="cpF" novalidate><input id="cpIn" maxlength="20" placeholder="쿠폰 번호" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="쿠폰 번호"><button class="buy sm" type="submit">받기</button></form><p class="ds cpSt" id="cpSt" role="status" aria-live="polite"></p>
+      <h3>계정·저장</h3><div class="setbox"><div class="nickrow" id="accRow" hidden><span id="accTx"></span><button class="buy sm" id="accGo" type="button">로그인</button></div><div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="acc" type="button" hidden>로그인</button><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div></div>
+      <h3>순위</h3>
       <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
       <p class="ds"><span id="rankSt">순위를 불러오는 중이에요…</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
       <p class="ds rprev" id="rankPrev" hidden></p><ol class="rank" id="rankL"></ol>
       <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div>
     </section>
-    <div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="acc" type="button" hidden>로그인</button><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div>
   </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2054,14 +2066,18 @@ $('goals').addEventListener('click',e=>{
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 const HUD=document.querySelector('.hud'),TABS=document.querySelector('.tabs');
 const setHud=()=>document.documentElement.style.setProperty('--hudH',HUD.offsetHeight+'px');setHud();addEventListener('resize',setHud);
-TABS.addEventListener('click',e=>{
-  const b=e.target.closest('[data-t]');if(!b)return;
-  for(const t of TABS.querySelectorAll('[data-t]')){const on=t===b;t.setAttribute('aria-selected',on);$('p-'+t.dataset.t).hidden=!on}
-  if(b.dataset.t==='rank'&&lastDocs)renderRank(lastDocs);
+// v30 아래 메뉴 5칸 + 가게 위 꾸미기 단추. k = 보여 줄 칸(p-k)
+function showP(k){
+  for(const t of TABS.querySelectorAll('[data-t]'))t.setAttribute('aria-selected',t.dataset.t===k);
+  for(const x of document.querySelectorAll('main section.panel[id^="p-"]'))x.hidden=x.id!=='p-'+k;
+  $('decoB').setAttribute('aria-pressed',k==='deco');
+  if(k==='set'&&lastDocs)renderRank(lastDocs);
   // 아래로 내려 둔 채 탭을 바꾸면 새 탭의 맨 위로 올려 준다
-  const fx=getComputedStyle(TABS).position==='fixed',y=$('p-'+b.dataset.t).getBoundingClientRect().top+scrollY-HUD.offsetHeight-(fx?0:TABS.offsetHeight)-12;
+  const fx=getComputedStyle(TABS).position==='fixed',y=$('p-'+k).getBoundingClientRect().top+scrollY-HUD.offsetHeight-(fx?0:TABS.offsetHeight)-12;
   if(scrollY>y||(fx&&y-scrollY>innerHeight*.45))scrollTo({top:y,behavior:RM?'auto':'smooth'});
-});
+}
+TABS.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showP(b.dataset.t)});
+$('decoB').onclick=()=>showP('deco');
 // 가게가 화면 밖일 때(폰에서 아래로 내렸을 때) 황금·특별 손님이나 이벤트가 오면 '가게로' 버튼을 띄운다
 let storeVis=true;new IntersectionObserver(es=>{storeVis=es[0].isIntersecting}).observe($('tap'));
 let storeSeen=true;new IntersectionObserver(es=>{storeSeen=es[0].isIntersecting},{threshold:.2}).observe($('tap'));
@@ -2082,6 +2098,17 @@ function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askY
 $('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
 $('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f()};
 function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick;S=fresh();S.nick=nk;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
+// v30 쿠폰: 번호는 그대로 적지 않고 'cvs:'+번호의 SHA-256 값만 둔다(소스에서 바로 안 보이게). 대소문자·띄어쓰기·- 무시, 영문·숫자 4~16자만 받음
+// gem = 받을 보석, 횟수 제한 없음(대표 요청 2026-12-06)
+const CPN={'719fee9a952d2d41874b7cb6d5e1b14c951d6c3bdec6b62c8abf933405e9d8e7':{gem:100}};
+$('cpF').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('cpSt'),v=$('cpIn').value.toUpperCase().replace(/[\s-]/g,'');
+  if(!/^[A-Z0-9]{4,16}$/.test(v)){st.textContent='쿠폰 번호는 영어·숫자 4~16자예요';return}
+  if(!(window.crypto&&crypto.subtle)){st.textContent='이 화면에서는 쿠폰을 쓸 수 없어요';return}
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cvs:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join(''),c=CPN[h];
+  if(!c){st.textContent='없는 쿠폰 번호예요';return}
+  S.gem+=c.gem;SFX.win();draw();save(true);st.textContent=`보석 +${c.gem}개를 받았어요 · 지금 ${fmt(S.gem)}개`;toast(`쿠폰 · 보석 +${c.gem}`);
+});
 $('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',newGame);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD','mgD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
 // 화면을 떠날 때 바로 저장하고, 돌아오면 다른 기기에서 한 기록이 있는지 본다
@@ -2132,7 +2159,7 @@ try{const u=new URL(location.href),c=u.searchParams.get('s');if(c){u.searchParam
   const d=STANDALONE&&!local?fromCode(c):null;if(d){adopt(d);save(true);toast('사파리에서 하던 기록을 옮겨 왔어요')}}}catch(e){}
 {const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let off=false;try{off=localStorage.getItem(KEY+'-a2h')==='off'}catch(e){}
   // 깃허브 링크 + 아이폰·아이패드 + 아직 홈 화면 앱이 아닐 때, 2단계에 오른 뒤(잃을 기록이 생긴 뒤) 로그인 기능이 켜지면 보인다
-  if(ios&&!STANDALONE&&!off&&/github\.io$/.test(location.hostname)){const t=setInterval(()=>{if((S.stage>=1||S.stars>0)&&!$('acc').hidden){$('a2h').hidden=false;clearInterval(t)}},3000)}}
+  if(ios&&!STANDALONE&&!off&&/github\.io$/.test(location.hostname)){const t=setInterval(()=>{if((S.stage>=1||S.stars>0)&&!$('accRow').hidden){$('a2h').hidden=false;clearInterval(t)}},3000)}}
 // 로그인 전: 가입 창을 연다. 로그인 뒤: 홈 화면에 추가하고 같은 아이디로 로그인하는 방법
 $('a2hGo').onclick=()=>{if(!accId){accSet('up');$('accD').hidden=false;$('acId').focus();return}
   showInfo('홈 화면에 추가하기',`<li>사파리 아래쪽 <b>⋯</b> 버튼이나 <b>공유</b> 버튼을 눌러요</li><li>목록을 내려 <b>홈 화면에 추가</b> → <b>추가</b>를 눌러요</li><li>홈 화면의 <b>편의점 키우기</b> 아이콘으로 열고, 아이디 <b>${accId.replace(/[^a-z0-9]/g,'')}</b>로 로그인하면 기록이 그대로 이어져요</li>`,$('a2hGo'))};
@@ -2223,14 +2250,14 @@ async function useAcc(u,pick){
     const app=firebase.initializeApp(FB);fbA=app.auth();fbDb=app.firestore();
     let u=await new Promise(ok=>{const un=fbA.onAuthStateChanged(x=>{un();ok(x)})});
     if(!u)u=(await fbA.signInAnonymously()).user;
-    $('code').hidden=true;$('acc').hidden=false;$('accRow').hidden=false;accUi();
+    $('code').hidden=true;$('accRow').hidden=false;accUi();
     if(!u.isAnonymous)await useAcc(u,false);
     scoreGap=60000;
     const q=fbDb.collection('scores').orderBy('we','desc').limit(50);let lastQ=0;
     rankLoad=()=>{lastQ=Date.now();return q.get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
     await scoreTo(u.uid);if(u.isAnonymous)accHi();
-    setInterval(()=>{if(!document.hidden&&!$('p-rank').hidden&&Date.now()-lastQ>55000)rankLoad()},5000);
-    TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=rank]')&&Date.now()-lastQ>20000)rankLoad()});
+    setInterval(()=>{if(!document.hidden&&!$('p-set').hidden&&Date.now()-lastQ>55000)rankLoad()},5000);
+    TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=set]')&&Date.now()-lastQ>20000)rankLoad()});
   }catch(e){$('rankSt').textContent='순위에 연결하지 못했어요 · 다시 열면 연결돼요'}
 })();
 $('acc').onclick=$('accGo').onclick=accOpen;
