@@ -699,7 +699,21 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
 .nxt li{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:3px 0;font-size:14px;line-height:1.35}
 .nxt li b{font:14px/1.35 Jua,sans-serif;font-weight:400;margin-inline-start:auto;text-align:end}
 #away .panel,#daily .panel,#dlvD .panel{max-height:calc(100dvh - 32px);overflow-y:auto}
-@media(max-width:499px){.evrow:has(#xmc:not([hidden])) #dlc{grid-column:1/-1}}
+
+
+/* v35 폰: 이벤트 카드는 한 줄 작은 칸(그림 위·이름·짧은 상태) — 12~1월 3장이어도 업그레이드가 밀리지 않게 · 세트 도감 */
+.evrow .ds2{display:none}
+@media(max-width:499px){
+  .evrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .evrow .evc{flex-direction:column;justify-content:center;gap:3px;padding:8px 6px 7px;text-align:center}
+  .evrow .evc .ico,.evrow .evc .ico svg{width:30px;height:30px;border-radius:9px}
+  .evrow .evc>div:nth-child(2){flex:none;width:100%}
+  .evrow .evc .nm{font-size:14px;line-height:1.2}
+  .evrow .evc .ds{display:none}
+  .evrow .evc .ds2{display:block;font-size:12px;line-height:1.3;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .evrow .evc>.buy .dot{top:6px;right:6px}
+}
+.mset .ss{align-items:center;gap:8px}.mset .ss .snew{margin-inline-end:auto;font-style:normal;font-size:13px;color:light-dark(#2453d6,#8fb0ff)}
 </style>
 </head>
 <body>
@@ -784,7 +798,7 @@ const $=id=>document.getElementById(id);
 // 진행 막대: width 대신 scaleX(같은 값이면 안 씀)
 const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t},setA=(e,a,v)=>{if(e.getAttribute(a)!==v)e.setAttribute(a,v)},sa=(e,v)=>{if(e._t!==v){e._t=v;e.setAttribute('transform',v)}};
 const bw=(e,f)=>{const t=`scaleX(${Math.max(0,Math.min(1,+f||0)).toFixed(3)})`;if(e._b!==t){e._b=t;e.style.transform=t}};
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null,msd:{}});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
@@ -872,6 +886,10 @@ const MSET=[
   {id:'thrift',nm:'살림 9단',ms:['eunbi','jihun'],k:'cheap',v:.05},
   {id:'legend',nm:'전설의 시작',ms:['founder','robot','fairy'],k:'allX',v:.5}];
 const mSetOf=id=>MSET.find(t=>t.ms.includes(id)),mSetOn=t=>t.ms.every(id=>S.mw.includes(id)&&S.mg[id]);
+// v35 세트 도감: 처음 켠 세트마다 보석 10, 13세트를 다 켜면 '세트 마스터 간판'. 근무가 바뀔 때(buildMg)와 불러올 때 센다
+function msdCheck(){const nw=MSET.filter(t=>mSetOn(t)&&!S.msd[t.id]);if(!nw.length)return'';
+  for(const t of nw)S.msd[t.id]=true;S.gem+=10*nw.length;const all=MSET.every(t=>S.msd[t.id]);if(all)S.dOwn.mset=true;
+  return`세트 도감 ${Object.keys(S.msd).length}/${MSET.length} · 보석 +${10*nw.length}${all?' · 세트 마스터 간판!':''}`}
 function mgFx(){const f={};for(const id of S.mw){const o=MG.find(x=>x.id===id);if(o&&S.mg[id]){f[o.k]=(f[o.k]||0)+mVal(o);if(o.k2)f[o.k2]=(f[o.k2]||0)+mVal2(o)}}for(const t of MSET)if(mSetOn(t))f[t.k]=(f[t.k]||0)+t.v;return f}
 let TKo=null,TKc=null;
 const T=k=>{if(TKo!==S.tree){TKo=S.tree;TKc=null}if(!TKc){TKc={};for(const o of TREE)TKc[o.k]=(TKc[o.k]||0)+o.v*tl(o);const f=mgFx();for(const q in f)TKc[q]=(TKc[q]||0)+f[q]}return TKc[k]||0},tx=k=>1+T(k);
@@ -998,7 +1016,7 @@ const achReward=a=>Math.floor(Math.max(a.r,perSec()*120));
 const DECO={
   floor:{name:'바닥',list:[{id:'mint',name:'민트 체크',c:5e3,v:['#e3f7ef','#bfe9d6']},{id:'pink',name:'딸기 우유',c:3e5,v:['#ffeef3','#ffd0de']},{id:'wood',name:'원목 마루',c:5e7,v:['#f0d6ae','#e0bf8f']},{id:'navy',name:'밤하늘 대리석',c:2e10,v:['#3a4270','#2c335c']},{id:'xsnow',name:'눈꽃 바닥',ev:1,xm:'xm',v:['#f4f8ff','#dbe7fa']},{id:'nyfloor',name:'장판 바닥',ev:1,xm:'ny',v:['#f4cf86','#e8b865']}]},
   wall:{name:'벽',list:[{id:'sky',name:'하늘색 벽',c:2e4,v:['#e2f0ff','#eef7ff']},{id:'lemon',name:'레몬 벽',c:2e6,v:['#fff2b8','#fff9dc']},{id:'lav',name:'라벤더 벽',c:1e9,v:['#e9e0ff','#f4efff']},{id:'xwall',name:'크리스마스 벽',ev:1,xm:'xm',v:['#f8dede','#e2f3e6']},{id:'nywall',name:'홍매화 벽',ev:1,xm:'ny',v:['#ffdfe6','#fff0f3']}]},
-  sign:{name:'간판',list:[{id:'blue',name:'파란 간판',c:1e4,v:['#2f5bff','#2f5bff','#fff']},{id:'gold',name:'황금 간판',c:1e8,v:['#e0a400','#ffc83d','#5a3a00']},{id:'neon',name:'네온 간판',c:5e9,v:['#ff8fb1','#1d2440','#ff8fb1']},{id:'evfish',name:'붕어빵 간판',ev:1,v:['#b8742f','#ffe3b0','#7a4a1c']},{id:'evhotteok',name:'호떡 간판',ev:1,v:['#c98a1c','#fff1c9','#8a5600']},{id:'evpotato',name:'군고구마 간판',ev:1,v:['#6e2f5e','#ffd9a0','#5a2a4e']},{id:'chhand',name:'응대왕 간판',ev:1,ch:1,v:['#2fd4a3','#e6fff6','#0f7a5c']},{id:'chprice',name:'알뜰 간판',ev:1,ch:1,v:['#8a5cff','#f1ebff','#4b22b8']},{id:'chday',name:'해님 간판',ev:1,ch:1,v:['#ff9f1c','#fff4d6','#b35c00']},{id:'cmb',name:'조합 마스터 간판',ev:1,cb:1,v:['#b07bff','#241a4d','#ffc83d']},{id:'xsign',name:'크리스마스 간판',ev:1,xm:'xm',v:['#1f9e5a','#c8102e','#fff6d6']},{id:'nysign',name:'새해 복 간판',ev:1,xm:'ny',v:['#d4145a','#ffe08a','#b3123f']}]}};
+  sign:{name:'간판',list:[{id:'blue',name:'파란 간판',c:1e4,v:['#2f5bff','#2f5bff','#fff']},{id:'gold',name:'황금 간판',c:1e8,v:['#e0a400','#ffc83d','#5a3a00']},{id:'neon',name:'네온 간판',c:5e9,v:['#ff8fb1','#1d2440','#ff8fb1']},{id:'evfish',name:'붕어빵 간판',ev:1,v:['#b8742f','#ffe3b0','#7a4a1c']},{id:'evhotteok',name:'호떡 간판',ev:1,v:['#c98a1c','#fff1c9','#8a5600']},{id:'evpotato',name:'군고구마 간판',ev:1,v:['#6e2f5e','#ffd9a0','#5a2a4e']},{id:'chhand',name:'응대왕 간판',ev:1,ch:1,v:['#2fd4a3','#e6fff6','#0f7a5c']},{id:'chprice',name:'알뜰 간판',ev:1,ch:1,v:['#8a5cff','#f1ebff','#4b22b8']},{id:'chday',name:'해님 간판',ev:1,ch:1,v:['#ff9f1c','#fff4d6','#b35c00']},{id:'cmb',name:'조합 마스터 간판',ev:1,cb:1,v:['#b07bff','#241a4d','#ffc83d']},{id:'mset',name:'세트 마스터 간판',ev:1,ms:1,v:['#ffc83d','#0e4a3c','#fff3c4']},{id:'xsign',name:'크리스마스 간판',ev:1,xm:'xm',v:['#1f9e5a','#c8102e','#fff6d6']},{id:'nysign',name:'새해 복 간판',ev:1,xm:'ny',v:['#d4145a','#ffe08a','#b3123f']}]}};
 const DEF={id:'',name:'기본',c:0},decoOf=k=>DECO[k].list.find(o=>o.id===S.deco[k]);
 // 계절 이벤트(한 달씩): 12월 크리스마스(가게 장식·산타 모자 손님·선물 상자 손님), 1월 새해(복주머니·색동 깃발·복주머니 손님)
 // 모은 개수로 보석과 한정 꾸미기. x2=모으는 개수가 2배인 날, deco=보상 꾸미기(XR의 d번째)
@@ -1084,7 +1102,7 @@ function clean(d){
   // v27 매니저: 가진 수(MSTAR 끝까지)·근무 칸(가진 매니저만 4명)·전설 확정 세기·무료 뽑은 날·뽑기권
   const mg={};for(const o of MG){const v=d.mg&&d.mg[o.id];if(ok(v)&&v>=1)mg[o.id]=Math.min(MCAP,Math.floor(v))}
   Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk)),cp:Array.isArray(d.cp)?[...new Set(d.cp.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)))].slice(0,50):[],
-    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv)});
+    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv),msd:Object.fromEntries(MSET.filter(t=>d.msd&&d.msd[t.id]===true).map(t=>[t.id,true]))});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -1503,8 +1521,9 @@ function mSetRow(t){
   const on=mSetOn(t),have=t.ms.filter(id=>S.mg[id]).length,all=have===t.ms.length;
   const f=t.ms.map(id=>{const o=MG.find(m=>m.id===id),own=S.mg[id];return`<i class="mf r${o.r}${own?'':' no'}${S.mw.includes(id)?' w':''}" title="${own?o.nm:'못 만난 매니저'}">${own?port(o):`<svg viewBox="-13 -46 26 38" aria-hidden="true">${person(SIL)}</svg>`}</i>`}).join('');
   const st=on?'<b class="son">켜짐</b>':all?`<button class="buy sm" type="button" data-ms="${t.id}" aria-label="${t.nm} 세트로 근무">이 세트로 근무</button>`:`<small>${have}/${t.ms.length}명 만남</small>`;
-  return`<div class="mset${on?' on':''}"><div class="sh"><b>${t.nm}</b><span>${EF[t.k](t.v)}</span></div><div class="sf" aria-label="${t.ms.length}명 중 ${have}명 만남">${f}</div><div class="ss">${st}</div></div>`}
+  return`<div class="mset${on?' on':''}"><div class="sh"><b>${t.nm}</b><span>${EF[t.k](t.v)}</span></div><div class="sf" aria-label="${t.ms.length}명 중 ${have}명 만남">${f}</div><div class="ss">${S.msd[t.id]?'':'<em class="snew">처음 켜면 보석 10</em>'}${st}</div></div>`}
 function buildMg(){
+  {const sm=msdCheck();if(sm){toast(sm);save(true)}}
   const mine=mgMine(),own=mine.length,top=mgTop(),same=top.length===S.mw.length&&top.every(id=>S.mw.includes(id)),p=mgPlan(),fz=p.some(Boolean),R=$('mgRec');
   $('mgN').textContent=`${own}/${MG.length}명`;$('mwN').textContent=`${S.mw.length}/4`;
   R.disabled=!own||same;R.textContent=own&&same?'추천대로 근무 중':'추천대로 근무';
@@ -1515,7 +1534,7 @@ function buildMg(){
   $('mSetOn').innerHTML=son.length?son.map(t=>`<span class="sonl">✨ <b>${t.nm}</b> ${EF[t.k](t.v)}</span>`).join(''):`<span class="soff">같은 세트 매니저를 함께 근무시키면 보너스가 켜져요</span>`;
   const rk=t=>mSetOn(t)?0:t.ms.every(id=>S.mg[id])?1:2;
   $('mSets').innerHTML=MSET.map((t,i)=>[t,i]).sort((a,b)=>rk(a[0])-rk(b[0])||b[0].ms.filter(id=>S.mg[id]).length/b[0].ms.length-a[0].ms.filter(id=>S.mg[id]).length/a[0].ms.length||a[1]-b[1]).map(a=>mSetRow(a[0])).join('');
-  $('msN').textContent=`${son.length}개 켜짐 · ${MSET.length}세트`;
+  $('msN').textContent=`${son.length}개 켜짐 · 도감 ${Object.keys(S.msd).length}/${MSET.length}`;
   $('mFuse').innerHTML=`<div class="fzs">${[0,1,2,3].map(r=>`<span class="fz r${r}"><i>${MRAR[r]}</i><b>${mPool(r)}장</b><small>${FUSE[r]}장 → ${MRAR[r+1]}</small></span>`).join('')}</div>`
     +`<button class="buy" type="button" id="mgFz"${fz?'':' disabled'}>${fz?'한 번에 합성 · '+p.map((k,r)=>k?`${MRAR[r+1]} ${k}명`:'').filter(Boolean).reverse().join(' · '):'합성할 카드가 모자라요'}</button>`;
   $('mGrid').innerHTML=mine.map(o=>{const c=S.mg[o.id],st=mStar(o.id),w=S.mw.includes(o.id),sp=mSpare(o.id);
@@ -1631,10 +1650,10 @@ $('p-mgr').addEventListener('click',e=>{
   if(b.dataset.ms){const t=MSET.find(x=>x.id===b.dataset.ms);if(!t||!t.ms.every(id=>S.mg[id]))return;
     // 세트 멤버 + 지금 일하던 사람 + 능력치 순으로 4칸 채우기
     const r=[...t.ms];for(const id of [...S.mw,...mgMine().map(o=>o.id)])if(r.length<4&&!r.includes(id)&&S.mg[id])r.push(id);
-    S.mw=r;TKc=null;SFX.win();buildMg();rebuild();draw();save(true);toast(`${t.nm} 세트 켜짐 · ${EF[t.k](t.v)}`);$('mSlots').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
+    S.mw=r;TKc=null;const sm=msdCheck();SFX.win();buildMg();rebuild();draw();save(true);toast(`${t.nm} 세트 켜짐 · ${EF[t.k](t.v)}`+(sm?' · '+sm:''));$('mSlots').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
   if(b.dataset.d){mgDraw(+b.dataset.d);return}
   if(b.id==='mgFz'){mgFuse();return}
-  if(b.id==='mgRec'){S.mw=mgTop();TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);{const on=MSET.filter(mSetOn).map(t=>t.nm);toast(on.length?`추천 4명이 근무해요 · ${on.join('·')} 세트 켜짐`:'능력치 높은 4명이 근무해요')}($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
+  if(b.id==='mgRec'){S.mw=mgTop();TKc=null;const sm=msdCheck();SFX.buy();buildMg();rebuild();draw();save(true);{const on=MSET.filter(mSetOn).map(t=>t.nm);toast((on.length?`추천 4명이 근무해요 · ${on.join('·')} 세트 켜짐`:'능력치 높은 4명이 근무해요')+(sm?' · '+sm:''))}($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
   const id=b.dataset.mi||b.dataset.mo;
   if(b.dataset.mi){if(S.mw.length>=4||S.mw.includes(id)||!S.mg[id])return;S.mw.push(id)}else S.mw=S.mw.filter(x=>x!==id);
   TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);
@@ -1669,8 +1688,8 @@ function buildDeco(){
 function drawDeco(){
   for(const k in DECO)for(const o of [DEF].concat(DECO[k].list)){
     const b=$(`db-${k}-${o.id}`);if(!b)continue;const own=!o.id||S.dOwn[o.id],on=S.deco[k]===o.id;b.disabled=on||(!own&&(o.ev||S.money<o.c));
-    const h=on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).it+' 보상':o.cb?'조합 보상':o.ch?'도전 보상':o.ev?'이벤트 보상':`<span class="coin"></span>${fmt(o.c)}원`;
-    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.setAttribute('aria-label',`${DECO[k].name} ${o.name} ${on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).nm+' '+seaOf(o.xm).it+' 보상':o.cb?'조합 도감 보상':o.ch?'도전 보상':o.ev?'주말 이벤트 보상':fmt(o.c)+'원에 사기'}`);$(`dc-${k}-${o.id}`).classList.toggle('on',on)}}
+    const h=on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).it+' 보상':o.cb?'조합 보상':o.ms?'세트 보상':o.ch?'도전 보상':o.ev?'이벤트 보상':`<span class="coin"></span>${fmt(o.c)}원`;
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.setAttribute('aria-label',`${DECO[k].name} ${o.name} ${on?'사용 중':own?'쓰기':o.xm?seaOf(o.xm).nm+' '+seaOf(o.xm).it+' 보상':o.cb?'조합 도감 보상':o.ms?'세트 도감 보상':o.ch?'도전 보상':o.ev?'주말 이벤트 보상':fmt(o.c)+'원에 사기'}`);$(`dc-${k}-${o.id}`).classList.toggle('on',on)}}
 }
 function drawNight(){
   const h=NIGHT[S.nightLv].h,nx=NIGHT[S.nightLv+1],b=$('nightB');
@@ -1759,10 +1778,11 @@ setInterval(evSync,5000);
 function drawEvc(){
   const c=$('evc'),k=evOn()?'o'+EV.th.id:'c',now=Date.now();
   if(evcK!==k){evcK=k;c.classList.toggle('off',k==='c');
-    c.innerHTML=k==='c'?`<div class="ico" style="background:var(--sunk)">${evIco(null)}</div><div><div class="nm">주말 이벤트</div><div class="ds" id="evcD"></div></div>`
-      :`<div class="ico" style="background:#fff1d6">${evIco(EV.th)}</div><div><div class="nm">${EV.th.name}</div><div class="ds" id="evcD"></div></div><button class="buy" type="button" id="evOpen">열기<i class="dot" id="evDot" hidden></i></button>`}
+    c.innerHTML=k==='c'?`<div class="ico" style="background:var(--sunk)">${evIco(null)}</div><div><div class="nm">주말 이벤트</div><div class="ds" id="evcD"></div><div class="ds2" id="evcS"></div></div>`
+      :`<div class="ico" style="background:#fff1d6">${evIco(EV.th)}</div><div><div class="nm">${EV.th.name}</div><div class="ds" id="evcD"></div><div class="ds2" id="evcS"></div></div><button class="buy" type="button" id="evOpen">열기<i class="dot" id="evDot" hidden></i></button>`}
   const t=k==='c'?`금·토·일에 열려요 · ${dLeft(Math.max(0,EV.start-now)/1e3)} 뒤`:`${EV.th.u} ${fmt(S.evt.tot)}개 만듦 · ${dLeft(Math.max(0,EV.end-now)/1e3)} 남음`;
   if($('evcD').textContent!==t)$('evcD').textContent=t;
+  const t2=k==='c'?`${dLeft(Math.max(0,EV.start-now)/1e3)} 뒤`:`${dLeft(Math.max(0,EV.end-now)/1e3)} 남음`;if($('evcS').textContent!==t2)$('evcS').textContent=t2;
   if(k!=='c')$('evDot').hidden=!ER.some((r,i)=>!S.evt.got[i]&&S.evt.tot>=r.at);
 }
 function buildEvD(){
@@ -1794,9 +1814,9 @@ const xmName=id=>{for(const k in DECO){const o=DECO[k].list.find(x=>x.id===id);i
 let xmcK='';
 function drawXmc(){
   const c=$('xmc'),s=sea();if(c.hidden===!!s)c.hidden=!s;if(!s)return;xmSync();const e=S[s.k];
-  if(xmcK!==s.k){xmcK=s.k;c.setAttribute('aria-label',s.nm+' 이벤트');c.innerHTML=`<div class="ico" style="background:#ffe3e3">${s.k==='ny'?nIco:xIco}</div><div><div class="nm">${s.nm}</div><div class="ds" id="xmcD"></div></div><button class="buy" type="button" id="xmOpen">보상<i class="dot" id="xmDot" hidden></i></button>`}
+  if(xmcK!==s.k){xmcK=s.k;c.setAttribute('aria-label',s.nm+' 이벤트');c.innerHTML=`<div class="ico" style="background:#ffe3e3">${s.k==='ny'?nIco:xIco}</div><div><div class="nm">${s.nm}</div><div class="ds" id="xmcD"></div><div class="ds2" id="xmcS"></div></div><button class="buy" type="button" id="xmOpen">보상<i class="dot" id="xmDot" hidden></i></button>`}
   const t=`${s.it} ${fmt(e.g)}개 · ${xmMul()>1?`오늘은 ${s.it} 2배!`:s.x2t&&new Date().getDate()<s.x2[0]?s.x2t:s.end}`;
-  if($('xmcD').textContent!==t)$('xmcD').textContent=t;$('xmDot').hidden=!XR.some((r,i)=>!e.got[i]&&e.g>=r.at);
+  if($('xmcD').textContent!==t)$('xmcD').textContent=t;{const t2=xmMul()>1?`${s.it} 2배!`:`${s.it} ${fmt(e.g)}개`;if($('xmcS').textContent!==t2)$('xmcS').textContent=t2}$('xmDot').hidden=!XR.some((r,i)=>!e.got[i]&&e.g>=r.at);
 }
 function buildXmD(){const s=xmOn();$('xmD').dataset.k=s.k;$('xmT').textContent=`${s.nm} ${s.it}`;
   $('xmR').innerHTML=XR.map((r,k)=>`<div class="goal" id="xg${k}"><div class="nm">${s.it} ${r.at}개 모으기</div><button class="buy sm" type="button" data-x="${k}" id="xr${k}"></button><div class="ds">보석 ${r.gem}개${r.d!==undefined?` + 한정 '${xmName(s.deco[r.d])}'`:''}</div><div class="bar"><i id="xp${k}"></i></div></div>`).join('')}
@@ -1821,9 +1841,10 @@ const dlvM=d=>d.r===S.reb?d.v:dlvV(DL.find(o=>o.h===d.h)),dlvRew=(v,g)=>`+${fmt(
 let dlcK='',dlvK='',dlvNH='',dlvTold=0;
 function drawDlc(){
   const c=$('dlc'),d=S.dlv,k=!d?'i':dlvDone()?'d':'r';
-  if(dlcK!==k){dlcK=k;c.innerHTML=`<div class="ico" style="background:#e3ecff">${tIco}</div><div><div class="nm">납품 예약</div><div class="ds" id="dlcD"></div></div><button class="buy" type="button" id="dlOpen" aria-label="${k==='d'?'납품 받기':'납품 예약 열기'}">열기<i class="dot" id="dlDot"${k==='d'?'':' hidden'}></i></button>`}
+  if(dlcK!==k){dlcK=k;c.innerHTML=`<div class="ico" style="background:#e3ecff">${tIco}</div><div><div class="nm">납품 예약</div><div class="ds" id="dlcD"></div><div class="ds2" id="dlcS"></div></div><button class="buy" type="button" id="dlOpen" aria-label="${k==='d'?'납품 받기':'납품 예약 열기'}">열기<i class="dot" id="dlDot"${k==='d'?'':' hidden'}></i></button>`}
   const t=k==='i'?'트럭을 보내 두면 돈·보석이 와요':k==='d'?'납품 완료! 눌러서 받아요':`${dlvRew(dlvM(d),0)} · ${dlvLeft(d)} 남음`;
   if($('dlcD').textContent!==t)$('dlcD').textContent=t;
+  const t2=k==='i'?'트럭 보내기':k==='d'?'도착! 받기':dlvLeft(d);if($('dlcS').textContent!==t2)$('dlcS').textContent=t2;
   if(k==='d'&&dlvTold!==d.e){dlvTold=d.e;if($('away').hidden&&!nb0())toast('납품 트럭이 돌아왔어요! 납품 카드를 눌러 받아요')}
 }
 // 다음에 오면 받을 것: 들어올 이유를 떠나기 전에 보여 준다
@@ -1908,7 +1929,7 @@ function welcome(sec){
 }
 function adopt(d){
   const m=d.mig;delete d.mig;lastLv=0;S=d;welcome((Date.now()-S.t)/1000);S.t=Date.now();$('nick').value=S.nick;$('shopNm').value=S.shop;
-  dmCheck();{const cm=cmbCheck();if(cm)toast(cm)}build();buildGoals();buildDm();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();checkDaily();if(m)migNote(m);
+  dmCheck();{const cm=[cmbCheck(),msdCheck()].filter(Boolean).join(' · ');if(cm)toast(cm)}build();buildGoals();buildDm();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();checkDaily();if(m)migNote(m);
 }
 
 /* ---------- 설명 창(ⓘ): 화면 글은 줄이고 자세한 건 여기서 ---------- */
@@ -1917,13 +1938,13 @@ const INFO={
   shop:['업그레이드',()=>`<li>사면 자동 수입이 늘어요. 사기 버튼을 꾹 누르면 연달아 사요</li><li>×1·×10·최대: 한 번에 살 개수</li><li>같은 것을 25·50·100개 모으면 수입 ×2와 배지</li><li>'가성비 최고'는 값에 비해 수입이 가장 많이 느는 것</li>`],
   night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 가게를 팔아도 남아요</li>`],
   reb:['가게 팔기',()=>`<li>5단계부터 가게를 팔 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>기본 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>사겠다는 사람 3명이 값을 불러요. <b>대기업</b>은 보석 +10, <b>투자 회사</b>는 별을 많이 주는 대신 다음 가게에 도전 규칙, <b>동네 사장님</b>은 별이 적은 대신 다음 가게에서 전설 카드</li><li>값 올려 달라기: 성공하면 별 배율 +0.1, 실패하면 그 사람은 떠나요(성공 70% → 50% → 30%). 다 떠나면 중개인이 싸게 사 가요</li><li>팔 때마다 매니저 뽑기권 1장</li><li>판 뒤에는 새 가게를 열 동네를 골라요. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% (영원히)</li><li>남는 것: 별·스킬·매니저·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li>`],
-  mgr:['매니저',()=>`<li>보석으로 매니저를 뽑아요. <b>하루 한 번은 무료</b>, 가게를 팔면 뽑기권 1장</li><li>1번 보석 10 · 10번 보석 90 (10번 뽑기는 희귀 이상 1명이 꼭 나와요)</li><li>나올 확률: ${MRAR.map((n,i)=>`${n} ${MGP[i]}%`).join(' · ')}. 같은 등급 안에서는 똑같이 나와요</li><li><b>신화</b> 매니저는 효과가 2개예요</li><li>전설 이상이 안 나오면 ${PITY}번째에는 꼭 전설 이상</li><li>같은 매니저가 또 나오면 별이 올라 효과가 커져요(★2는 1명 더, ★3 2명, ★4 3명, ★5 4명 더). ★5 다음부터는 합성용으로 모여요</li><li>근무 칸 4개에 세운 매니저만 효과가 있어요. 처음 만난 매니저는 빈 칸에 바로 들어가요</li><li><b>세트</b>: 정해진 짝(2~3명)을 모두 근무시키면 보너스가 켜져요. 별과 상관없이 같은 크기예요</li><li>능력치는 등급과 별로 정해져요. <b>추천대로 근무</b>를 누르면 능력치와 세트를 함께 따져 가장 좋은 4명이 일해요</li><li><b>합성</b>: 근무하지 않는 매니저의 겹친 카드(매니저마다 1장은 남김)와 ★5 넘게 모은 카드를 써요. 일반·희귀 3장, 영웅 4장, 전설 5장마다 윗등급 1명. 높은 등급부터 한 번에 최대 10번. 근무하지 않는 매니저는 별이 내려갈 수 있어요</li><li>가게를 팔아도 매니저는 남아요</li>`],
+  mgr:['매니저',()=>`<li>보석으로 매니저를 뽑아요. <b>하루 한 번은 무료</b>, 가게를 팔면 뽑기권 1장</li><li>1번 보석 10 · 10번 보석 90 (10번 뽑기는 희귀 이상 1명이 꼭 나와요)</li><li>나올 확률: ${MRAR.map((n,i)=>`${n} ${MGP[i]}%`).join(' · ')}. 같은 등급 안에서는 똑같이 나와요</li><li><b>신화</b> 매니저는 효과가 2개예요</li><li>전설 이상이 안 나오면 ${PITY}번째에는 꼭 전설 이상</li><li>같은 매니저가 또 나오면 별이 올라 효과가 커져요(★2는 1명 더, ★3 2명, ★4 3명, ★5 4명 더). ★5 다음부터는 합성용으로 모여요</li><li>근무 칸 4개에 세운 매니저만 효과가 있어요. 처음 만난 매니저는 빈 칸에 바로 들어가요</li><li><b>세트</b>: 정해진 짝(2~3명)을 모두 근무시키면 보너스가 켜져요. 별과 상관없이 같은 크기예요</li><li><b>세트 도감</b>: 세트를 처음 켤 때마다 보석 10, ${MSET.length}세트를 다 켜면 세트 마스터 간판</li><li>능력치는 등급과 별로 정해져요. <b>추천대로 근무</b>를 누르면 능력치와 세트를 함께 따져 가장 좋은 4명이 일해요</li><li><b>합성</b>: 근무하지 않는 매니저의 겹친 카드(매니저마다 1장은 남김)와 ★5 넘게 모은 카드를 써요. 일반·희귀 3장, 영웅 4장, 전설 5장마다 윗등급 1명. 높은 등급부터 한 번에 최대 10번. 근무하지 않는 매니저는 별이 내려갈 수 있어요</li><li>가게를 팔아도 매니저는 남아요</li>`],
   lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 가게를 팔아도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
   set:['세트·조합',()=>{BX('');return`<li>카드마다 계열이 있어요. 같은 계열 카드 레벨을 합쳐 3·6·9가 되면 세트 효과가 켜져요(이번 판만)</li><li>스킬 트리 갈래 끝 ★을 찍으면 그 계열에 2를 더해 줘요</li>`
     +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
     +`<li><b>조합 도감 ${Object.keys(S.cmb).length}/6</b> 두 계열이 모두 6 이상이면 켜져요. 처음 켤 때마다 보석 10, 6개 다 모으면 조합 마스터 간판</li>`+COMBOS.map(o=>S.cmb[o.id]?`<li>${comboOn(o)?'✓ ':''}「${o.n}」 ${FAMS[o.a].n}+${FAMS[o.b].n} · ${o.d}</li>`:`<li>「???」 ${FAMS[o.a].n}+${FAMS[o.b].n} · 켜 보면 알 수 있어요</li>`).join('')}],
   card:['사장님 레벨·카드',()=>`<li>이번 판에 번 돈으로 레벨이 올라요(1,000원, 그 뒤 ${r2(XB())}배마다)</li><li>레벨마다 카드 ${3+cl('q4')+T('kOff')}장 중 1장을 골라요. 같은 카드를 또 고르면 Lv이 올라요</li><li>카드는 <b>이번 판에만</b> 힘이 있어요(가게를 팔면 사라짐)</li><li>같은 계열 카드를 모으면 세트·조합 효과가 켜져요</li><li>나올 확률: ${RAR.map((n,i)=>`${n} ${r2(RWN()[i])}%`).join(' · ')}</li><li>다시 뽑기는 판마다 ${FR()}번 무료, 그 뒤 보석 5개</li>`],
-  gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 달력 3~30 · 납품 2~3 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
+  gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 달력 3~30 · 납품 2~3 · 목표 5 · 조합·세트 도감 10 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
   vip:['손님 도감',()=>`<li>머리 위 ! 표시 손님을 눌러 모아요</li><li>1명마다 모든 수입 +5% (영원히)</li>`],
   deco:['꾸미기',()=>`<li>한 번 사면 가게를 팔아도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
   rank:['순위',()=>`<li>같은 링크로 연 사람끼리 겨뤄요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
@@ -2324,9 +2345,18 @@ try{const u=new URL(location.href),c=u.searchParams.get('s');if(c){u.searchParam
   // 깃허브 링크 + 아이폰·아이패드 + 아직 홈 화면 앱이 아닐 때, 2단계에 오른 뒤(잃을 기록이 생긴 뒤) 로그인 기능이 켜지면 보인다
   if(ios&&!STANDALONE&&!off&&/github\.io$/.test(location.hostname)){const t=setInterval(()=>{if((S.stage>=1||S.stars>0)&&!$('accRow').hidden){$('a2h').hidden=false;clearInterval(t)}},3000)}}
 // 로그인 전: 가입 창을 연다. 로그인 뒤: 홈 화면에 추가하고 같은 아이디로 로그인하는 방법
-$('a2hGo').onclick=()=>{if(!accId){accSet('up');$('accD').hidden=false;$('acId').focus();return}
+$('a2hGo').onclick=()=>{if(bip){const p=bip;bip=null;p.prompt();p.userChoice.then(r=>{$('a2h').hidden=true;if(r.outcome==='accepted')toast('설치했어요! 홈 화면의 편의점 키우기 아이콘으로 열어요')}).catch(()=>{});return}if(!accId){accSet('up');$('accD').hidden=false;$('acId').focus();return}
   showInfo('홈 화면에 추가하기',`<li>사파리 아래쪽 <b>⋯</b> 버튼이나 <b>공유</b> 버튼을 눌러요</li><li>목록을 내려 <b>홈 화면에 추가</b> → <b>추가</b>를 눌러요</li><li>홈 화면의 <b>편의점 키우기</b> 아이콘으로 열고, 아이디 <b>${accId.replace(/[^a-z0-9]/g,'')}</b>로 로그인하면 기록이 그대로 이어져요</li>`,$('a2hGo'))};
 $('a2hX').onclick=()=>{$('a2h').hidden=true;try{localStorage.setItem(KEY+'-a2h','off')}catch(e){}};
+// v35 홈 화면 앱(깃허브 링크): 앱 정보(manifest)와 서비스 워커(sw.js — 늘 새 파일 먼저, 인터넷이 끊기면 저장해 둔 화면)를 붙인다.
+// 크롬(안드로이드·PC)이 설치할 수 있다고 알려 주면 1단계부터 '설치하기' 칸을 띄운다. 아이폰은 위의 '홈 화면에 추가' 안내 그대로
+const PWA=/github\.io$/.test(location.hostname)||/[?&]pwa\b/.test(location.search);let bip=null;
+if(PWA){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{if(!PWA||STANDALONE)return;e.preventDefault();bip=e;let off=false;try{off=localStorage.getItem(KEY+'-a2h')==='off'}catch(x){}if(off)return;
+  const a=$('a2h');a.dataset.inst='1';$('a2hB').textContent='앱으로 설치하면 바로 열려요';$('a2hS').textContent='홈 화면 아이콘으로 열어요 · 기록은 그대로예요';$('a2hGo').textContent='설치하기';
+  const t=setInterval(()=>{if(!bip)return clearInterval(t);if(S.stage>=1||S.reb>0){a.hidden=false;clearInterval(t)}},2000)});
+addEventListener('appinstalled',()=>{bip=null;$('a2h').hidden=true});
 // claude.ai 링크로 열었을 때만: 계정에 저장(폰·PC 이어하기)하고 순위를 보여 준다
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
@@ -2369,7 +2399,7 @@ function accUi(){
   const on=!!accId;$('acc').textContent=on?'내 계정':'로그인';$('accGo').textContent=on?'내 계정':'로그인';
   $('accTx').textContent=on?`로그인 중 · 아이디 ${accId}`:'로그인하면 폰·PC에서 이어서 해요';
   if(!on)$('saveSt').textContent='이 기기에만 저장돼요 · 로그인하면 폰·PC에서 이어서 해요';
-  $('a2hB').textContent=on?'홈 화면에 추가하면 앱처럼 열려요':'가입하면 기록이 안전해요';$('a2hS').textContent=on?'홈 화면 아이콘에서 같은 아이디로 로그인하면 이어서 해요':'오래 안 열면 사파리가 기록을 지울 수 있어요';$('a2hGo').textContent=on?'방법 보기':'가입하기';
+  if(!$('a2h').dataset.inst){$('a2hB').textContent=on?'홈 화면에 추가하면 앱처럼 열려요':'가입하면 기록이 안전해요';$('a2hS').textContent=on?'홈 화면 아이콘에서 같은 아이디로 로그인하면 이어서 해요':'오래 안 열면 사파리가 기록을 지울 수 있어요';$('a2hGo').textContent=on?'방법 보기':'가입하기';}
 }
 function accSet(m){
   accMode=m;const f=m==='in'||m==='up';
