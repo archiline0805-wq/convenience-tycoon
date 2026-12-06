@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#090d24">
+<title>편의점 키우기 · 관리자</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090d24;--panel:#141a3e;--sunk:#1a2150;--line:#262f62;--ink:#f3f5ff;--soft:#a5aed6;--gold:#ffc83d;--blue:#4b7bff;--red:#ff6b6b;--green:#2fd4a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,.num,button{font-family:Jua,system-ui,sans-serif;font-weight:400}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;flex:1 1 auto}
+header a{color:var(--soft);font-size:14px}
+#who{color:var(--soft);font-size:14px}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border-radius:18px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;margin:28px 0 6px}h2 small{font:14px system-ui,sans-serif;color:var(--soft);margin-inline-start:6px}
+.ds{color:var(--soft);font-size:14px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--ink);font:16px system-ui,sans-serif}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;cursor:pointer;touch-action:manipulation}
+button.ghost{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+button.warn{background:#5a1f2b;color:#ffd6d6}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:22px;margin:10px 0 0;color:var(--gold);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--panel);border-radius:16px;padding:14px}
+.stat .num{display:block;font-size:30px;line-height:1.1;color:var(--gold)}
+.stat small{color:var(--soft);font-size:13px}
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden;font-size:14px}
+.tbl th,.tbl td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{color:var(--soft);font-weight:400;background:var(--sunk)}
+.tblw{overflow-x:auto;border-radius:16px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:10px 0}
+.tools select{width:auto}
+.pl{display:grid;gap:8px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--panel);border-radius:16px;padding:12px 14px}
+.p .nm{font:18px/1.3 Jua,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .nm small{font:12px system-ui,sans-serif;color:var(--soft);margin-inline-start:6px}
+.p .meta{grid-column:1;color:var(--soft);font-size:13px}
+.p .acts{grid-column:2;grid-row:1/span 2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.p .acts button{min-height:40px;padding:6px 12px;font-size:15px}
+.p.ban{outline:2px solid #5a1f2b}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:#5a1f2b;color:#ffd6d6;font:12px/1.6 system-ui,sans-serif;margin-inline-start:6px;vertical-align:2px}
+.empty{color:var(--soft);padding:12px 0}
+#appM{position:sticky;bottom:0;margin:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+@media(max-width:560px){.p{grid-template-columns:1fr}.p .acts{grid-column:1;grid-row:auto;justify-content:flex-start}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}.tools select{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>편의점 키우기 · 관리자</h1><span id="who"></span><button class="ghost" id="out" type="button" hidden>로그아웃</button><a href="./">게임으로</a></header>
+<main>
+  <section class="card" id="login" aria-labelledby="lgT">
+    <h2 id="lgT" style="margin-top:0">관리자 로그인</h2>
+    <p class="ds">게임에서 쓰는 아이디·비밀번호로 로그인해요. 이 창을 닫으면 로그아웃돼요(게임 로그인과는 따로예요).</p>
+    <form id="lgF" autocomplete="on">
+      <label for="lgId">아이디</label><input id="lgId" name="username" autocomplete="username" inputmode="latin" autocapitalize="none" spellcheck="false" maxlength="12" required>
+      <label for="lgPw">비밀번호</label><input id="lgPw" name="password" type="password" autocomplete="current-password" required>
+      <p style="margin:16px 0 0"><button id="lgGo" type="submit">로그인</button></p>
+      <p class="msg" id="lgM" role="status"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <h2>처음 온 날별 재접속 <small>최근 14일</small></h2>
+    <p class="ds">D1 = 처음 온 다음 날에 다시 온 비율 · D3 = 3일 뒤 · D7 = 7일 뒤. 12월 7일 전에 처음 온 사람은 처음·마지막 날만 알아서 실제보다 낮게 나와요.</p>
+    <div class="tblw"><table class="tbl" id="coh"></table></div>
+
+    <h2>플레이어 <small id="pn"></small></h2>
+    <p class="ds">'순위에서 지우기'는 순위 기록만 지워요(다시 접속하면 새로 생겨요). '정지'는 순위 기록을 지우고 다시 올리지 못하게 막아요. 게임 기록(저장)은 건드리지 않아요.</p>
+    <div class="tools"><input id="q" type="search" placeholder="닉네임이나 아이디 앞자리로 찾기" aria-label="플레이어 찾기"><select id="sort" aria-label="정렬"><option value="last">마지막 접속순</option><option value="we">이번 주 번 돈순</option><option value="stage">단계순</option><option value="first">처음 온 순</option></select><button class="ghost" id="reload" type="button">새로고침</button></div>
+    <div class="pl" id="list"></div>
+
+    <h2>정지한 사람 <small id="bn"></small></h2>
+    <div class="pl" id="bans"></div>
+    <p class="msg" id="appM" role="status"></p>
+  </section>
+</main>
+<script>
+{
+// 관리자 고유 번호(아이디 bless2002). 실제 권한은 Firebase 보안 규칙이 이 번호로만 준다 — 이 화면은 보여 주기만 한다
+const ADMIN='9bh38NAyglQX6tcgEe2LtsgqHLJ3',PROJ='convenience-tycoon';
+const FB={apiKey:'AIzaSyDh4xXNN0-eFwFd2ckhWkA-yA1SVi2NVPQ',authDomain:'convenience-tycoon.firebaseapp.com',projectId:PROJ,appId:'1:827082007418:web:5215b575fda69ae376ecc3'};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const kst=t=>new Date(Date.parse(t)+9*3600e3).toISOString().slice(0,10),addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const today=()=>kst(new Date().toISOString());
+const monday=()=>{const d=today(),w=(new Date(d).getUTCDay()+6)%7;return addD(d,-w)};
+const U=['','만','억','조','경','해','자','양'];
+const fmt=n=>{n=Math.floor(+n||0);if(n<1e4)return n.toLocaleString('ko-KR');let i=0;while(n>=1e4&&i<U.length-1){n/=1e4;i++}return(n<100?Math.floor(n*10)/10:Math.floor(n)).toLocaleString('ko-KR')+U[i]};
+
+// 데이터 다루기: 순위 기록은 누구나 읽을 수 있어 REST로 읽고(처음·마지막 날이 함께 옴), 지우기·정지는 관리자 로그인으로
+function makeApi(){
+  let app=null,auth=null,db=null;
+  const V='https://www.gstatic.com/firebasejs/12.6.0/',ld=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=V+u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  const init=async()=>{if(app)return;await ld('firebase-app-compat.js');await Promise.all([ld('firebase-auth-compat.js'),ld('firebase-firestore-compat.js')]);
+    app=firebase.initializeApp(FB,'admin');auth=app.auth();await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);db=app.firestore()};
+  return{
+    async current(){await init();return new Promise(ok=>{const un=auth.onAuthStateChanged(u=>{un();ok(u?u.uid:'')})})},
+    async login(id,pw){await init();return(await auth.signInWithEmailAndPassword(id+'@convenience-tycoon.firebaseapp.com',pw)).user.uid},
+    async logout(){await init();await auth.signOut()},
+    async list(){const out=[];let tok='';do{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/scores?pageSize=300${tok?'&pageToken='+encodeURIComponent(tok):''}`).then(r=>r.json());
+      if(r.error)throw new Error(r.error.message);for(const x of r.documents||[])out.push(x);tok=r.nextPageToken||''}while(tok);return out},
+    async bans(){await init();return(await db.collection('bans').get()).docs.map(d=>({uid:d.id,...d.data()}))},
+    async del(uid){await init();await db.doc('scores/'+uid).delete()},
+    async ban(uid,nick){await init();await db.doc('bans/'+uid).set({nick:String(nick||'').slice(0,12),t:Date.now()});await db.doc('scores/'+uid).delete()},
+    async unban(uid){await init();await db.doc('bans/'+uid).delete()}};
+}
+const API=window.__adminMock||makeApi();
+
+let rows=[],bans=[];
+const val=v=>!v?undefined:'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:'doubleValue' in v?v.doubleValue:undefined;
+function parse(docs){const wk=monday();return docs.map(x=>{const f={};for(const k in x.fields||{})f[k]=val(x.fields[k]);
+  const first=kst(x.createTime),last=kst(x.updateTime),days=new Set();
+  if(/^\d{4}-\d\d-\d\d$/.test(f.ld||'')&&/^[01]+$/.test(f.ds||''))[...f.ds].forEach((c,i)=>{if(c==='1')days.add(addD(f.ld,i-f.ds.length+1))});
+  days.add(first);days.add(last);const lastD=[...days].sort().pop();
+  return{uid:x.name.split('/').pop(),nick:f.nick||'',stage:f.stage||0,stars:f.stars||0,we:f.wk===wk?f.we||0:0,first,last:lastD,days,n60:f.ds?[...f.ds].filter(c=>c==='1').length:0}})}
+
+function drawStats(){
+  const t=today(),old=rows.filter(r=>r.first<t),back=old.filter(r=>r.last>r.first).length,pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  const S=[['플레이어',rows.length+'명','순위 기록이 있는 사람'],['오늘 온 사람',rows.filter(r=>r.days.has(t)).length+'명',t],
+    ['최근 7일',rows.filter(r=>r.last>addD(t,-7)).length+'명','한 번이라도 온 사람'],['다시 온 비율',pct(back,old.length),`어제까지 처음 온 ${old.length}명 중 ${back}명이 다른 날 또 옴`]];
+  $('stats').innerHTML=S.map(s=>`<div class="stat"><small>${s[0]}</small><span class="num">${s[1]}</span><small>${esc(s[2])}</small></div>`).join('');
+  const coh={};for(const r of rows)(coh[r.first]=coh[r.first]||[]).push(r);
+  const ds=Object.keys(coh).sort().reverse().slice(0,14),cell=(g,d,n)=>addD(d,n)>t?'<td>-</td>':`<td>${pct(g.filter(r=>r.days.has(addD(d,n))).length,g.length)} <small style="color:var(--soft)">${g.filter(r=>r.days.has(addD(d,n))).length}/${g.length}</small></td>`;
+  $('coh').innerHTML='<thead><tr><th scope="col">처음 온 날</th><th scope="col">인원</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D7</th></tr></thead><tbody>'
+    +(ds.length?ds.map(d=>`<tr><th scope="row">${+d.slice(5,7)}월 ${+d.slice(8)}일</th><td>${coh[d].length}명</td>${cell(coh[d],d,1)}${cell(coh[d],d,3)}${cell(coh[d],d,7)}</tr>`).join(''):'<tr><td colspan="5">아직 기록이 없어요</td></tr>')+'</tbody>';
+}
+function pRow(r,isBan){
+  const nm=r.nick?esc(r.nick):'(이름 없음)',id=esc(r.uid.slice(0,6));
+  const meta=isBan?`정지한 날 ${r.t?kst(new Date(r.t).toISOString()):'-'}`:`${r.stage}단계 · 별 ${r.stars} · 이번 주 ${fmt(r.we)}원 · 처음 ${r.first.slice(5)} · 마지막 ${r.last.slice(5)}${r.n60?` · 최근 60일 중 ${r.n60}일`:''}`;
+  const acts=isBan?`<button class="ghost" type="button" data-a="unban" data-u="${esc(r.uid)}">정지 풀기</button>`
+    :`<button class="ghost" type="button" data-a="del" data-u="${esc(r.uid)}">순위에서 지우기</button><button class="warn" type="button" data-a="ban" data-u="${esc(r.uid)}">정지</button>`;
+  return`<div class="p${isBan?' ban':''}"><div class="nm">${nm}<small>${id}</small>${isBan?'<span class="tag">정지</span>':''}</div><div class="meta">${meta}</div><div class="acts">${acts}</div></div>`}
+function drawList(){
+  const q=$('q').value.trim().toLowerCase(),s=$('sort').value,bs=new Set(bans.map(b=>b.uid));
+  const L=rows.filter(r=>!bs.has(r.uid)&&(!q||r.nick.toLowerCase().includes(q)||r.uid.toLowerCase().startsWith(q)))
+    .sort((a,b)=>s==='we'?b.we-a.we:s==='stage'?b.stage-a.stage||b.stars-a.stars:s==='first'?a.first.localeCompare(b.first):b.last.localeCompare(a.last));
+  $('pn').textContent=q?`${L.length}명 찾음`:`${L.length}명`;
+  $('list').innerHTML=L.length?L.map(r=>pRow(r,false)).join(''):'<p class="empty">찾는 플레이어가 없어요</p>';
+  $('bn').textContent=`${bans.length}명`;
+  $('bans').innerHTML=bans.length?bans.map(b=>pRow(b,true)).join(''):'<p class="empty">정지한 사람이 없어요</p>';
+}
+async function load(){
+  $('appM').textContent='불러오는 중이에요…';
+  try{const [d,b]=await Promise.all([API.list(),API.bans().catch(()=>null)]);rows=parse(d);bans=(b||[]).sort((x,y)=>(y.t||0)-(x.t||0));drawStats();drawList();
+    $('appM').textContent=b?`${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}에 불러왔어요`:'정지 목록을 읽을 권한이 없어요 · 관리자 규칙이 게시됐는지 확인해 주세요'}
+  catch(e){$('appM').textContent='불러오지 못했어요 · 잠시 뒤 새로고침을 눌러 주세요'}
+}
+function show(uid){const ok=uid===ADMIN;$('login').hidden=ok;$('app').hidden=!ok;$('out').hidden=!ok;$('who').textContent=ok?'관리자 bless2002':'';if(ok)load();else $('lgId').focus()}
+
+$('lgF').onsubmit=async e=>{e.preventDefault();const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;
+  if(!/^[a-z0-9]{4,12}$/.test(id)){$('lgM').textContent='아이디는 영어 소문자·숫자 4~12자예요';return}
+  if(!pw){$('lgM').textContent='비밀번호를 넣어 주세요';return}
+  $('lgGo').disabled=true;$('lgM').textContent='로그인 중이에요…';
+  try{const uid=await API.login(id,pw);$('lgPw').value='';if(uid!==ADMIN){await API.logout();$('lgM').textContent='관리자 아이디가 아니에요';return}$('lgM').textContent='';show(uid)}
+  catch(x){$('lgM').textContent=/network/i.test(x&&x.code||'')?'인터넷 연결을 확인해 주세요':'아이디나 비밀번호가 맞지 않아요'}
+  finally{$('lgGo').disabled=false}};
+$('out').onclick=async()=>{await API.logout();rows=[];bans=[];$('list').innerHTML='';show('')};
+$('reload').onclick=load;$('q').oninput=drawList;$('sort').onchange=drawList;
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+  const uid=b.dataset.u,a=b.dataset.a,r=rows.find(x=>x.uid===uid)||bans.find(x=>x.uid===uid)||{},nm=r.nick||'(이름 없음)';
+  const ask={del:`'${nm}'의 순위 기록을 지울까요?\n게임 기록은 그대로이고, 다시 접속하면 순위에 새로 올라와요.`,ban:`'${nm}'을(를) 정지할까요?\n순위에서 지우고, 풀어 줄 때까지 순위에 다시 올리지 못해요. 게임은 계속할 수 있어요.`,unban:`'${nm}'의 정지를 풀까요?`}[a];
+  if(!ask||!confirm(ask))return;b.disabled=true;
+  try{if(a==='del')await API.del(uid);else if(a==='ban')await API.ban(uid,r.nick);else await API.unban(uid);
+    await load();$('appM').textContent={del:`'${nm}' 순위 기록을 지웠어요`,ban:`'${nm}'을(를) 정지했어요`,unban:`'${nm}' 정지를 풀었어요`}[a]}
+  catch(x){b.disabled=false;$('appM').textContent=x&&x.code==='permission-denied'?'권한이 없어요 · 관리자 아이디로 다시 로그인해 주세요':'처리하지 못했어요 · 잠시 뒤 다시 해 주세요'}});
+API.current().then(show).catch(()=>show(''));
+}
+</script>
+</body>
+</html>

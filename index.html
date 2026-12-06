@@ -747,7 +747,7 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
     <section class="panel" id="p-goal" role="tabpanel" aria-label="목표" hidden><h3>오늘의 미션</h3><div id="dm" style="margin:8px 0 14px"></div><h3>도전 목표</h3><div id="goals" style="margin-top:8px"></div><details class="gdone" id="gDoneW" hidden><summary id="gDoneS"></summary><div id="goalsDone"></div></details><h3 style="margin-top:18px">손님 도감 <button class="info" type="button" data-info="vip" aria-label="손님 도감 설명">i</button></h3><p class="ds" id="vipSum" style="margin:2px 4px 0"></p><div class="vgrid" id="vip"></div></section>
     <section class="panel" id="p-set" role="tabpanel" aria-label="설정" hidden>
       <h3>쿠폰</h3><form class="nickrow" id="cpF" novalidate><input id="cpIn" maxlength="20" placeholder="쿠폰 번호" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="쿠폰 번호"><button class="buy sm" type="submit">받기</button></form><p class="ds cpSt" id="cpSt" role="status" aria-live="polite"></p>
-      <h3>계정·저장</h3><div class="setbox"><div class="nickrow" id="accRow" hidden><span id="accTx"></span><button class="buy sm" id="accGo" type="button">로그인</button></div><div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="acc" type="button" hidden>로그인</button><button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div></div>
+      <h3>계정·저장</h3><div class="setbox"><div class="nickrow" id="accRow" hidden><span id="accTx"></span><button class="buy sm" id="accGo" type="button">로그인</button></div><div class="foot"><span id="saveSt">이 기기에 저장돼요</span><span><button class="link" id="acc" type="button" hidden>로그인</button><a class="link" id="admLink" href="admin.html" hidden>관리자</a> <button class="link" id="code" type="button">저장 코드</button> <button class="link" id="snd" type="button">소리 끄기</button> <button class="link" id="reset" type="button">처음부터 다시</button></span></div></div>
       <h3>순위</h3>
       <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
       <p class="ds"><span id="rankSt">순위를 불러오는 중이에요…</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
@@ -2061,7 +2061,9 @@ function pushScore(force){
   if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<scoreGap))return;actMark();
   const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0,ld:S.act.d,ds:S.act.s},k=JSON.stringify(sc);if(k===lastScore)return;
   lastScore=k;lastScoreT=Date.now();
-  scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}});
+  scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}
+    // v37 관리자가 정지한 계정(bans/{uid})은 규칙이 순위 쓰기를 막는다 → 다시 시도하지 않고 안내
+    else if(e&&e.code==='permission-denied'&&fbA&&fbA.currentUser){canRank=false;$('rankSt').textContent='이 계정은 순위에 올라가지 않아요'}});
 }
 // 지난주 순위 보상 창: 다른 창이 없고 손을 뗀 지 1.5초 지났을 때 띄운다(받기 전엔 다시 뜸)
 function wrCheck(){if(!wrPend||!$('order').hidden||performance.now()-lastTap<1500||goalBusy()||![...document.querySelectorAll('.dlg')].every(d=>d.hidden))return;
@@ -2399,7 +2401,7 @@ const accErr=e=>{const c=e&&e.code||'';return /already-in-use/.test(c)?'이미 �
   :/too-many-requests/.test(c)?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요'
   :/network/.test(c)?'인터넷 연결을 확인해 주세요':'지금은 안 돼요. 조금 뒤 다시 해 주세요'};
 function accUi(){
-  const on=!!accId;$('acc').textContent=on?'내 계정':'로그인';$('accGo').textContent=on?'내 계정':'로그인';
+  const on=!!accId;$('admLink').hidden=accId!=='bless2002';$('acc').textContent=on?'내 계정':'로그인';$('accGo').textContent=on?'내 계정':'로그인';
   $('accTx').textContent=on?`로그인 중 · 아이디 ${accId}`:'로그인하면 폰·PC에서 이어서 해요';
   if(!on)$('saveSt').textContent='이 기기에만 저장돼요 · 로그인하면 폰·PC에서 이어서 해요';
   if(!$('a2h').dataset.inst){$('a2hB').textContent=on?'홈 화면에 추가하면 앱처럼 열려요':'가입하면 기록이 안전해요';$('a2hS').textContent=on?'홈 화면 아이콘에서 같은 아이디로 로그인하면 이어서 해요':'오래 안 열면 사파리가 기록을 지울 수 있어요';$('a2hGo').textContent=on?'방법 보기':'가입하기';}
