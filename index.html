@@ -2107,7 +2107,7 @@ $('cpF').addEventListener('submit',async e=>{
   if(!(window.crypto&&crypto.subtle)){st.textContent='이 화면에서는 쿠폰을 쓸 수 없어요';return}
   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cvs:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join(''),c=CPN[h];
   if(!c){st.textContent='없는 쿠폰 번호예요';return}
-  S.gem+=c.gem;SFX.win();draw();save(true);st.textContent=`보석 +${c.gem}개를 받았어요 · 지금 ${fmt(S.gem)}개`;toast(`쿠폰 · 보석 +${c.gem}`);
+  $('cpIn').value='';S.gem+=c.gem;SFX.win();draw();save(true);st.textContent=`보석 +${c.gem}개를 받았어요 · 지금 ${fmt(S.gem)}개`;toast(`쿠폰 · 보석 +${c.gem}`);
 });
 $('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',newGame);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD','mgD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
