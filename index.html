@@ -674,6 +674,10 @@ body:has(.dlg:not([hidden])) .tostore{display:none}
 .mset.on{border-color:#ffc83d;background:radial-gradient(120% 80% at 0% 0%,#ffc83d2e,#0000 70%),var(--sunk)}
 .mset.on .sh b{color:light-dark(#8a5f00,#ffd56b)}
 @media(max-width:359px){.mset .mf{width:34px;height:40px}.mset .mf svg{width:26px;height:38px}}
+
+/* v33 처음 온 사람: 1단계 전에는 보석 단추·이벤트 카드를 숨겨 첫 업그레이드가 첫 화면에 보이게 */
+body.nb0 .gbtn,body.nb0 .evrow{display:none}
+body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
 </style>
 </head>
 <body>
@@ -1417,11 +1421,16 @@ function drawDm(){
   return rd;
 }
 // 처음 온 사람에게 다음 할 일을 가게 위 말풍선으로 알려 준다(새 출발 뒤에는 안 함)
+// v33 처음 온 사람(첫 가게, 1단계 전): 보석 단추·이벤트 카드·매니저 빨간 점을 미뤄 첫 화면을 '누르기 → 알바생'에 모은다. 깃허브 가입 권유 창은 첫 레벨 카드를 고른 뒤(약 1분, 새 기기로 이어 하려는 사람도 곧 보게)
+const nb0=()=>!S.reb&&S.stage<1;
 function guide(){
-  const g=S.reb?'':S.taps<1?'가게를 눌러 계산하세요!':!n('staff')?(S.money>=10?'업그레이드에서 알바생을 고용하세요!':'10원을 모아 알바생을 고용해요!')
-    :!Object.keys(S.ach).length&&ACH.some(achDone)?'목표 탭에서 보상을 받아 보세요!':'';
+  const up1=!S.reb&&S.stage<1&&S.money>=stC(1);
+  const g=S.reb?'':S.taps<1?'가게를 눌러 계산하세요!':!n('staff')?(S.money>=10?'↓ 아래에서 알바생을 고용하세요!':'10원을 모아 알바생을 고용해요!')
+    :!Object.keys(S.ach).length&&ACH.some(achDone)?'목표 탭에서 보상을 받아 보세요!':up1?'다음 단계로 가게를 키울 수 있어요!':'';
   const h=$('hint');if(h.textContent!==g)h.textContent=g;h.hidden=!g;
   const b=$('buy0');if(b)b.classList.toggle('pulse',!S.reb&&!n('staff')&&S.money>=10);
+  const u=$('up');if(u)u.classList.toggle('pulse',up1);
+  document.body.classList.toggle('nb0',nb0());
 }
 function openOrder(c){
   ordC=c;ordLeft=6;
@@ -1489,7 +1498,7 @@ function drawMgBtns(){
   const fr=S.mf!==ymd(0),a=$('mgB1'),t=fr?'오늘의 무료 뽑기':S.mk>0?`뽑기권으로 뽑기 · ${S.mk}장`:'1번 뽑기 · 보석 10';
   if(a.textContent!==t)a.textContent=t;a.disabled=!mgCan(1);$('mgB10').disabled=!mgCan(10);
   const p=`보석 ${fmt(S.gem)} · 전설 확정까지 ${PITY-S.mp}번 · 하루 한 번 무료`;if($('mgPity').textContent!==p)$('mgPity').textContent=p;
-  $('mgrDot').hidden=!(fr||S.mk>0);
+  $('mgrDot').hidden=!(fr||S.mk>0)||nb0();
 }
 // 1명 뽑기: 등급(위에서부터 신화 0.5·전설 2·영웅 8·희귀 28%, 나머지 일반. 50번째는 전설 이상) → 그 등급에서 한 명
 function mgOne(min){
@@ -2299,7 +2308,7 @@ function accSet(m){
 // 로그인 안 한 사람에게 하루 한 번 가입·로그인을 먼저 권한다(다른 창이 없고 가게를 누르는 중이 아닐 때)
 function accHi(){
   let d='';try{d=localStorage.getItem(KEY+'-accAsk')}catch(e){}if(d===ymd(0))return;
-  const t=setInterval(()=>{if(accId)return clearInterval(t);if([...document.querySelectorAll('.dlg')].some(x=>!x.hidden)||performance.now()-lastTap<1500)return;
+  const t=setInterval(()=>{if(accId)return clearInterval(t);if(!S.reb&&S.stage<1&&S.pk<1||[...document.querySelectorAll('.dlg')].some(x=>!x.hidden)||performance.now()-lastTap<1500)return;
     clearInterval(t);try{localStorage.setItem(KEY+'-accAsk',ymd(0))}catch(e){}accSet('hi');$('accD').hidden=false;$('acHiUp').focus()},1500);
 }
 function accOpen(){accSet(accId?'me':accMode==='up'?'up':'in');$('accD').hidden=false;(accId?$('acOut'):$('acId')).focus()}
