@@ -607,7 +607,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .plv{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0d1230eb}
 .hud{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media(max-width:899px){.tabs{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
-@media(max-width:899px){body:not(:has(.dlg:not([hidden]))) .toast{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,14px)}body:not(:has(.dlg:not([hidden]))) .toast.on{transform:translate(-50%,0)}}
+
 
 /* v29 매니저: 능력치·신화·추천·합성 */
 .mc{position:relative}
@@ -642,6 +642,18 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .setbox{margin:8px 0 6px;padding:10px 12px;border-radius:16px;background:var(--sunk)}
 .setbox .foot{margin:0;padding:0}
 .setbox .nickrow{margin:0 0 8px}
+
+/* v31 알림 자리: 기본은 상단 띠 바로 밑, .lo면 아래 메뉴 바로 위. 창이 열리면 맨 위(흐려진 상단 띠 자리), PC는 머리띠 가운데 빈자리 */
+.toast{top:calc(var(--hudH,72px) + 8px)}
+@media(max-width:899px){
+  .toast.lo{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px)}.toast.lo.on{transform:translate(-50%,0)}
+  body:has(#order:not([hidden])) .toast{top:calc(var(--hudH,72px) + 8px);bottom:auto}
+  .tostore{top:calc(var(--hudH,72px) + 8px);bottom:auto;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+}
+body:has(.dlg:not([hidden])) .toast{top:calc(8px + env(safe-area-inset-top));bottom:auto}
+body:has(.dlg:not([hidden])) .tostore{display:none}
+@media(min-width:900px){.toast,body:has(.dlg:not([hidden])) .toast{top:20px;max-width:min(40vw,440px)}}
+#tap:has(#bst:not([hidden])) .hint{top:108px}
 </style>
 </head>
 <body>
@@ -1340,8 +1352,9 @@ function draw(){
   const dr=drawDm();$('goalDot').hidden=!(ready||dr);$('shopDot').hidden=!$('p-shop').hidden||!ITEMS.some((it,i)=>unlocked(i)&&S.money>=cost(it));drawDeco();drawNight();drawGem();drawLab();drawEvc();drawEv();drawXmc();drawXm();drawPlv();wrCheck();guide();
   if(ITEMS.filter((_,i)=>unlocked(i)).length!==unl)build();
 }
-let toastT=0;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1900)}
+// v31 알림은 마지막으로 누른 자리의 반대쪽에 띄운다(위쪽을 눌렀으면 아래, 아래쪽이면 위). 창이 열려 있거나 주문 칸이 떠 있으면 CSS가 위로 올린다
+let toastT=0,lastPY=innerHeight;addEventListener('pointerdown',e=>{lastPY=e.clientY},{capture:true,passive:true});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.toggle('lo',lastPY<innerHeight*.45||!$('toStore').hidden);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1900)}
 function burst(x,y,v,big){
   const p=document.createElement('div');p.className='pop'+(big?' big':'');p.textContent='+'+fmt(v)+'원';p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1300);
   if(RM)return;const tg=$('cashCoin').getBoundingClientRect(),dx=tg.left+tg.width/2-x,dy=tg.top+tg.height/2-y;
@@ -1379,7 +1392,7 @@ function openOrder(c){
   const ids=[c.ord,...PROD.map(p=>p.id).filter(id=>id!==c.ord).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
   $('opts').innerHTML=ids.map(id=>`<button class="opt" type="button" data-o="${id}">${icon(id)}${PROD.find(p=>p.id===id).name}</button>`).join('');
   c.bub.innerHTML=`<rect x="-19" y="-88" width="38" height="38" rx="11" fill="#fff" stroke="#ff5a3c" stroke-width="2.2"/><path d="M-4 -51l4 5l4-5z" fill="#ff5a3c"/>${icon(c.ord).replace('<svg ','<svg x="-17" y="-86" width="34" height="34" ')}`;
-  c.bub.setAttribute('visibility','visible');$('order').hidden=false;toast('주문 손님이 왔어요! 찾는 물건을 골라 주세요');SFX.ev();
+  c.bub.setAttribute('visibility','visible');$('order').hidden=false;SFX.ev();
 }
 function closeOrder(okv,x,y){
   const c=ordC;if(!c)return;ordC=null;$('order').hidden=true;
@@ -1937,9 +1950,9 @@ function tapAt(x,y,kb){
 }
 function buyItem(i){
   const it=ITEMS[i],q=bulk(it);if(S.money<q.tot)return false;
-  const k0=n(it.id),add=gainOf(it,q.cnt);S.money-=q.tot;S.own[it.id]=k0+q.cnt;S.buys+=q.cnt;const k=n(it.id);
+  const k0=n(it.id);S.money-=q.tot;S.own[it.id]=k0+q.cnt;S.buys+=q.cnt;const k=n(it.id);
   const key=it.id==='staff'?'':it.id==='shelf'?(k0<1?'shelf':k0<3&&k>=3?'shelf3':''):it.id==='parcel'?(k0<6?'parcel':''):k0===0?it.id:'';
-  toast(bonus(k)>bonus(k0)?`${it.name} ${k}개 달성! 수입 ×${r2(bonus(k)/bonus(k0))}`:`${it.name} Lv.${k}! 초당 +${fmtRate(add)}원`);
+  if(bonus(k)>bonus(k0))toast(`${it.name} ${k}개 달성! 수입 ×${r2(bonus(k)/bonus(k0))}`);
   SFX.buy();if(key||tier(k)!==tier(k0)||it.id==='staff'&&k0<3)rebuild(key);draw();save();return true;
 }
 // 꾹 누르면 0.4초 뒤부터 점점 빠르게 연달아 산다(돈이 모자라거나 손을 떼면 멈춤)
@@ -2081,9 +2094,13 @@ $('decoB').onclick=()=>showP('deco');
 // 가게가 화면 밖일 때(폰에서 아래로 내렸을 때) 황금·특별 손님이나 이벤트가 오면 '가게로' 버튼을 띄운다
 let storeVis=true;new IntersectionObserver(es=>{storeVis=es[0].isIntersecting}).observe($('tap'));
 let storeSeen=true;new IntersectionObserver(es=>{storeSeen=es[0].isIntersecting},{threshold:.2}).observe($('tap'));
+const seenToast=t=>{if(storeSeen)toast(t)};
+// '가게로' 단추는 이유(황금 손님·이벤트…)가 새로 생기고 6초 동안만 띄운다(이벤트 내내 글을 가리지 않게)
+let tsWhy='',tsAt=0;
 function drawToStore(){
-  const why=cust.some(c=>c.gold)?'황금 손님':cust.some(c=>c.vip)?'특별 손님':ev?ev.name:fvT>0?'피버 타임':'';
-  const b=$('toStore'),show=!!why&&!storeSeen&&$('order').hidden,t=why+' · 가게로 ↑';b.hidden=!show;if(show&&b.textContent!==t)b.textContent=t;
+  const why=cust.some(c=>c.gold)?'황금 손님':cust.some(c=>c.vip)?'특별 손님':cust.some(c=>c.gift)?(sea()?sea().it:'선물')+' 손님':ev?ev.name:fvT>0?'피버 타임':'';
+  if(why!==tsWhy){tsWhy=why;tsAt=Date.now()}
+  const b=$('toStore'),show=!!why&&!storeSeen&&$('order').hidden&&Date.now()-tsAt<6000,t=why+' · 가게로 ↑';b.hidden=!show;if(show&&b.textContent!==t)b.textContent=t;
 }
 // PC: 스페이스바로도 계산(꾹 눌러 반복은 무시). 단추·글 칸에 포커스가 있거나 창이 떠 있으면 원래대로
 addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t!==document.body&&t!==document.documentElement)return;
@@ -2132,14 +2149,14 @@ function frame(now){
   const g=perSec()*evM('auto')*raw*(fvT>0?1+BX('fvAuto'):1);if(g>0)earn(g);
   const bus=ev&&ev.on==='auto';
   spawnT-=dt;if(spawnT<=0&&cust.length<Math.min(7,1+Math.floor(Math.log2(1+perSec())))+(bus?4:0)){addCust(false);spawnT=bus?.5:1.5}
-  if(S.taps>=10&&(goldT-=dt)<=0&&!cust.some(c=>c.gold)){addCust(true);goldT=(60+Math.random()*60)/(1+.25*cl('g2')+T('goldF')+BX('goldF'))/(aIs('tour')?2:1);toast('황금 손님이 왔어요! 왕관 쓴 손님을 눌러 보세요');SFX.ev()}
+  if(S.taps>=10&&(goldT-=dt)<=0&&!cust.some(c=>c.gold)){addCust(true);goldT=(60+Math.random()*60)/(1+.25*cl('g2')+T('goldF')+BX('goldF'))/(aIs('tour')?2:1);seenToast('황금 손님이 왔어요! 왕관 쓴 손님을 눌러 보세요');SFX.ev()}
   // 손님 이벤트: 첫 번째는 1.5~2.5분 뒤, 그다음은 3~5분마다
   if(ev){ev.left-=gap;if(ev.left<=0){ev=null;$('evb').hidden=true;wx('')}else setT($('evb'),`${ev.name}! ${ev.ds} · ${Math.ceil(ev.left)}초`)}
-  else if(S.taps>=10&&(evT-=dt)<=0){ev=Object.assign({},pick(EVENTS.filter(e=>e.k!=='wx'||S.stage<7)));ev.left=ev.sec*(1+.3*cl('e2')+T('evT'));if(ev.k==='wx'){const w=new Date().getMonth(),sn=w===11||w<2;ev.name=sn?'눈 오는 날':'비 오는 날';wx(sn?'snow':'rain')}S.evs++;evT=(180+Math.random()*120)/tx('evF')/(1+BX('evF'));$('evb').hidden=false;toast(`${ev.name} 이벤트! ${ev.ds}`);SFX.ev();save()}
+  else if(S.taps>=10&&(evT-=dt)<=0){ev=Object.assign({},pick(EVENTS.filter(e=>e.k!=='wx'||S.stage<7)));ev.left=ev.sec*(1+.3*cl('e2')+T('evT'));if(ev.k==='wx'){const w=new Date().getMonth(),sn=w===11||w<2;ev.name=sn?'눈 오는 날':'비 오는 날';wx(sn?'snow':'rain')}S.evs++;evT=(180+Math.random()*120)/tx('evF')/(1+BX('evF'));$('evb').hidden=false;seenToast(`${ev.name} 이벤트! ${ev.ds}`);SFX.ev();save()}
   if(evOn()){const e=eps();if(e)evAdd(e*raw)}
   if(S.taps>=10&&(ordT-=dt)<=0&&!cust.some(c=>c.ord)&&cust.length<9){addCust(false);cust[cust.length-1].ord=pick(PROD).id;ordT=(45+Math.random()*30)/(aIs('office')?2:1)}
-  if(S.taps>=10&&(vipT-=dt)<=0&&!cust.some(c=>c.vip)&&cust.length<9){const pool=VIP.filter(v=>!S.vip[v.id]);addCust(false,pool.length&&Math.random()<.75?pick(pool):pick(VIP));vipT=(120+Math.random()*120)/(1+.5*cl('v3')+T('vipF'))/(aIs('tour')?2:1);toast('특별한 손님이 왔어요! 머리 위 ! 표시 손님을 눌러 보세요');SFX.ev()}
-  if(sea()&&S.taps>=10&&(giftT-=dt)<=0&&!cust.some(c=>c.gift)&&cust.length<9){addCust(false,null,true);giftT=80+Math.random()*60;toast(sea().come);SFX.ev()}
+  if(S.taps>=10&&(vipT-=dt)<=0&&!cust.some(c=>c.vip)&&cust.length<9){const pool=VIP.filter(v=>!S.vip[v.id]);addCust(false,pool.length&&Math.random()<.75?pick(pool):pick(VIP));vipT=(120+Math.random()*120)/(1+.5*cl('v3')+T('vipF'))/(aIs('tour')?2:1);seenToast('특별한 손님이 왔어요! 머리 위 ! 표시 손님을 눌러 보세요');SFX.ev()}
+  if(sea()&&S.taps>=10&&(giftT-=dt)<=0&&!cust.some(c=>c.gift)&&cust.length<9){addCust(false,null,true);giftT=80+Math.random()*60;seenToast(sea().come);SFX.ev()}
   if(fvT>0)fvT=Math.max(0,fvT-gap);else fv=Math.max(0,fv-.15*raw);
   bw($('fvBar'),fvT>0?fvT/fvD():fv);$('fever').classList.toggle('on',fvT>0);$('fever').classList.toggle('idle',!fvT&&!fv);
   if(ordC){ordLeft-=gap;if(ordLeft<=0)closeOrder(null);else bw($('ordBar'),ordLeft/6)}
