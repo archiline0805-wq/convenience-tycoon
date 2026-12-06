@@ -678,6 +678,28 @@ body:has(.dlg:not([hidden])) .tostore{display:none}
 /* v33 처음 온 사람: 1단계 전에는 보석 단추·이벤트 카드를 숨겨 첫 업그레이드가 첫 화면에 보이게 */
 body.nb0 .gbtn,body.nb0 .evrow{display:none}
 body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
+
+/* v34 출석 달력 28일 · 납품 예약 · 다음에 오면 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.cal[hidden]{display:none}
+.cal span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:40px;padding:3px 0;border-radius:10px;background:var(--sunk);color:var(--ink);font:13px/1 Jua,sans-serif}
+.cal span b{font:10px/1 Jua,sans-serif;opacity:.55}
+.cal span em{display:flex;align-items:center;font-style:normal;white-space:nowrap}
+.cal span .gem{width:8px;height:8px;margin:0 3px 0 1px}
+.cal span.bigr{background:light-dark(#fff1c9,#ffc83d29);color:light-dark(#6b4a00,#ffd978);font-size:11px}
+.cal span.got{opacity:.38}
+.cal span.now{box-shadow:inset 0 0 0 2px var(--gold)}
+.calx{font-size:13px;margin:8px 0 0}
+#dayG{margin-top:8px}
+@media(max-height:700px){.cal{gap:3px;margin:8px 0 4px}.cal span{min-height:31px;padding:2px 0;gap:1px}}
+#dlvL .goal{text-align:start}
+.nxt{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--sunk);text-align:start}
+.nxt h3{margin:0 0 6px;font:16px/1.2 Jua,sans-serif}
+.nxt ul{margin:0;padding:0;list-style:none}
+.nxt li{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:3px 0;font-size:14px;line-height:1.35}
+.nxt li b{font:14px/1.35 Jua,sans-serif;font-weight:400;margin-inline-start:auto;text-align:end}
+#away .panel,#daily .panel,#dlvD .panel{max-height:calc(100dvh - 32px);overflow-y:auto}
+@media(max-width:499px){.evrow:has(#xmc:not([hidden])) #dlc{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -694,7 +716,7 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
   <div>
     <section class="a2h" id="a2h" aria-label="기록 지키기" hidden><div><b id="a2hB">가입하면 기록이 안전해요</b><small id="a2hS">오래 안 열면 사파리가 기록을 지울 수 있어요</small></div><button class="buy sm" type="button" id="a2hGo">가입하기</button><button class="x" type="button" id="a2hX" aria-label="안내 닫기">×</button></section>
     <section class="exp" id="exp"></section>
-    <div class="evrow"><section class="evc" id="evc" aria-label="주말 이벤트"></section>
+    <div class="evrow"><section class="evc" id="dlc" aria-label="납품 예약"></section><section class="evc" id="evc" aria-label="주말 이벤트"></section>
     <section class="evc" id="xmc" aria-label="크리스마스 이벤트" hidden></section></div>
     <div class="tabs" role="tablist" aria-label="메뉴">
       <button type="button" role="tab" aria-selected="true" aria-controls="p-shop" data-t="shop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5M5 21h14"/></svg><span>업그레이드</span><i class="dot" id="shopDot" hidden></i></button>
@@ -722,8 +744,8 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="tostore" id="toStore" type="button" hidden></button>
-<div class="dlg" id="away" hidden role="dialog" aria-modal="true" aria-labelledby="awayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="awayT" style="margin-top:10px">어서 오세요, 사장님!</h2><p><span id="awayH">자리 비운 동안</span> 가게가 벌었어요<span class="big" id="awayP"></span><span class="ds" id="awayX" style="display:block;font-size:14px"></span><span class="awayD" id="awayD" hidden></span></p><div class="row"><button class="buy" id="awayOk" type="button">받기</button></div></div></div>
-<div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="dayT" style="margin-top:10px">출석 보너스 · <span id="dayN"></span></h2><p>매일 오면 보너스가 커져요(7일까지)<span class="big" id="dayP"></span><span class="ds" style="display:block;font-size:14px">보석 2개도 같이 받아요</span></p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
+<div class="dlg" id="away" hidden role="dialog" aria-modal="true" aria-labelledby="awayT"><div class="panel"><span class="coin" style="width:56px;height:56px;box-shadow:inset 0 0 0 4px var(--goldD)"></span><h2 id="awayT" style="margin-top:10px">어서 오세요, 사장님!</h2><p><span id="awayH">자리 비운 동안</span> 가게가 벌었어요<span class="big" id="awayP"></span><span class="ds" id="awayX" style="display:block;font-size:14px"></span><span class="awayD" id="awayD" hidden></span><span class="awayD" id="awayV" hidden></span></p><div class="cal" id="awayC" aria-hidden="true" hidden></div><div class="row"><button class="buy" id="awayOk" type="button">받기</button></div></div></div>
+<div class="dlg" id="daily" hidden role="dialog" aria-modal="true" aria-labelledby="dayT"><div class="panel"><h2 id="dayT">출석 · <span id="dayN"></span></h2><div class="cal" id="dayC" aria-hidden="true"></div><span class="big" id="dayP"></span><span class="awayD" id="dayG"></span><p class="ds calx" id="dayX"></p><p class="ds calx">빠진 날이 있어도 달력은 이어져요 · 연속으로 오면 돈 보너스가 커져요(7일까지)</p><div class="row"><button class="buy" id="dayOk" type="button">받기</button></div></div></div>
 <div class="dlg" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel"><h2 id="askT">처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="buy" id="askNo" type="button">계속하기</button><button class="buy" id="askYes" type="button" style="background:var(--red);box-shadow:0 4px 0 var(--redD)">다시 시작</button></div></div></div>
 <div class="dlg" id="rbD" hidden role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="panel"><h2 id="rbT">가게를 팔까요?</h2><p id="rbP"></p><p class="bidR" id="bidR" role="status" aria-live="polite"></p><div class="rbl" id="rbL"></div><details class="sold" id="soldW" hidden><summary id="soldS"></summary><ol id="soldL"></ol></details><div class="row"><button class="buy" id="rbBack" type="button" hidden>뒤로</button><button class="buy" id="rbNo" type="button">계속 키우기</button></div></div></div>
 <div class="dlg" id="mgD" hidden role="dialog" aria-modal="true" aria-labelledby="mgT"><div class="panel"><h2 id="mgT">매니저 뽑기</h2><p id="mgP"></p><div class="mgfx" id="mgF" aria-hidden="true"><i class="rays"></i></div><div class="mgsp" id="mgK" aria-hidden="true"></div><div class="stg" id="mgS"><button class="pack" id="mgPack" type="button" aria-label="봉투 뜯기"><span class="pk-b" aria-hidden="true"><span class="pk-e"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/><path d="M12 13.2l-1.4 2 1.4 4.3 1.4-4.3z"/></svg></span><b class="pk-t">매니저 팩</b><small id="mgPn"></small></span><span class="lid" aria-hidden="true"></span></button><div class="pull" id="mgL" hidden></div></div><p class="mgR" id="mgR" role="status" aria-live="polite"></p><div class="row"><button class="buy" id="mgAgain" type="button" hidden></button><button class="buy" id="mgX" type="button">닫기</button></div></div></div>
@@ -733,6 +755,7 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
 <div class="dlg" id="kdD" hidden role="dialog" aria-modal="true" aria-labelledby="kdT"><div class="panel"><h2 id="kdT">사장님 레벨</h2><p class="ds"><span id="kdP"></span><button class="info" type="button" data-info="card" aria-label="카드 설명">i</button></p><div class="ksets" id="kdS"></div><div class="kgrid" id="kdL"></div><div class="row"><button class="buy ghost" id="kdR" type="button"></button><button class="buy ghost" id="kdNo" type="button">나중에 고르기</button></div><div id="kdO"></div></div></div>
 <div class="dlg" id="infoD" hidden role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="panel"><h2 id="infoT"></h2><div class="itx" id="infoB"></div><div class="row"><button class="buy" id="infoOk" type="button">알겠어요</button></div></div></div>
 <div class="dlg" id="evD" hidden role="dialog" aria-modal="true" aria-labelledby="evT"><div class="panel"><h2 id="evT">주말 이벤트</h2><p class="ds" id="evLeft" style="text-align:center;margin:4px 0 10px"></p><button class="evtap" id="evTap" type="button"></button><h3>가게 키우기</h3><div id="evU" style="margin:8px 0 14px"></div><h3>보상</h3><div id="evR" style="margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="buy" id="evOk" type="button">닫기</button></div></div></div>
+<div class="dlg" id="dlvD" hidden role="dialog" aria-modal="true" aria-labelledby="dlvT"><div class="panel"><h2 id="dlvT">납품 예약</h2><p class="ds" id="dlvP" style="text-align:center;margin:4px 0 10px"></p><div id="dlvL"></div><div class="nxt" id="dlvN"></div><div class="row" style="margin-top:14px"><button class="buy" id="dlvOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="xmD" hidden role="dialog" aria-modal="true" aria-labelledby="xmT"><div class="panel"><h2 id="xmT">크리스마스 선물</h2><p class="ds" id="xmP" style="text-align:center;margin:4px 0 10px"></p><div id="xmR"></div><div class="row" style="margin-top:14px"><button class="buy" id="xmOk" type="button">닫기</button></div></div></div>
 <div class="dlg" id="wrD" hidden role="dialog" aria-modal="true" aria-labelledby="wrT"><div class="panel"><h2 id="wrT">지난주 순위 보상</h2><p class="wrN" id="wrN"></p><p id="wrP" style="text-align:center"></p><div class="row"><button class="buy" id="wrOk" type="button">받기</button></div></div></div>
 <script>
@@ -751,13 +774,17 @@ const ITEMS=[
 // v13: 단계마다 수입 ×1.25(예전 ×2). v14: 단계 값 ×3, 카드는 판당 약 20장 — 시뮬 sim14.js(실제 공식) 빌드·누르는 정도 18가지에서 10단계 첫 도착 8~16일
 const STAGES=[{name:'동네 편의점'},{name:'24시 편의점',c:15000},{name:'편의점 체인',c:3e6},{name:'편의점 본사',c:3e9},{name:'해외 진출',c:3e11},{name:'세계 1등 편의점',c:6e12},{name:'바다 위 편의점',c:1.2e14},{name:'달 편의점',c:2.4e15},{name:'화성 편의점',c:6e16},{name:'은하 편의점',c:1.5e18}].map((o,i)=>Object.assign(o,{m:1.25**i}));
 // 무인 운영: 자리 비운 동안 모이는 최대 시간(한 번 사면 새 출발해도 남음)
+// v34 납품 예약: 보내 두면 h시간 뒤 그 시간 수입의 m배만큼 돈 + 보석 g (sim v34: 10단계 가운데 8.2일 그대로)
+const DL=[{h:1,m:.6,g:0},{h:4,m:2,g:2},{h:8,m:3.5,g:3}];
+// v34 출석 달력 28일: 빠진 날이 있어도 이어서 센다. 7·14·21·28일째 큰 보상(28일째 = 전설 매니저 확정 뽑기)
+const CAL=Array.from({length:28},(_,i)=>i===6?{k:'mk',v:1}:i===13?{k:'mk',v:2}:i===20?{k:'gem',v:30}:i===27?{k:'leg',v:1}:{k:'gem',v:3});
 const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH')+(aIs('home')?4:0))*3600;
 const VER=16,KEY='cvs-tycoon-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
 // 진행 막대: width 대신 scaleX(같은 값이면 안 씀)
 const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t},setA=(e,a,v)=>{if(e.getAttribute(a)!==v)e.setAttribute(a,v)},sa=(e,v)=>{if(e._t!==v){e._t=v;e.setAttribute('transform',v)}};
 const bw=(e,f)=>{const t=`scaleX(${Math.max(0,Math.min(1,+f||0)).toFixed(3)})`;if(e._b!==t){e._b=t;e.style.transform=t}};
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[]});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
@@ -1020,6 +1047,8 @@ function weekE(){const k=wkKey();if(!S.wk||S.wk.k!==k){if(S.wk)S.pw={k:S.wk.k,e:
 const lastWk=()=>ymd(-((new Date().getDay()+6)%7)-7),WRG=(r,n)=>n<2?5:r===1?50:r===2?30:r===3?20:r<=10?10:5;
 let wrPend=null;
 // 저장 데이터는 바깥에서 들어오므로 모양을 검사하고 아는 값만 받는다
+// 납품 기록 검사: 종류는 DL에 있는 것만, 보석은 표에서, 끝나는 때는 지금+그 시간까지만(기기 시계를 앞으로 돌려 둔 기록 막기)
+function dlvClean(x){const ok=v=>typeof v==='number'&&isFinite(v)&&v>=0,o=x&&typeof x==='object'?DL.find(t=>t.h===x.h):null;if(!o||!ok(x.e)||!ok(x.v)||x.v>1e300)return null;return{e:Math.min(x.e,Date.now()+o.h*3600e3),h:o.h,v:x.v,g:o.g,r:ok(x.r)?Math.floor(x.r):0}}
 function clean(d){
   const ok=x=>typeof x==='number'&&isFinite(x)&&x>=0;
   if(!d||typeof d!=='object'||!ok(d.money)||!ok(d.t))return null;
@@ -1054,7 +1083,8 @@ function clean(d){
     bid:bo&&ba.length===3&&bo.every(x=>x&&ok(x.m))?{o:bo.map((x,i)=>({k:BUY[i].k,m:Math.min(2,Math.max(.5,x.m)),h:Math.min(3,iv(x.h)),x:x.x===true,r:i===1&&RULES.some(r=>r.id===x.r)?x.r:i===1?RULES[0].id:''})),a:ba}:null,lg:d.lg===1?1:0});
   // v27 매니저: 가진 수(MSTAR 끝까지)·근무 칸(가진 매니저만 4명)·전설 확정 세기·무료 뽑은 날·뽑기권
   const mg={};for(const o of MG){const v=d.mg&&d.mg[o.id];if(ok(v)&&v>=1)mg[o.id]=Math.min(MCAP,Math.floor(v))}
-  Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk)),cp:Array.isArray(d.cp)?[...new Set(d.cp.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)))].slice(0,50):[]});
+  Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk)),cp:Array.isArray(d.cp)?[...new Set(d.cp.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)))].slice(0,50):[],
+    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv)});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -1389,7 +1419,7 @@ function draw(){
     $('g'+k).classList.toggle('done',got);bw($('gp'+k),c/g);setT($('gt'+k),got?'받음':`${fmt(Math.min(c,g))} / ${fmt(g)}`);
     b.disabled=got||!done;const rw=got?'':fmt(achReward(a));setT(b,got?'완료':'+'+rw+'원');setA(b,'aria-label',got?`${a.name} 보상 받음`:`${a.name} 보상 ${rw}원 받기`)});
   if(gs.join()!==gSt)placeGoals(gs);
-  const dr=drawDm();$('goalDot').hidden=!(ready||dr);$('shopDot').hidden=!$('p-shop').hidden||!ITEMS.some((it,i)=>unlocked(i)&&S.money>=cost(it));drawDeco();drawNight();drawGem();drawLab();drawEvc();drawEv();drawXmc();drawXm();drawPlv();wrCheck();guide();
+  const dr=drawDm();$('goalDot').hidden=!(ready||dr);$('shopDot').hidden=!$('p-shop').hidden||!ITEMS.some((it,i)=>unlocked(i)&&S.money>=cost(it));drawDeco();drawNight();drawGem();drawLab();drawEvc();drawEv();drawXmc();drawXm();drawDlc();drawDlv();drawPlv();wrCheck();guide();
   if(ITEMS.filter((_,i)=>unlocked(i)).length!==unl)build();
 }
 // v31 알림은 마지막으로 누른 자리의 반대쪽에 띄운다(위쪽을 눌렀으면 아래, 아래쪽이면 위). 창이 열려 있거나 주문 칸이 떠 있으면 CSS가 위로 올린다
@@ -1783,6 +1813,48 @@ $('xmR').addEventListener('click',e=>{const b=e.target.closest('[data-x]'),s=xmO
   toast(t);SFX.win();drawXm();draw();save(true);($('xmR').querySelector('button:not(:disabled)')||$('xmOk')).focus()});
 $('xmOk').onclick=()=>{$('xmD').hidden=true;const o=$('xmOpen');if(o)o.focus()};
 $('xmD').addEventListener('click',e=>{if(e.target===$('xmD'))$('xmOk').click()});
+/* ---------- v34 납품 예약: 트럭을 보내 두면 1·4·8시간 뒤 돈·보석 → 몇 시간 뒤에 다시 올 이유 ---------- */
+const tIco='<svg viewBox="0 0 84 60" aria-hidden="true"><rect x="8" y="14" width="44" height="28" rx="4" fill="#3d66ff"/><rect x="8" y="29" width="44" height="5" fill="#ffc83d"/><path d="M52 22h12l10 11v9H52z" fill="#ffffff" stroke="#3d66ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 26h7l6 7H56z" fill="#9fd0ff"/><circle cx="22" cy="44" r="6.5" fill="#1d2440"/><circle cx="22" cy="44" r="2.6" fill="#d6dcec"/><circle cx="63" cy="44" r="6.5" fill="#1d2440"/><circle cx="63" cy="44" r="2.6" fill="#d6dcec"/></svg>';
+const dlvV=o=>Math.floor(Math.max(100,perSec()/bM()*3600*o.m)),dlvDone=()=>!!S.dlv&&Date.now()>=S.dlv.e;
+// 보낸 뒤 가게를 팔았으면(판이 바뀌면) 지금 수입으로 다시 센다 — 팔기 직전에 보내 새 판 초반을 건너뛰지 않게
+const dlvM=d=>d.r===S.reb?d.v:dlvV(DL.find(o=>o.h===d.h)),dlvRew=(v,g)=>`+${fmt(v)}원${g?` · 보석 ${g}개`:''}`,dlvLeft=d=>hm(Math.max(60,(d.e-Date.now())/1e3));
+let dlcK='',dlvK='',dlvNH='',dlvTold=0;
+function drawDlc(){
+  const c=$('dlc'),d=S.dlv,k=!d?'i':dlvDone()?'d':'r';
+  if(dlcK!==k){dlcK=k;c.innerHTML=`<div class="ico" style="background:#e3ecff">${tIco}</div><div><div class="nm">납품 예약</div><div class="ds" id="dlcD"></div></div><button class="buy" type="button" id="dlOpen" aria-label="${k==='d'?'납품 받기':'납품 예약 열기'}">열기<i class="dot" id="dlDot"${k==='d'?'':' hidden'}></i></button>`}
+  const t=k==='i'?'트럭을 보내 두면 돈·보석이 와요':k==='d'?'납품 완료! 눌러서 받아요':`${dlvRew(dlvM(d),0)} · ${dlvLeft(d)} 남음`;
+  if($('dlcD').textContent!==t)$('dlcD').textContent=t;
+  if(k==='d'&&dlvTold!==d.e){dlvTold=d.e;if($('away').hidden&&!nb0())toast('납품 트럭이 돌아왔어요! 납품 카드를 눌러 받아요')}
+}
+// 다음에 오면 받을 것: 들어올 이유를 떠나기 전에 보여 준다
+function nextVisit(){
+  const L=[],d=S.dlv;if(d)L.push(['납품',dlvDone()?'지금 받을 수 있어요':`${dlvLeft(d)} 뒤 ${dlvRew(dlvM(d),d.g)}`]);
+  L.push(['자리 비운 동안 수입',`최대 ${Math.round(awayCap()/3600)}시간까지 쌓여요`]);
+  if(S.day===ymd(0))L.push(['내일 출석',`${S.cal+1}일째 · ${calTxt(CAL[S.cal])}`]);
+  if(S.mf===ymd(0))L.push(['내일','무료 매니저 뽑기']);
+  if(!EV.open)L.push(['주말 이벤트',`${dLeft(Math.max(0,EV.start-Date.now())/1e3)} 뒤 열려요`]);
+  return L;
+}
+function drawDlv(){
+  if($('dlvD').hidden)return;const d=S.dlv,k=!d?'i':dlvDone()?'d':'r',set=(id,t)=>{const x=$(id);if(x&&x.textContent!==t)x.textContent=t};
+  if(dlvK!==k){dlvK=k;
+    $('dlvL').innerHTML=k==='i'?DL.map(o=>`<div class="goal"><div class="nm">${o.h}시간 납품</div><button class="buy sm" type="button" data-h="${o.h}">보내기</button><div class="ds" id="dlo${o.h}"></div></div>`).join('')
+      :`<div class="goal"><div class="nm">${d.h}시간 납품 ${k==='d'?'완료!':'가는 중'}</div><button class="buy sm${k==='d'?' pulse':''}" type="button" id="dlvGet"${k==='d'?'':' disabled'}>${k==='d'?'받기':''}</button><div class="ds" id="dlvR"></div><div class="bar"><i id="dlvB"></i></div></div>`;
+    set('dlvP',k==='i'?'트럭을 보내면 시간이 지난 뒤 돈과 보석이 와요. 앱을 닫아도 괜찮아요':k==='d'?'트럭이 돌아왔어요!':'한 번에 트럭 한 대만 보낼 수 있어요')}
+  if(k==='i')DL.forEach(o=>set('dlo'+o.h,dlvRew(dlvV(o),o.g)));
+  else{set('dlvR',dlvRew(dlvM(d),d.g));if(k==='r')set('dlvGet',dlvLeft(d)+' 남음');bw($('dlvB'),1-(d.e-Date.now())/(d.h*3600e3))}
+  const h=`<h3>다음에 오면</h3><ul>${nextVisit().map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
+  if(dlvNH!==h){dlvNH=h;$('dlvN').innerHTML=h}
+}
+function dlvGo(h){const o=DL.find(x=>x.h===h);if(!o||S.dlv||nb0())return;S.dlv={e:Date.now()+h*3600e3,h,v:dlvV(o),g:o.g,r:S.reb};SFX.buy();toast(`트럭 출발! ${h}시간 뒤에 받으러 오세요`);save(true)}
+function dlvGet(quiet){const d=S.dlv;if(!d||!dlvDone())return;const m=dlvM(d),L0=plv();earn(m);S.gem+=d.g;S.dlv=null;if(plv()>L0)cardAuto=true;if(!quiet){SFX.win();toast(`납품 완료 ${dlvRew(m,d.g)}`)}draw();save(true)}
+const dlvFocus=()=>($('dlvL').querySelector('button:not(:disabled)')||$('dlvOk')).focus();
+$('dlc').addEventListener('click',e=>{if(!e.target.closest('#dlOpen'))return;if(dlvDone())dlvGet();dlvK=dlvNH='';$('dlvD').hidden=false;drawDlv();dlvFocus()});
+$('dlvL').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)dlvGo(+b.dataset.h);else if(e.target.closest('#dlvGet'))dlvGet();else return;drawDlc();drawDlv();dlvFocus()});
+$('dlvOk').onclick=()=>{$('dlvD').hidden=true;const o=$('dlOpen');if(o)o.focus()};
+$('dlvD').addEventListener('click',e=>{if(e.target===$('dlvD'))$('dlvOk').click()});
+// 출석 28일째 선물: 전설 이상 1장을 뽑기 연출 그대로
+function mgGift(r){mgRes=[mgOne(r)];mgN=1;mgFz=false;TKc=null;save(true);buildMg();rebuild();draw();mgShow();$('mgT').textContent='출석 28일 선물 · 전설 확정'}
 // 저장 코드: 계정 저장이 안 되는 화면에서도 기록을 옮길 수 있게. 붙여 넣은 글은 바깥 입력이라 clean()으로 검사한다
 const toCode=()=>'CVS1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));
 function fromCode(t){
@@ -1811,8 +1883,11 @@ const sky=()=>{const h=new Date().getHours();$('tap').dataset.sky=h>=6&&h<17?'da
 function checkDaily(){
   if(!S.earned||S.day===ymd(0)||!$('away').hidden||!$('daily').hidden)return;
   const st=S.day===ymd(-1)?S.streak+1:1;
-  $('dayN').textContent=st+'일째';$('dayP').textContent=fmt(dailyBonus(st))+'원';$('daily').hidden=false;$('dayOk').focus();
+  $('dayN').textContent=(S.cal+1)+'일째';$('dayC').innerHTML=calHTML();$('dayP').textContent='+'+fmt(dailyBonus(st))+'원';$('dayG').textContent='+ '+calTxt(CAL[S.cal]);$('dayX').textContent=calNext();$('daily').hidden=false;$('dayOk').focus();
 }
+const calTxt=r=>r.k==='gem'?`보석 ${r.v}개`:r.k==='mk'?`뽑기권 ${r.v}장`:'전설 매니저 확정 뽑기',calBig=r=>r.k!=='gem'||r.v>=30;
+const calHTML=()=>CAL.map((r,i)=>`<span class="${calBig(r)?'bigr ':''}${i<S.cal?'got':i===S.cal?'now':''}"><b>${i+1}</b><em>${i<S.cal?'✓':r.k==='gem'?`<i class="gem"></i>${r.v}`:r.k==='mk'?`뽑기${r.v}`:'전설'}</em></span>`).join('');
+const calNext=()=>{for(let i=S.cal+1;i<28;i++)if(calBig(CAL[i]))return`다음 큰 보상: ${i+1}일째 ${calTxt(CAL[i])} · ${i-S.cal}일 남음`;return'28일을 다 채우면 달력이 처음부터 다시 시작해요'};
 const dailyBonus=st=>Math.floor(Math.max(100,perSec()*300)*(1+.1*(Math.min(st,7)-1))*tx('daily'));
 const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return[h&&h+'시간',(m||!h)&&m+'분'].filter(Boolean).join(' ')};
 // 자리 비운 시간만큼 번다(최대 무인 운영 시간까지). 앱을 닫았다 열 때도, 켜 둔 채 다른 앱에 다녀올 때도 똑같이
@@ -1826,8 +1901,9 @@ function welcome(sec){
   if(a<=60||got<1)return;
   $('awayH').textContent=hm(a)+' 동안';$('awayP').textContent=fmt(got)+'원';
   $('awayX').textContent=sec>cap?`최대 ${cap/3600}시간까지만 모여요.${NIGHT[S.nightLv+1]?' 업그레이드 탭의 무인 운영으로 늘릴 수 있어요.':''}`:'';
-  {const dp=!!S.earned&&S.day!==ymd(0),st=S.day===ymd(-1)?S.streak+1:1;$('awayD').hidden=!dp;$('awayOk').textContent=dp?'모두 받기':'받기';
-    if(dp)$('awayD').textContent=`+ 출석 ${st}일째 보너스 ${fmt(dailyBonus(st))}원 · 보석 2개`}
+  {const dp=!!S.earned&&S.day!==ymd(0),st=S.day===ymd(-1)?S.streak+1:1,dd=dlvDone();$('awayD').hidden=$('awayC').hidden=!dp;$('awayV').hidden=!dd;$('awayOk').textContent=dp||dd?'모두 받기':'받기';
+    if(dp){$('awayD').textContent=`+ 출석 ${S.cal+1}일째 ${fmt(dailyBonus(st))}원 · ${calTxt(CAL[S.cal])}`;$('awayC').innerHTML=calHTML()}
+    if(dd)$('awayV').textContent=`+ 납품 ${dlvRew(dlvM(S.dlv),S.dlv.g)}`}
   $('away').hidden=false;$('awayOk').focus();
 }
 function adopt(d){
@@ -1847,7 +1923,7 @@ const INFO={
     +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
     +`<li><b>조합 도감 ${Object.keys(S.cmb).length}/6</b> 두 계열이 모두 6 이상이면 켜져요. 처음 켤 때마다 보석 10, 6개 다 모으면 조합 마스터 간판</li>`+COMBOS.map(o=>S.cmb[o.id]?`<li>${comboOn(o)?'✓ ':''}「${o.n}」 ${FAMS[o.a].n}+${FAMS[o.b].n} · ${o.d}</li>`:`<li>「???」 ${FAMS[o.a].n}+${FAMS[o.b].n} · 켜 보면 알 수 있어요</li>`).join('')}],
   card:['사장님 레벨·카드',()=>`<li>이번 판에 번 돈으로 레벨이 올라요(1,000원, 그 뒤 ${r2(XB())}배마다)</li><li>레벨마다 카드 ${3+cl('q4')+T('kOff')}장 중 1장을 골라요. 같은 카드를 또 고르면 Lv이 올라요</li><li>카드는 <b>이번 판에만</b> 힘이 있어요(가게를 팔면 사라짐)</li><li>같은 계열 카드를 모으면 세트·조합 효과가 켜져요</li><li>나올 확률: ${RAR.map((n,i)=>`${n} ${r2(RWN()[i])}%`).join(' · ')}</li><li>다시 뽑기는 판마다 ${FR()}번 무료, 그 뒤 보석 5개</li>`],
-  gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 2 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
+  gem:['보석',()=>`<li>얻는 곳: 오늘의 미션 3 · 출석 달력 3~30 · 납품 2~3 · 목표 5 · 주말 이벤트 · 도전 완료 20</li><li>2배 30분: 모든 수입 2배(앱을 닫아도 시간은 흘러요)</li><li>1시간 수입: 자동 수입 1시간만큼을 바로 받아요</li><li>카드 다시 뽑기(무료 횟수를 쓴 뒤)</li>`],
   vip:['손님 도감',()=>`<li>머리 위 ! 표시 손님을 눌러 모아요</li><li>1명마다 모든 수입 +5% (영원히)</li>`],
   deco:['꾸미기',()=>`<li>한 번 사면 가게를 팔아도 계속 써요</li><li>수입과는 상관없어요</li><li>간판 이름은 8글자까지</li>`],
   rank:['순위',()=>`<li>같은 링크로 연 사람끼리 겨뤄요</li><li>이번 주(월요일 0시부터) 번 돈으로 줄을 세워요. 매주 모두 0원부터 다시 겨뤄서 늦게 시작해도 1등을 할 수 있어요</li><li>올라가는 것: 내가 정한 이름·단계·별·이번 주 번 돈</li><li>월요일에 지난주 순위대로 보석: 1등 50 · 2등 30 · 3등 20 · 10등까지 10 · 그 밖 5 (혼자였으면 참가 보상 5)</li><li>지난주 1등은 이번 주 내내 이름 옆에 👑</li><li>보기 전용으로 들어온 사람은 순위에 안 올라가요. 올리려면 게임 주인이 편집자로 초대해야 해요</li>`]};
@@ -2175,8 +2251,10 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.ctrlKey||e.metaK
 $('toStore').onclick=()=>$('tap').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 $('nickOk').onclick=()=>{S.nick=cleanNick($('nick').value);$('nick').value=S.nick;toast(S.nick?`이름을 ${jo(`'${S.nick}'`,'으로','로')} 정했어요`:'이름을 비웠어요');save(true);pushScore(true)};
 $('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickOk').click()});
-$('awayOk').onclick=()=>{$('away').hidden=true;SFX.buy();$('tap').focus();if(!$('awayD').hidden&&S.day!==ymd(0)){$('awayD').hidden=true;$('dayOk').click()}else checkDaily()};
-$('dayOk').onclick=()=>{const st=S.day===ymd(-1)?S.streak+1:1,b=dailyBonus(st);earn(b);S.gem+=2;SFX.win();S.day=ymd(0);S.streak=st;$('daily').hidden=true;toast(`출석 ${st}일째 보너스 +${fmt(b)}원 · 보석 +2`);$('tap').focus();draw();save(true)};
+$('awayOk').onclick=()=>{$('away').hidden=true;SFX.buy();$('tap').focus();if(!$('awayV').hidden){$('awayV').hidden=true;dlvGet(!$('awayD').hidden)}if(!$('awayD').hidden&&S.day!==ymd(0)){$('awayD').hidden=true;$('dayOk').click()}else checkDaily()};
+$('dayOk').onclick=()=>{$('daily').hidden=true;$('tap').focus();if(S.day===ymd(0))return;
+  const st=S.day===ymd(-1)?S.streak+1:1,b=dailyBonus(st),n=S.cal+1,r=CAL[S.cal];earn(b);if(r.k==='gem')S.gem+=r.v;else if(r.k==='mk')S.mk=Math.min(999,S.mk+r.v);
+  SFX.win();S.day=ymd(0);S.streak=st;S.cal=n%28;toast(`출석 ${n}일째 +${fmt(b)}원 · ${calTxt(r)}`);draw();save(true);if(r.k==='leg')mgGift(3)};
 let askFn=null;
 function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;$('ask').hidden=false;$('askNo').focus()}
 $('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
@@ -2195,7 +2273,7 @@ $('cpF').addEventListener('submit',async e=>{
   S.cp.push(c.id);S.gem+=c.gem;SFX.win();draw();save(true);st.textContent=`보석 +${c.gem}개를 받았어요 · 지금 ${fmt(S.gem)}개`;toast(`쿠폰 · 보석 +${c.gem}`);
 });
 $('reset').onclick=()=>ask('처음부터 다시 할까요?','돈과 가게, 별, 목표·꾸미기·도감 기록이 모두 사라지고 되돌릴 수 없어요.','다시 시작',newGame);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD','mgD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const id of['ask','away','daily','shareD','codeD','evD','rbD','kdD','infoD','xmD','mgD','dlvD'])$(id).hidden=true;if(accMode!=='pick')$('accD').hidden=true}});
 // 화면을 떠날 때 바로 저장하고, 돌아오면 다른 기기에서 한 기록이 있는지 본다
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save(true);cloud(true);if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else if(ref)writing=writing.then(pull).catch(()=>{})});
 addEventListener('pagehide',()=>{save(true);cloud(true)});
