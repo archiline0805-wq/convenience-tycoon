@@ -654,6 +654,26 @@ body:has(.dlg:not([hidden])) .toast{top:calc(8px + env(safe-area-inset-top));bot
 body:has(.dlg:not([hidden])) .tostore{display:none}
 @media(min-width:900px){.toast,body:has(.dlg:not([hidden])) .toast{top:20px;max-width:min(40vw,440px)}}
 #tap:has(#bst:not([hidden])) .hint{top:108px}
+
+/* v32 매니저 세트 */
+.mc .mtag{font-size:12px;color:var(--soft)}.mc .mtag.on{color:light-dark(#8a5f00,#ffd56b)}
+.msetn{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
+.msetn .sonl{padding:6px 12px;border-radius:999px;background:light-dark(#fff4d1,#3a3216);color:light-dark(#6b4a00,#ffe7a3);font-size:14px;line-height:1.35}
+.msetn .sonl b{font:15px/1 Jua,sans-serif;font-weight:400;margin-right:4px}
+.msetn .soff{font-size:13px;color:var(--soft)}
+.msets{display:grid;gap:8px;margin:8px 0 18px}
+.mset{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h f" "s s";gap:6px 10px;align-items:center;padding:10px 12px;border:2px solid #0000;border-radius:16px;background:var(--sunk)}
+.mset .sh{grid-area:h;min-width:0}.mset .sh b{display:block;font:15px/1.2 Jua,sans-serif;font-weight:400;color:var(--soft)}.mset .sh span{display:block;font-size:16px;line-height:1.35;color:var(--ink)}
+.mset .sf{grid-area:f;display:flex;gap:4px}
+.mset .mf{display:grid;place-items:center;width:40px;height:46px;border:2px solid #8f9bb8;border-radius:12px;background:light-dark(#fff,#1a2150)}
+.mset .mf.r1{border-color:#4b8bff}.mset .mf.r2{border-color:#a56bff}.mset .mf.r3{border-color:#ffc83d}.mset .mf.r4{border-color:#ff4fd8}
+.mset .mf.no{border-style:dashed;opacity:.55}.mset .mf.w{box-shadow:0 0 0 2px light-dark(#fff,#1a2150),0 0 0 4px #2fd4a3}
+.mset .mf svg{width:30px;height:44px}
+.mset .ss{grid-area:s;display:flex;justify-content:flex-end}.mset .ss small{font-size:13px;color:var(--soft)}.mset .ss .buy{width:auto;min-height:40px}
+.mset .son{font:14px/1 Jua,sans-serif;font-weight:400;color:light-dark(#8a5f00,#ffd56b)}
+.mset.on{border-color:#ffc83d;background:radial-gradient(120% 80% at 0% 0%,#ffc83d2e,#0000 70%),var(--sunk)}
+.mset.on .sh b{color:light-dark(#8a5f00,#ffd56b)}
+@media(max-width:359px){.mset .mf{width:34px;height:40px}.mset .mf svg{width:26px;height:38px}}
 </style>
 </head>
 <body>
@@ -679,7 +699,7 @@ body:has(.dlg:not([hidden])) .tostore{display:none}
       <button type="button" role="tab" aria-selected="false" aria-controls="p-goal" data-t="goal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11"/></svg><span>목표</span><i class="dot" id="goalDot" hidden></i></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="p-set" data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>설정</span></button>
     </div>
-    <section class="panel" id="p-mgr" role="tabpanel" aria-label="매니저" hidden><div class="shophead"><span class="hd">매니저 <button class="info" type="button" data-info="mgr" aria-label="매니저 설명">i</button></span></div><div class="mgtop"><span class="mini" aria-hidden="true">매니저<br>팩</span><div class="mgb"><button class="buy" type="button" id="mgB1" data-d="1"></button><button class="buy" type="button" id="mgB10" data-d="10">10번 뽑기 · 보석 90</button></div><small id="mgPity"></small></div><div class="mgh"><h3>근무 중 <small id="mwN"></small></h3><button class="buy sm" type="button" id="mgRec"></button></div><div class="mslots" id="mSlots"></div><h3>합성 <small>같은 등급 겹친 카드로 윗등급 1명</small></h3><div class="mfuse" id="mFuse"></div><h3>내 매니저 <small id="mgN"></small></h3><div class="mgrid" id="mGrid"></div></section>
+    <section class="panel" id="p-mgr" role="tabpanel" aria-label="매니저" hidden><div class="shophead"><span class="hd">매니저 <button class="info" type="button" data-info="mgr" aria-label="매니저 설명">i</button></span></div><div class="mgtop"><span class="mini" aria-hidden="true">매니저<br>팩</span><div class="mgb"><button class="buy" type="button" id="mgB1" data-d="1"></button><button class="buy" type="button" id="mgB10" data-d="10">10번 뽑기 · 보석 90</button></div><small id="mgPity"></small></div><div class="mgh"><h3>근무 중 <small id="mwN"></small></h3><button class="buy sm" type="button" id="mgRec"></button></div><div class="mslots" id="mSlots"></div><div class="msetn" id="mSetOn" aria-live="polite"></div><h3>합성 <small>같은 등급 겹친 카드로 윗등급 1명</small></h3><div class="mfuse" id="mFuse"></div><h3>세트 <small id="msN"></small></h3><div class="msets" id="mSets"></div><h3>내 매니저 <small id="mgN"></small></h3><div class="mgrid" id="mGrid"></div></section>
     <section class="panel" id="p-shop" role="tabpanel" aria-label="업그레이드"><div class="shophead"><span class="hd">업그레이드 <button class="info" type="button" data-info="shop" aria-label="업그레이드 설명">i</button></span><div class="qty" id="qty" role="group" aria-label="한 번에 살 개수"><button type="button" data-q="1" aria-pressed="true">×1</button><button type="button" data-q="10" aria-pressed="false">×10</button><button type="button" data-q="0" aria-pressed="false">최대</button></div></div><div id="shop"></div>
       <div class="card" id="night" style="margin-top:10px"><div class="ico" style="background:#e3e6ff"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="38" cy="43" r="22" fill="#ffc83d"/><circle cx="50" cy="33" r="19" fill="#e3e6ff"/><circle cx="60" cy="58" r="2.6" fill="#8a5cff"/><circle cx="22" cy="20" r="2.2" fill="#8a5cff"/><circle cx="64" cy="18" r="1.8" fill="#8a5cff"/></svg></div><div><div class="nm">무인 운영 <button class="info" type="button" data-info="night" aria-label="무인 운영 설명">i</button></div><div class="ds" id="nightD"></div></div><button class="buy" type="button" id="nightB"></button></div></section>
     <section class="panel" id="p-lab" role="tabpanel" aria-label="스킬 트리" hidden><div class="labsum"><span class="labst" id="labSum"></span><button class="info" type="button" data-info="lab" aria-label="스킬 트리 설명">i</button><button class="link" id="tRe" type="button">되돌리기</button></div><div class="tboard"><svg id="tree" viewBox="0 0 340 690" aria-label="스킬 트리"></svg></div><div class="tdet"><div><div class="nm" id="tdN"></div><div class="ds" id="tdD"></div></div><button class="buy" type="button" id="tdB" hidden></button></div></section>
@@ -805,7 +825,23 @@ const MG=[
   {id:'robot',nm:'미래에서 온 로봇 점장',r:4,k:'autoX',v:.6,k2:'awayH',v2:3,look:{shirt:'#9fb4d6',hair:'#c9d6ea',skin:'#dfe8f5',pants:'#5b6b8c',acc:'antenna'}},
   {id:'fairy',nm:'행운의 편의점 요정',r:4,k:'goldX',v:.6,k2:'kPow',v2:.15,look:{shirt:'#ff9be6',hair:'#ffd86b',skin:'#ffe6d1',pants:'#8a5cff',hs:1}}];
 const mStar=id=>MSTAR.filter(t=>(S.mg[id]||0)>=t).length,mSm=o=>STM[Math.max(1,mStar(o.id))-1],mVal=o=>r2(o.v*mSm(o)),mVal2=o=>r2(o.v2*mSm(o)),mEf=o=>EF[o.k](mVal(o))+(o.k2?' · '+EF[o.k2](mVal2(o)):'');
-function mgFx(){const f={};for(const id of S.mw){const o=MG.find(x=>x.id===id);if(o&&S.mg[id]){f[o.k]=(f[o.k]||0)+mVal(o);if(o.k2)f[o.k2]=(f[o.k2]||0)+mVal2(o)}}return f}
+// v32 매니저 세트: 짝을 모두 근무시키면 보너스(별과 상관없이 고정). 매니저마다 세트는 하나뿐
+const MSET=[
+  {id:'cash',nm:'계산대 콤비',ms:['jieun','daon'],k:'tap',v:.5},
+  {id:'kitchen',nm:'주방 콤비',ms:['minsu','mina'],k:'all',v:.15},
+  {id:'night',nm:'야간조',ms:['jiho','donghyun'],k:'away',v:.5},
+  {id:'shelf',nm:'진열 팀',ms:['sua','hyunwoo','hyunsu'],k:'auto',v:.4},
+  {id:'fever',nm:'피버 크루',ms:['taeyang','rei'],k:'fvM',v:1},
+  {id:'goldt',nm:'황금 손님 팀',ms:['haneul','yujin','geumbi'],k:'goldX',v:.5},
+  {id:'event',nm:'이벤트 기획팀',ms:['junho','luna','park'],k:'evF',v:.3},
+  {id:'greet',nm:'손님 맞이 팀',ms:['doyun','soyul','oh'],k:'tapAuto',v:.1},
+  {id:'card',nm:'카드 연구회',ms:['minjae','serin'],k:'kPow',v:.1},
+  {id:'family',nm:'할머니와 손녀',ms:['grandma','seoyeon'],k:'all',v:.3},
+  {id:'hq',nm:'본사 임원진',ms:['kang','narae','chair'],k:'allX',v:.2},
+  {id:'thrift',nm:'살림 9단',ms:['eunbi','jihun'],k:'cheap',v:.05},
+  {id:'legend',nm:'전설의 시작',ms:['founder','robot','fairy'],k:'allX',v:.5}];
+const mSetOf=id=>MSET.find(t=>t.ms.includes(id)),mSetOn=t=>t.ms.every(id=>S.mw.includes(id)&&S.mg[id]);
+function mgFx(){const f={};for(const id of S.mw){const o=MG.find(x=>x.id===id);if(o&&S.mg[id]){f[o.k]=(f[o.k]||0)+mVal(o);if(o.k2)f[o.k2]=(f[o.k2]||0)+mVal2(o)}}for(const t of MSET)if(mSetOn(t))f[t.k]=(f[t.k]||0)+t.v;return f}
 let TKo=null,TKc=null;
 const T=k=>{if(TKo!==S.tree){TKo=S.tree;TKc=null}if(!TKc){TKc={};for(const o of TREE)TKc[o.k]=(TKc[o.k]||0)+o.v*tl(o);const f=mgFx();for(const q in f)TKc[q]=(TKc[q]||0)+f[q]}return TKc[k]||0},tx=k=>1+T(k);
 const pc=x=>Math.round(x*100)+'%',r2=x=>Math.round(x*100)/100;
@@ -1410,12 +1446,25 @@ const port=o=>`<svg viewBox="-13 -46 26 38" aria-hidden="true">${person(Object.a
 const SIL={shirt:'#b9c2d6',hair:'#a9b3c9',skin:'#cfd6e4',pants:'#a9b3c9'};
 // v29 능력치(피파 카드처럼): 등급 기본 + 별마다 3, 덜 쓰이는 효과는 -4. 정렬·추천에 쓴다
 const MOV=[58,67,76,85,92],WEAK={daily:1,ord:1,evT:1},mOv=o=>Math.min(99,MOV[o.r]+3*(Math.max(1,mStar(o.id))-1)-(WEAK[o.k]?4:0));
-const mgMine=()=>MG.filter(o=>S.mg[o.id]).sort((a,b)=>mOv(b)-mOv(a)||b.r-a.r||MG.indexOf(a)-MG.indexOf(b)),mgTop=()=>mgMine().slice(0,4).map(o=>o.id);
+const mgMine=()=>MG.filter(o=>S.mg[o.id]).sort((a,b)=>mOv(b)-mOv(a)||b.r-a.r||MG.indexOf(a)-MG.indexOf(b)),mgTop=()=>{
+  const mine=mgMine().map(o=>o.id),fill=b=>{const r=[...b];for(const id of mine)if(r.length<4&&!r.includes(id))r.push(id);return r},
+    sc=ids=>ids.reduce((a,id)=>a+mOv(MG.find(o=>o.id===id)),0)+MSET.reduce((a,t)=>a+(t.ms.every(id=>ids.includes(id))?10*t.ms.length:0),0),
+    full=MSET.filter(t=>t.ms.every(id=>S.mg[id]));
+  let best=fill([]),bs=sc(best);const tr=b=>{if(b.length>4)return;const c=fill(b),v=sc(c);if(v>bs){best=c;bs=v}};
+  for(const t of full){tr(t.ms);for(const u of full)if(u!==t)tr([...t.ms,...u.ms])}
+  return best};
 // v29 합성 재료: 근무 안 하는 매니저는 1장만 남기고 나머지, 근무 중이면 ★5(11장) 넘게 모은 것만
 const mSpare=id=>Math.max(0,(S.mg[id]||0)-(S.mw.includes(id)?MSTAR[4]:1)),mPool=r=>MG.reduce((a,o)=>a+(o.r===r?mSpare(o.id):0),0);
 // 한 번에 최대 10번, 높은 등급부터. p[r] = 등급 r 재료로 합성하는 횟수
 const mgPlan=()=>{let left=10;const p=[0,0,0,0];for(let r=3;r>=0;r--){p[r]=Math.min(left,Math.floor(mPool(r)/FUSE[r]));left-=p[r]}return p};
-const mHead=o=>{const st=mStar(o.id),v=mOv(o);return`<b class="ov" aria-label="능력치 ${v}">${v}</b>${port(o)}<span class="mr">${MRAR[o.r]}</span><b class="mn">${o.nm}</b><span class="ms" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span><span class="me">${mEf(o)}</span>`};
+const mHead=o=>{const st=mStar(o.id),v=mOv(o);return`<b class="ov" aria-label="능력치 ${v}">${v}</b>${port(o)}<span class="mr">${MRAR[o.r]}</span><b class="mn">${o.nm}</b><span class="ms" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span><span class="me">${mEf(o)}</span>${mSetTag(o)}`};
+const mSetTag=o=>{const t=mSetOf(o.id);return t?`<small class="mtag${mSetOn(t)?' on':''}">${mSetOn(t)?'✨ ':''}세트 · ${t.nm}</small>`:''};
+// 세트 한 줄: 이름·효과(크게)·얼굴(못 만난 매니저는 그림자)·상태
+function mSetRow(t){
+  const on=mSetOn(t),have=t.ms.filter(id=>S.mg[id]).length,all=have===t.ms.length;
+  const f=t.ms.map(id=>{const o=MG.find(m=>m.id===id),own=S.mg[id];return`<i class="mf r${o.r}${own?'':' no'}${S.mw.includes(id)?' w':''}" title="${own?o.nm:'못 만난 매니저'}">${own?port(o):`<svg viewBox="-13 -46 26 38" aria-hidden="true">${person(SIL)}</svg>`}</i>`}).join('');
+  const st=on?'<b class="son">켜짐</b>':all?`<button class="buy sm" type="button" data-ms="${t.id}" aria-label="${t.nm} 세트로 근무">이 세트로 근무</button>`:`<small>${have}/${t.ms.length}명 만남</small>`;
+  return`<div class="mset${on?' on':''}"><div class="sh"><b>${t.nm}</b><span>${EF[t.k](t.v)}</span></div><div class="sf" aria-label="${t.ms.length}명 중 ${have}명 만남">${f}</div><div class="ss">${st}</div></div>`}
 function buildMg(){
   const mine=mgMine(),own=mine.length,top=mgTop(),same=top.length===S.mw.length&&top.every(id=>S.mw.includes(id)),p=mgPlan(),fz=p.some(Boolean),R=$('mgRec');
   $('mgN').textContent=`${own}/${MG.length}명`;$('mwN').textContent=`${S.mw.length}/4`;
@@ -1423,6 +1472,11 @@ function buildMg(){
   $('mSlots').innerHTML=[0,1,2,3].map(i=>{const o=MG.find(m=>m.id===S.mw[i]);
     return o?`<div class="mc r${o.r}">${mHead(o)}<button class="buy sm" type="button" data-mo="${o.id}" aria-label="${o.nm} 쉬게 하기">쉬게 하기</button></div>`
       :`<div class="mc empty"><b class="mn">빈 자리</b><small>${own?'아래에서 근무를 눌러요':'매니저를 뽑으면 여기서 일해요'}</small></div>`}).join('');
+  const son=MSET.filter(mSetOn);
+  $('mSetOn').innerHTML=son.length?son.map(t=>`<span class="sonl">✨ <b>${t.nm}</b> ${EF[t.k](t.v)}</span>`).join(''):`<span class="soff">같은 세트 매니저를 함께 근무시키면 보너스가 켜져요</span>`;
+  const rk=t=>mSetOn(t)?0:t.ms.every(id=>S.mg[id])?1:2;
+  $('mSets').innerHTML=MSET.map((t,i)=>[t,i]).sort((a,b)=>rk(a[0])-rk(b[0])||b[0].ms.filter(id=>S.mg[id]).length/b[0].ms.length-a[0].ms.filter(id=>S.mg[id]).length/a[0].ms.length||a[1]-b[1]).map(a=>mSetRow(a[0])).join('');
+  $('msN').textContent=`${son.length}개 켜짐 · ${MSET.length}세트`;
   $('mFuse').innerHTML=`<div class="fzs">${[0,1,2,3].map(r=>`<span class="fz r${r}"><i>${MRAR[r]}</i><b>${mPool(r)}장</b><small>${FUSE[r]}장 → ${MRAR[r+1]}</small></span>`).join('')}</div>`
     +`<button class="buy" type="button" id="mgFz"${fz?'':' disabled'}>${fz?'한 번에 합성 · '+p.map((k,r)=>k?`${MRAR[r+1]} ${k}명`:'').filter(Boolean).reverse().join(' · '):'합성할 카드가 모자라요'}</button>`;
   $('mGrid').innerHTML=mine.map(o=>{const c=S.mg[o.id],st=mStar(o.id),w=S.mw.includes(o.id),sp=mSpare(o.id);
@@ -1534,10 +1588,14 @@ $('mgD').addEventListener('click',e=>{if(!mgBusy||e.target.closest('#mgX,#mgPack
 $('mgX').onclick=()=>{mgStop();mgBusy=false;$('mgD').hidden=true;$('p-mgr').querySelector('#mgB1').focus({preventScroll:true})};
 $('mgAgain').onclick=()=>mgFz?mgFuse():mgDraw(mgN);
 $('p-mgr').addEventListener('click',e=>{
-  const b=e.target.closest('[data-d],[data-mi],[data-mo],#mgRec,#mgFz');if(!b||b.disabled)return;
+  const b=e.target.closest('[data-d],[data-mi],[data-mo],[data-ms],#mgRec,#mgFz');if(!b||b.disabled)return;
+  if(b.dataset.ms){const t=MSET.find(x=>x.id===b.dataset.ms);if(!t||!t.ms.every(id=>S.mg[id]))return;
+    // 세트 멤버 + 지금 일하던 사람 + 능력치 순으로 4칸 채우기
+    const r=[...t.ms];for(const id of [...S.mw,...mgMine().map(o=>o.id)])if(r.length<4&&!r.includes(id)&&S.mg[id])r.push(id);
+    S.mw=r;TKc=null;SFX.win();buildMg();rebuild();draw();save(true);toast(`${t.nm} 세트 켜짐 · ${EF[t.k](t.v)}`);$('mSlots').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
   if(b.dataset.d){mgDraw(+b.dataset.d);return}
   if(b.id==='mgFz'){mgFuse();return}
-  if(b.id==='mgRec'){S.mw=mgTop();TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);toast('능력치 높은 4명이 근무해요');($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
+  if(b.id==='mgRec'){S.mw=mgTop();TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);{const on=MSET.filter(mSetOn).map(t=>t.nm);toast(on.length?`추천 4명이 근무해요 · ${on.join('·')} 세트 켜짐`:'능력치 높은 4명이 근무해요')}($('mSlots').querySelector('button')||$('mgB1')).focus({preventScroll:true});return}
   const id=b.dataset.mi||b.dataset.mo;
   if(b.dataset.mi){if(S.mw.length>=4||S.mw.includes(id)||!S.mg[id])return;S.mw.push(id)}else S.mw=S.mw.filter(x=>x!==id);
   TKc=null;SFX.buy();buildMg();rebuild();draw();save(true);
@@ -1774,7 +1832,7 @@ const INFO={
   shop:['업그레이드',()=>`<li>사면 자동 수입이 늘어요. 사기 버튼을 꾹 누르면 연달아 사요</li><li>×1·×10·최대: 한 번에 살 개수</li><li>같은 것을 25·50·100개 모으면 수입 ×2와 배지</li><li>'가성비 최고'는 값에 비해 수입이 가장 많이 느는 것</li>`],
   night:['무인 운영',()=>`<li>앱을 닫아도 가게가 벌어요. 최대 시간까지만 모여요</li><li>한 번 사면 가게를 팔아도 남아요</li>`],
   reb:['가게 팔기',()=>`<li>5단계부터 가게를 팔 수 있어요. 1단계부터 다시 하는 대신 <b>별</b>을 받아요</li><li>별 1개 = 모든 수입 +10% (영원히)</li><li>기본 별: ${SB.map((v,i)=>v?`${i+1}단계 ${v}`:'').filter(Boolean).join(' · ')}</li><li>사겠다는 사람 3명이 값을 불러요. <b>대기업</b>은 보석 +10, <b>투자 회사</b>는 별을 많이 주는 대신 다음 가게에 도전 규칙, <b>동네 사장님</b>은 별이 적은 대신 다음 가게에서 전설 카드</li><li>값 올려 달라기: 성공하면 별 배율 +0.1, 실패하면 그 사람은 떠나요(성공 70% → 50% → 30%). 다 떠나면 중개인이 싸게 사 가요</li><li>팔 때마다 매니저 뽑기권 1장</li><li>판 뒤에는 새 가게를 열 동네를 골라요. 동네마다 5단계까지 가면 보석 10·모든 수입 +5% (영원히)</li><li>남는 것: 별·스킬·매니저·꾸미기·도감·목표·보석·무인 운영</li><li>사라지는 것: 돈·업그레이드·단계·이번 판 카드</li>`],
-  mgr:['매니저',()=>`<li>보석으로 매니저를 뽑아요. <b>하루 한 번은 무료</b>, 가게를 팔면 뽑기권 1장</li><li>1번 보석 10 · 10번 보석 90 (10번 뽑기는 희귀 이상 1명이 꼭 나와요)</li><li>나올 확률: ${MRAR.map((n,i)=>`${n} ${MGP[i]}%`).join(' · ')}. 같은 등급 안에서는 똑같이 나와요</li><li><b>신화</b> 매니저는 효과가 2개예요</li><li>전설 이상이 안 나오면 ${PITY}번째에는 꼭 전설 이상</li><li>같은 매니저가 또 나오면 별이 올라 효과가 커져요(★2는 1명 더, ★3 2명, ★4 3명, ★5 4명 더). ★5 다음부터는 합성용으로 모여요</li><li>근무 칸 4개에 세운 매니저만 효과가 있어요. 처음 만난 매니저는 빈 칸에 바로 들어가요</li><li>능력치는 등급과 별로 정해져요. <b>추천대로 근무</b>를 누르면 능력치가 높은 4명이 일해요</li><li><b>합성</b>: 근무하지 않는 매니저의 겹친 카드(매니저마다 1장은 남김)와 ★5 넘게 모은 카드를 써요. 일반·희귀 3장, 영웅 4장, 전설 5장마다 윗등급 1명. 높은 등급부터 한 번에 최대 10번. 근무하지 않는 매니저는 별이 내려갈 수 있어요</li><li>가게를 팔아도 매니저는 남아요</li>`],
+  mgr:['매니저',()=>`<li>보석으로 매니저를 뽑아요. <b>하루 한 번은 무료</b>, 가게를 팔면 뽑기권 1장</li><li>1번 보석 10 · 10번 보석 90 (10번 뽑기는 희귀 이상 1명이 꼭 나와요)</li><li>나올 확률: ${MRAR.map((n,i)=>`${n} ${MGP[i]}%`).join(' · ')}. 같은 등급 안에서는 똑같이 나와요</li><li><b>신화</b> 매니저는 효과가 2개예요</li><li>전설 이상이 안 나오면 ${PITY}번째에는 꼭 전설 이상</li><li>같은 매니저가 또 나오면 별이 올라 효과가 커져요(★2는 1명 더, ★3 2명, ★4 3명, ★5 4명 더). ★5 다음부터는 합성용으로 모여요</li><li>근무 칸 4개에 세운 매니저만 효과가 있어요. 처음 만난 매니저는 빈 칸에 바로 들어가요</li><li><b>세트</b>: 정해진 짝(2~3명)을 모두 근무시키면 보너스가 켜져요. 별과 상관없이 같은 크기예요</li><li>능력치는 등급과 별로 정해져요. <b>추천대로 근무</b>를 누르면 능력치와 세트를 함께 따져 가장 좋은 4명이 일해요</li><li><b>합성</b>: 근무하지 않는 매니저의 겹친 카드(매니저마다 1장은 남김)와 ★5 넘게 모은 카드를 써요. 일반·희귀 3장, 영웅 4장, 전설 5장마다 윗등급 1명. 높은 등급부터 한 번에 최대 10번. 근무하지 않는 매니저는 별이 내려갈 수 있어요</li><li>가게를 팔아도 매니저는 남아요</li>`],
   lab:['스킬 트리',()=>`<li>별로 칸을 찍어요. 가게를 팔아도 남아요</li><li>위 칸을 찍어야 아래 칸이 열려요. 갈래 사이 ◆ 칸은 양쪽 칸을 다 찍으면 열려요</li><li>갈래 끝 ★ 칸은 큰 능력이에요</li><li>되돌리기는 무료 · 쓴 별을 모두 돌려받아요</li><li>별은 써도 '별 1개당 모든 수입 +10%'는 그대로예요</li>`],
   set:['세트·조합',()=>{BX('');return`<li>카드마다 계열이 있어요. 같은 계열 카드 레벨을 합쳐 3·6·9가 되면 세트 효과가 켜져요(이번 판만)</li><li>스킬 트리 갈래 끝 ★을 찍으면 그 계열에 2를 더해 줘요</li>`
     +Object.keys(SETS).map(f=>`<li><i class="fd" style="--c:${FAMS[f].c}"></i><b>${FAMS[f].n} ${famN(f)}</b> · ${SETS[f].map((x,i)=>`${BXl[f]>i?'✓':SETT[i]} ${x[2]}`).join(' / ')}</li>`).join('')
