@@ -798,7 +798,7 @@ const $=id=>document.getElementById(id);
 // 진행 막대: width 대신 scaleX(같은 값이면 안 씀)
 const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t},setA=(e,a,v)=>{if(e.getAttribute(a)!==v)e.setAttribute(a,v)},sa=(e,v)=>{if(e._t!==v){e._t=v;e.setAttribute('transform',v)}};
 const bw=(e,f)=>{const t=`scaleX(${Math.max(0,Math.min(1,+f||0)).toFixed(3)})`;if(e._b!==t){e._b=t;e.style.transform=t}};
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null,msd:{}});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null,msd:{},act:{d:'',s:''}});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
@@ -1102,7 +1102,7 @@ function clean(d){
   // v27 매니저: 가진 수(MSTAR 끝까지)·근무 칸(가진 매니저만 4명)·전설 확정 세기·무료 뽑은 날·뽑기권
   const mg={};for(const o of MG){const v=d.mg&&d.mg[o.id];if(ok(v)&&v>=1)mg[o.id]=Math.min(MCAP,Math.floor(v))}
   Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk)),cp:Array.isArray(d.cp)?[...new Set(d.cp.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)))].slice(0,50):[],
-    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv),msd:Object.fromEntries(MSET.filter(t=>d.msd&&d.msd[t.id]===true).map(t=>[t.id,true]))});
+    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv),msd:Object.fromEntries(MSET.filter(t=>d.msd&&d.msd[t.id]===true).map(t=>[t.id,true])),act:d.act&&/^\d{4}-\d\d-\d\d$/.test(d.act.d)&&/^[01]{1,60}$/.test(d.act.s)?{d:d.act.d,s:d.act.s}:{d:'',s:''}});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -2054,9 +2054,12 @@ function cloud(force){
   return writing;
 }
 // 순위 기록은 15초(깃허브 링크는 60초)에 한 번까지만(이름을 바꿨을 때는 바로)
+// v36 재접속률 재기: 접속한 날을 최근 60일 줄(1=온 날)로 남긴다. 순위 기록엔 이 줄과 마지막 날만 올라간다(이름·돈 말고 날짜)
+function actMark(){const t=ymd(0),a=S.act;if(a.d===t)return;const g=a.d?Math.round((Date.parse(t)-Date.parse(a.d))/864e5):1;if(!(g>=1))return;
+  a.s=(a.s+'0'.repeat(Math.min(59,g-1))+'1').slice(-60);a.d=t}
 function pushScore(force){
-  if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<scoreGap))return;
-  const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0},k=JSON.stringify(sc);if(k===lastScore)return;
+  if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<scoreGap))return;actMark();
+  const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0,ld:S.act.d,ds:S.act.s},k=JSON.stringify(sc);if(k===lastScore)return;
   lastScore=k;lastScoreT=Date.now();
   scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}});
 }
@@ -2280,7 +2283,7 @@ let askFn=null;
 function ask(t,p,yes,fn){$('askT').textContent=t;$('askP').textContent=p;$('askYes').textContent=yes;askFn=fn;$('ask').hidden=false;$('askNo').focus()}
 $('askNo').onclick=()=>{$('ask').hidden=true;askFn=null};
 $('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f()};
-function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick,cp=S.cp;S=fresh();S.nick=nk;S.cp=cp;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
+function newGame(){for(const c of cust)c.el.remove();cust=[];queue=[];const nk=S.nick,cp=S.cp,ac=S.act;S=fresh();S.nick=nk;S.cp=cp;S.act=ac;$('shopNm').value='';evSync();build();buildGoals();buildVip();buildMg();buildDeco();buildLab();rebuild();draw();ordC=null;$('order').hidden=true;save(true);pushScore(true)}
 // v30 쿠폰: 번호는 그대로 적지 않고 'cvs:'+번호의 SHA-256 값만 둔다(소스에서 바로 안 보이게). 대소문자·띄어쓰기·- 무시, 영문·숫자 4~16자만 받음
 // gem = 받을 보석. 받은 쿠폰 id는 저장(S.cp)에 남겨 계정(저장)마다 한 번만, '처음부터 다시'를 해도 그대로(대표 요청 2026-12-06)
 const CPN={'719fee9a952d2d41874b7cb6d5e1b14c951d6c3bdec6b62c8abf933405e9d8e7':{id:'gem100',gem:100}};
