@@ -110,7 +110,8 @@ function makeApi(){
       if(r.error)throw new Error(r.error.message);for(const x of r.documents||[])out.push(x);tok=r.nextPageToken||''}while(tok);return out},
     async bans(){await init();return(await db.collection('bans').get()).docs.map(d=>({uid:d.id,...d.data()}))},
     async del(uid){await init();await db.doc('scores/'+uid).delete()},
-    async ban(uid,nick){await init();await db.doc('bans/'+uid).set({nick:String(nick||'').slice(0,12),t:Date.now()});await db.doc('scores/'+uid).delete()},
+    // 정지 목록 쓰기와 순위 기록 지우기는 한꺼번에(둘 중 하나만 되는 일이 없게, v38)
+    async ban(uid,nick){await init();const b=db.batch();b.set(db.doc('bans/'+uid),{nick:String(nick||'').slice(0,12),t:Date.now()});b.delete(db.doc('scores/'+uid));await b.commit()},
     async unban(uid){await init();await db.doc('bans/'+uid).delete()}};
 }
 const API=window.__adminMock||makeApi();

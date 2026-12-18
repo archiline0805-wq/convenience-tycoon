@@ -9,7 +9,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  const key = r.mode === 'navigate' ? './' : r; // 주소 뒤 ?값이 달라도 게임 화면은 한 칸에만 저장
+  // 주소 뒤 ?값이 달라도 게임 화면은 한 칸에만 저장. 관리자 화면은 제 칸에(게임 칸을 덮지 않게, v38)
+  const key = r.mode === 'navigate' && !u.pathname.endsWith('/admin.html') ? './' : r;
   e.respondWith(fetch(r).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(key, cp)); }
     return res;
