@@ -752,7 +752,7 @@ body.nb0 .stk{grid-auto-flow:column;align-items:center;gap:16px}
       <div class="nickrow"><label for="nick">내 이름</label><input id="nick" maxlength="12" placeholder="순위에 보일 이름" autocomplete="off"><button class="buy sm" id="nickOk" type="button">저장</button></div>
       <p class="ds"><span id="rankSt">순위를 불러오는 중이에요…</span><button class="info" type="button" data-info="rank" aria-label="순위 설명">i</button></p>
       <p class="ds rprev" id="rankPrev" hidden></p><ol class="rank" id="rankL"></ol>
-      <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div>
+      <div class="row" style="margin-top:12px"><button class="buy" id="share" type="button">친구에게 자랑하기</button></div><p class="ds" id="invTx" hidden></p>
     </section>
   </div>
 </main>
@@ -794,11 +794,12 @@ const DL=[{h:1,m:.6,g:0},{h:4,m:2,g:2},{h:8,m:3.5,g:3}];
 const CAL=Array.from({length:28},(_,i)=>i===6?{k:'mk',v:1}:i===13?{k:'mk',v:2}:i===20?{k:'gem',v:30}:i===27?{k:'leg',v:1}:{k:'gem',v:3});
 const NIGHT=[{h:8},{h:12,c:3e5},{h:16,c:3e8},{h:24,c:3e10}],awayCap=()=>(NIGHT[S.nightLv].h+2*cl('w2')+T('awayH')+BX('awayH')+(aIs('home')?4:0))*3600;
 const VER=16,KEY='cvs-tycoon-v1',RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg';
+const REF=/^[A-Za-z0-9]{20,40}$/,INVMAX=10; // v39 초대한 사람 번호(Firebase uid) 모양·초대 보상 받는 친구 수 한도
 const $=id=>document.getElementById(id);
 // 진행 막대: width 대신 scaleX(같은 값이면 안 씀)
 const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t},setA=(e,a,v)=>{if(e.getAttribute(a)!==v)e.setAttribute(a,v)},sa=(e,v)=>{if(e._t!==v){e._t=v;e.setAttribute('transform',v)}};
 const bw=(e,f)=>{const t=`scaleX(${Math.max(0,Math.min(1,+f||0)).toFixed(3)})`;if(e._b!==t){e._b=t;e.style.transform=t}};
-const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null,msd:{},act:{d:'',s:''}});
+const fresh=()=>({money:0,earned:0,run:0,own:{},stage:0,t:Date.now(),taps:0,gold:0,ach:{},day:'',streak:0,nick:'',stars:0,reb:0,evs:0,deco:{floor:'',wall:'',sign:''},dOwn:{},buys:0,orders:0,dm:{day:'',base:{},ps:0,got:[false,false,false],all:false},vip:{},nightLv:0,shop:'',fev:0,tree:{},used:0,gem:0,boost:0,evt:null,rule:'',rgoal:4,top:0,ch:{},cmb:{},wk:null,pw:null,wr:'',xm:null,ny:null,tps:1.5,v:VER,cards:{},pk:0,offer:[],rr:0,area:'',ar:{},sold:[],bid:null,lg:0,mg:{},mw:[],mp:0,mf:'',mk:0,cp:[],cal:0,dlv:null,msd:{},act:{d:'',s:''},ref:'',rfOk:false,inv:0});
 let S=fresh(),dirty=false,ref=null,saveTimer=0,writing=Promise.resolve(),unl=-1;
 const n=id=>S.own[id]||0;
 // 새 출발(환생): 별 1개마다 모든 수입 +10%. 별은 이번 판에 번 돈으로 정해진다
@@ -1102,7 +1103,9 @@ function clean(d){
   // v27 매니저: 가진 수(MSTAR 끝까지)·근무 칸(가진 매니저만 4명)·전설 확정 세기·무료 뽑은 날·뽑기권
   const mg={};for(const o of MG){const v=d.mg&&d.mg[o.id];if(ok(v)&&v>=1)mg[o.id]=Math.min(MCAP,Math.floor(v))}
   Object.assign(out,{mg,mw:Array.isArray(d.mw)?[...new Set(d.mw.filter(x=>typeof x==='string'&&mg[x]))].slice(0,4):[],mp:Math.min(PITY-1,iv(d.mp)),mf:typeof d.mf==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.mf)?d.mf:'',mk:Math.min(999,iv(d.mk)),cp:Array.isArray(d.cp)?[...new Set(d.cp.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,12}$/.test(x)))].slice(0,50):[],
-    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv),msd:Object.fromEntries(MSET.filter(t=>d.msd&&d.msd[t.id]===true).map(t=>[t.id,true])),act:d.act&&/^\d{4}-\d\d-\d\d$/.test(d.act.d)&&/^[01]{1,60}$/.test(d.act.s)?{d:d.act.d,s:d.act.s}:{d:'',s:''}});
+    cal:Math.min(27,iv(d.cal)),dlv:dlvClean(d.dlv),msd:Object.fromEntries(MSET.filter(t=>d.msd&&d.msd[t.id]===true).map(t=>[t.id,true])),act:d.act&&/^\d{4}-\d\d-\d\d$/.test(d.act.d)&&/^[01]{1,60}$/.test(d.act.s)?{d:d.act.d,s:d.act.s}:{d:'',s:''},
+    // v39 친구 초대: 초대한 사람 번호·3단계 보상 받았는지·초대 보상 받은 친구 수
+    ref:typeof d.ref==='string'&&REF.test(d.ref)?d.ref:'',rfOk:d.rfOk===true,inv:Math.min(INVMAX,iv(d.inv))});
   // v13 전 기록: 별은 가 본 단계 기준으로 줄이고, 연구에 쓴 별은 돌려주고, 5단계 이상 가 본 기록은 이번 판을 1단계부터
   if(!(d.v>=13)){const big=top>=4,s1=Math.min(st0,CAP[top]),hadLab=labN>0;
     if(big||s1!==st0||hadLab)out.mig={s0:st0,s1,big,lab:hadLab};
@@ -1676,7 +1679,7 @@ function bulk(it){
 }
 function shareText(){
   const k=Object.keys(S.vip).length;
-  return`편의점 키우기에서 ${S.shop?`내 가게 ${jo(`'${S.shop}'`,'을','를')} `:''}${STAGES[S.stage].name}(${S.stage+1}단계)까지 키우고 지금까지 ${fmt(S.earned)}원을 벌었어요!${S.stars?` 별 ${S.stars}개,`:''}${k?` 손님 도감 ${k}/${VIP.length}명.`:''} 같이 해요 → ${LINK}`;
+  return`편의점 키우기에서 ${S.shop?`내 가게 ${jo(`'${S.shop}'`,'을','를')} `:''}${STAGES[S.stage].name}(${S.stage+1}단계)까지 키우고 지금까지 ${fmt(S.earned)}원을 벌었어요!${S.stars?` 별 ${S.stars}개,`:''}${k?` 손님 도감 ${k}/${VIP.length}명.`:''} ${fbDb&&myId&&!window.claude?`같이 해요! 이 링크로 시작해서 3단계까지 키우면 우리 둘 다 매니저 뽑기권 → ${location.origin+location.pathname}?r=${myId}`:`같이 해요 → ${LINK}`}`;
 }
 function earn(v){S.money+=v;S.earned+=v;S.run+=v}
 function buildDeco(){
@@ -2059,12 +2062,19 @@ function actMark(){const t=ymd(0),a=S.act;if(a.d===t)return;const g=a.d?Math.rou
   a.s=(a.s+'0'.repeat(Math.min(59,g-1))+'1').slice(-60);a.d=t}
 function pushScore(force){
   if(!scoreRef||!canRank||(!force&&Date.now()-lastScoreT<scoreGap))return;actMark();
-  const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0,ld:S.act.d,ds:S.act.s},k=JSON.stringify(sc);if(k===lastScore)return;
+  const we=Math.floor(weekE()),sc={nick:S.nick,earned:Math.floor(S.earned),stage:S.stage,stars:S.stars,wk:S.wk.k,we,pw:S.pw?S.pw.k:'',pwe:S.pw?Math.floor(S.pw.e):0,ld:S.act.d,ds:S.act.s,...(S.rfOk&&S.ref&&S.ref!==myId&&!window.claude?{ref:S.ref}:{})},k=JSON.stringify(sc);if(k===lastScore)return;
   lastScore=k;lastScoreT=Date.now();
   scoreW=scoreW.then(()=>scoreRef.set(sc)).catch(e=>{if(e&&e.code==='invalid_argument'){canRank=false;$('rankSt').textContent='순위는 보기만 할 수 있어요'}
     // v37 관리자가 정지한 계정(bans/{uid})은 규칙이 순위 쓰기를 막는다 → 다시 시도하지 않고 안내
     else if(e&&e.code==='permission-denied'&&fbA&&fbA.currentUser){canRank=false;$('rankSt').textContent='이 계정은 순위에 올라가지 않아요'}});
 }
+// v39 친구 초대: 초대받아 온 사람이 3단계에 가면 뽑기권 1장 + 순위 기록에 ref(초대한 사람 번호)를 올려 초대한 쪽이 셀 수 있게
+function refCheck(){if(!S.ref||S.rfOk||S.stage<2||S.ref===myId)return'';S.rfOk=true;S.mk++;pushScore(true);return'친구 초대 보상 뽑기권 +1'}
+function invUi(){const e=$('invTx');e.hidden=false;setT(e,`친구가 내 링크로 와서 3단계까지 키우면 둘 다 뽑기권 1장 · 초대한 친구 ${S.inv}/${INVMAX}명`);setT($('share'),'친구 초대하기')}
+// 내가 초대한 친구 세기(깃허브 링크): ref=내 번호인 순위 기록 수가 늘어난 만큼 뽑기권, 10명까지
+function invCheck(){invUi();const me=myId;if(S.inv>=INVMAX||!me)return;
+  fbDb.collection('scores').where('ref','==',me).limit(INVMAX).get().then(s=>{const n=Math.min(INVMAX,s.docs.filter(x=>x.id!==me).length);if(me!==myId||n<=S.inv)return;
+    const a=n-S.inv;S.inv=n;S.mk+=a;invUi();SFX.win();toast(`초대한 친구 ${a}명이 3단계에 왔어요! 뽑기권 +${a}`);draw();save(true)},()=>{})}
 // 지난주 순위 보상 창: 다른 창이 없고 손을 뗀 지 1.5초 지났을 때 띄운다(받기 전엔 다시 뜸)
 function wrCheck(){if(!wrPend||!$('order').hidden||performance.now()-lastTap<1500||goalBusy()||![...document.querySelectorAll('.dlg')].every(d=>d.hidden))return;
   const w=wrPend;if(S.wr===w.k){wrPend=null;return}
@@ -2145,7 +2155,7 @@ $('deco').addEventListener('click',e=>{
 $('exp').addEventListener('click',e=>{
   if(e.target.closest('#reb')){if(newStars()>0)openRb();return}
   const nx=STAGES[S.stage+1],nc=nx?stC(S.stage+1):0;if(!e.target.closest('#up')||!nx||S.money<nc)return;
-  S.money-=nc;S.stage++;S.top=Math.max(S.top,S.stage);toast(`${jo(nx.name,'으로','로')} 커졌어요!`);chCheck();arCheck();SFX.win();build();rebuild();draw();save(true);
+  S.money-=nc;S.stage++;S.top=Math.max(S.top,S.stage);const rf=refCheck();toast(`${jo(nx.name,'으로','로')} 커졌어요!`+(rf?' · '+rf:''));chCheck();arCheck();SFX.win();build();rebuild();draw();save(true);
 });
 // 가게 팔기 창: ① 사는 사람 3명(값 올려 달라기 가능) → ② 새 가게 동네 고르기. 사는 사람과 흥정한 값은 판마다 한 번 정해져 저장된다
 let rbI=-1;
@@ -2341,6 +2351,9 @@ function frame(now){
 let local=null,localV=0;{let raw=null;try{raw=localStorage.getItem(KEY);const j=JSON.parse(raw);localV=j&&j.v||0;local=clean(j)}catch(e){}try{if(raw&&!local)localStorage.setItem(KEY+'-bak',raw)}catch(e){}}
 const localT=local?local.t:0;
 adopt(local||fresh());requestAnimationFrame(frame);
+// v39 초대 링크(?r=초대한 사람 번호)로 왔으면 3단계 전이고 판 가게가 없을 때만 기억, 주소에선 지운다(다시 열거나 공유할 때 안 묻어가게)
+{const u=new URL(location.href),r=u.searchParams.get('r');if(r!==null){if(REF.test(r)&&!S.ref&&S.stage<2&&!S.reb){S.ref=r;save(true);setTimeout(()=>toast('친구 초대로 왔어요! 3단계까지 키우면 뽑기권 1장'),1500)}
+  u.searchParams.delete('r');try{history.replaceState(history.state,'',u)}catch(e){}}}
 // 아이폰 홈 화면 앱은 사파리와 저장 칸이 따로다. 지금은 같은 아이디로 로그인해 옮긴다
 // 옛 안내(v21~v24)로 주소(?s=)에 기록을 실어 추가한 앱은 처음 열릴 때 한 번만 가져온다
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -2453,7 +2466,7 @@ async function useAcc(u,pick){
     scoreGap=60000;
     // v38 이번 주·지난주 기록만 받는다(안 돌아온 사람의 지난 숫자가 큰 순서 50칸을 다 차지해 순위가 비던 문제). 줄 세우기는 renderRank가 한다
     const sc=fbDb.collection('scores');let lastQ=0;
-    rankLoad=()=>{lastQ=Date.now();return sc.where('wk','in',[wkKey(),lastWk()]).limit(600).get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
+    rankLoad=()=>{lastQ=Date.now();invCheck();return sc.where('wk','in',[wkKey(),lastWk()]).limit(600).get().then(s=>renderRank(s.docs),()=>{$('rankSt').textContent='순위를 불러올 수 없어요 · 잠시 뒤 다시 열어 주세요'})};
     await scoreTo(u.uid);if(u.isAnonymous)accHi();
     setInterval(()=>{if(!document.hidden&&!$('p-set').hidden&&Date.now()-lastQ>55000)rankLoad()},5000);
     TABS.addEventListener('click',e=>{if(e.target.closest('[data-t=set]')&&Date.now()-lastQ>20000)rankLoad()});
